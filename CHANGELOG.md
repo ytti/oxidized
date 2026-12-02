@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - aoscx: normalize the padding after hidden temperatures, so values crossing 10 °C no longer produce a diff (@steveneppler)
+- support: redact the `pass` key of the http source (@Mitchx-Dev)
 
 
 ## [0.38.0 - 2026-11-16]
