@@ -57,7 +57,7 @@ class Aoscx < Oxidized::Model
     end
 
     with_section(cfg, 'power-consumption') do |content|
-      content.gsub!(/^(.*?) (?:\d+\.\d+ +)+\d+\.\d+$/, '\\1 <power hidden>')
+      content.gsub!(/^(\d+ +.*?)(?: +(?:\d+\.\d+|N\/A)){2,} *$/, '\\1 <power hidden>')
       content.gsub!(/^(Total Power Consumption +)\d+\.\d+$/, '\\1<power hidden>')
     end
 
