@@ -88,6 +88,76 @@ describe Oxidized::SSH do
     end
   end
 
+  describe "fallback credentials" do
+    before(:each) do
+      Oxidized.config.resolve_dns = false
+      @ssh = Oxidized::SSH.new
+      @ssh.instance_variable_set("@exec", true)
+    end
+
+    def node_with(opts)
+      node = Oxidized::Node.new({ name: 'example.com', input: 'ssh', model: 'junos',
+                                  username: 'alma', password: 'armud' }.merge(opts))
+      model = mock
+      model.stubs(:cfg).returns('ssh' => [])
+      node.stubs(:model).returns(model)
+      node
+    end
+
+    it "does not use the fallback credentials when the primary ones are accepted" do
+      node = node_with(fallback_username: 'backup', fallback_password: 'pass2')
+      session = mock
+      session.stubs(:closed?).returns(false)
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud')).returns(session).once
+
+      _(@ssh.connect(node)).must_equal true
+    end
+
+    it "retries with the fallback credentials when the primary ones are rejected" do
+      node = node_with(fallback_username: 'backup', fallback_password: 'pass2')
+      session = mock
+      session.stubs(:closed?).returns(false)
+      seq = sequence('auth')
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud'))
+              .raises(Net::SSH::AuthenticationFailed, 'alma').in_sequence(seq)
+      Net::SSH.expects(:start).with('example.com', 'backup', has_entry(password: 'pass2'))
+              .returns(session).in_sequence(seq)
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth[:username]).must_equal 'alma'
+    end
+
+    it "raises the fallback error when both credentials are rejected" do
+      node = node_with(fallback_username: 'backup', fallback_password: 'pass2')
+      Net::SSH.expects(:start).with('example.com', 'alma', anything).raises(Net::SSH::AuthenticationFailed, 'alma')
+      Net::SSH.expects(:start).with('example.com', 'backup', anything).raises(Net::SSH::AuthenticationFailed, 'backup')
+
+      err = _ { @ssh.connect(node) }.must_raise Net::SSH::AuthenticationFailed
+      _(err.message).must_equal 'backup'
+    end
+
+    it "does not retry without fallback_username" do
+      node = node_with(fallback_password: 'pass2')
+      Net::SSH.expects(:start).raises(Net::SSH::AuthenticationFailed, 'alma').once
+
+      _ { @ssh.connect(node) }.must_raise Net::SSH::AuthenticationFailed
+    end
+
+    it "does not retry when the fallback credentials are the primary ones" do
+      node = node_with(fallback_username: 'alma', fallback_password: 'armud')
+      Net::SSH.expects(:start).raises(Net::SSH::AuthenticationFailed, 'alma').once
+
+      _ { @ssh.connect(node) }.must_raise Net::SSH::AuthenticationFailed
+    end
+
+    it "does not retry on errors other than an authentication failure" do
+      node = node_with(fallback_username: 'backup', fallback_password: 'pass2')
+      Net::SSH.expects(:start).raises(Net::SSH::ConnectionTimeout).once
+
+      _ { @ssh.connect(node) }.must_raise Net::SSH::ConnectionTimeout
+    end
+  end
+
   describe "#make_ssh_opts" do
     before(:each) do
       @node = Oxidized::Node.new(name:  'example.com',

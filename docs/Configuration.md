@@ -244,6 +244,37 @@ models:
     password: pass
 ```
 
+## Fallback credentials
+
+The `ssh` and `scp` inputs can try a second set of credentials when the device
+rejects the first one. Set `fallback_username` and `fallback_password` wherever
+`username` and `password` can be set (globally, per model, per group or per
+node, with the same [precedence](#options-credentials-vars-etc-precedence)), for
+example when part of the devices still uses an older account:
+
+```yaml
+username: oxidized
+password: S3cr3tx
+groups:
+  branches:
+    fallback_username: legacy
+    fallback_password: L3gacy
+```
+
+The fallback credentials are only tried after an authentication failure
+(`Net::SSH::AuthenticationFailed`), and only when `fallback_username` is set
+and differs from the primary credentials. Other errors, such as a timeout, are
+not retried with them. Oxidized logs a warning when it tries the fallback
+credentials, so that you can find the devices whose primary credentials should
+be fixed.
+
+Each rejected attempt counts as a failed login on the device (and on its
+TACACS+/RADIUS server): with `retries`, a device rejecting both credentials
+sees two failed logins per attempt.
+
+A source can set them per node by mapping `fallback_username` and
+`fallback_password`, like `username` and `password`.
+
 ## Options (credentials, vars, etc.) precedence:
 From least to most important:
 - global options
