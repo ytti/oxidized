@@ -12,7 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - device2yaml: install the script as the `oxidized-device2yaml` command with the oxidized gem (@robertcheramy)
 
 ### Changed
-- Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)
+- Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. Oxidized logs a warning at startup. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)
+- Log the Oxidized version at startup (@robertcheramy)
 
 ### Fixed
 - fastiron: accept factory-default Ruckus ICX system names, which contain a space, as a prompt. Fixes #3893 (@lidongze1002)

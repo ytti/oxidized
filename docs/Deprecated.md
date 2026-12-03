@@ -17,7 +17,7 @@ Please migrate to the replacement before the planned removal.
 ## Ruby 3.0 and Ruby 3.1
 Ruby 3.0 and 3.1 have reached their end of life (3.0 in April 2024, 3.1 in
 March 2025) and no longer receive security fixes. Please upgrade to Ruby 3.2 or
-newer.
+newer. Oxidized logs a warning at startup when running on Ruby < 3.2.
 
 Support for Ruby 3.0 and 3.1 is planned to be removed in June 2028, when
 Debian LTS for Debian 12 ends. By then, none of the LTS distributions below
