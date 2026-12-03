@@ -46,7 +46,7 @@ class FortiOS < Oxidized::Model
       "Current Time",
       "Disk Usage",
       "Release Version Information",
-      "Branch Point",
+      /Branch [Pp]oint/,
       "Daylight Time Saving",
       "Time Zone",
       "x86-64 Applications",
