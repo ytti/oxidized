@@ -36,6 +36,7 @@ The following objects exist in Oxidized.
   - [keep_lines](#keep_lines)
   - [reject_lines](#reject_lines)
   - [rstrip_lines](#rstrip_lines)
+  - [gsub_blocks](#gsub_blocks)
 
 ## Input
 
@@ -554,5 +555,34 @@ trailing spaces that `comment` adds to empty lines (`"! "`):
 ```ruby
   def clean_comment(lines)
     comment(lines).rstrip_lines
+  end
+```
+
+#### `gsub_blocks`
+Like `gsub` with a block, but works on configuration blocks: each block whose
+header line matches a Regexp is replaced with the result of the given block.
+Returns a new string.
+
+A block consists of the header line and the following lines indented deeper
+than the header (IOS style). If the header ends with `{`, `[` or `(`, the block
+ends with the line starting with the matching closing bracket at the same
+indentation as the header (bracket style, e.g. JunOS or JSON), so nested blocks
+and empty lines are included. A bracket-style block without a closing bracket
+is left unchanged.
+
+Nested blocks can be matched as well, e.g. `/^\s*address-family /` within
+`router bgp`. Once a block has matched, however, it is passed to the given block
+as a whole: the blocks nested inside it are not matched again.
+
+```ruby
+  cmd 'show running-config' do |cfg|
+    # IOS style: remove a volatile line only within interface blocks
+    cfg = cfg.gsub_blocks(/^interface /) do |block|
+      block.reject_lines [/^ +last-change /]
+    end
+    # brace style
+    cfg.gsub_blocks(/^\s*(sys file|cm cert|cm key) /) do |block|
+      block.reject_lines [/^\s*revision /]
+    end
   end
 ```
