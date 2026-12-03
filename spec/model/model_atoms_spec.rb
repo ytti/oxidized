@@ -36,10 +36,12 @@ describe 'ATOMS tests' do
         Oxidized.config.vars.remove_secret = true
         cfg = MockSsh.get_result(self, test.output_test).to_cfg
         test.pass.each do |want_pass|
-          _(cfg).must_match Regexp.new(want_pass)
+          re = Regexp.new(want_pass)
+          _(cfg).must_match re, -> { "Expected #{re.inspect} to match:\n#{cfg}" }
         end
         test.fail.each do |want_fail|
-          _(cfg).wont_match Regexp.new(want_fail)
+          re = Regexp.new(want_fail)
+          _(cfg).wont_match re, -> { "Expected #{re.inspect} not to match:\n#{cfg}" }
         end
       end
 
@@ -54,10 +56,12 @@ describe 'ATOMS tests' do
         changes = Object.const_get(class_sym).new.significant_changes cfg
 
         test.pass.each do |want_pass|
-          _(changes).must_match Regexp.new(want_pass)
+          re = Regexp.new(want_pass)
+          _(changes).must_match re, -> { "Expected #{re.inspect} to match:\n#{changes}" }
         end
         test.fail.each do |want_fail|
-          _(changes).wont_match Regexp.new(want_fail)
+          re = Regexp.new(want_fail)
+          _(changes).wont_match re, -> { "Expected #{re.inspect} not to match:\n#{changes}" }
         end
       end
     end
