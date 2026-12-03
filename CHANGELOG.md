@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - docs/Deprecated.md lists deprecated features and their planned removal (@robertcheramy)
 - device2yaml: install the script as the `oxidized-device2yaml` command with the oxidized gem (@robertcheramy)
 
+- enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
+
 ### Changed
 - Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. Oxidized logs a warning at startup. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)
 - Log the Oxidized version at startup (@robertcheramy)
@@ -19,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - fastiron: accept factory-default Ruckus ICX system names, which contain a space, as a prompt. Fixes #3893 (@lidongze1002)
 - aoscx: normalize the padding after hidden temperatures, so values crossing 10 °C no longer produce a diff (@steveneppler)
 - support: redact the `pass` key of the http source (@Mitchx-Dev)
+
+- enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
 
 
 ## [0.38.0 - 2026-11-16]
