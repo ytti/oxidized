@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Release Notes
+This patch release mainly exists to update oxidized-web in the Docker container, plus a few small changes (see below).
 
 ### Added
 - Add yunshan as model_map in the default config (@systeembeheerder)
@@ -19,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - fastiron: accept factory-default Ruckus ICX system names, which contain a space, as a prompt. Fixes #3893 (@lidongze1002)
 - aoscx: normalize the padding after hidden temperatures, so values crossing 10 °C no longer produce a diff (@steveneppler)
 - support: redact the `pass` key of the http source (@Mitchx-Dev)
+- fortios: remove `System time` from the output, as it changes on every run (@TafkaMax)
+- ios: prevent double-masking of `server-key` secrets, which resulted in `<secret hidden> <secret hidden>` (@Skorvol)
 
 
 ## [0.38.0 - 2026-11-16]

@@ -7,7 +7,7 @@ Please migrate to the replacement before the planned removal.
 
 | Deprecated                                    | Since      | Planned removal | Replacement                                            |
 |-----------------------------------------------|------------|-----------------|--------------------------------------------------------|
-| [Ruby 3.0 and Ruby 3.1](#ruby-30-and-ruby-31) | unreleased | June 2028       | Ruby >= 3.2                                            |
+| [Ruby 3.0 and Ruby 3.1](#ruby-30-and-ruby-31) | 0.38.1     | June 2028       | Ruby >= 3.2                                            |
 | [Configuration `rest`](#configuration-rest)   | 0.33.0     | April 2027      | `extensions.oxidized-web`                              |
 | [Configuration `log` and `use_syslog`](#configuration-log-and-use_syslog)    | 0.34.0 | April 2027 | `logger`                         |
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
