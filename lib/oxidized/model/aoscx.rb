@@ -48,25 +48,27 @@ class Aoscx < Oxidized::Model
 
   cmd 'show environment' do |cfg|
     with_section(cfg, 'fan') do |content|
-      content.gsub!(/^((?:\S+ +){3})(slow  |normal|medium|fast  |max   |N\/A   ) (.*?)\d+ +$/, '\\1<speed> \\3<rpm>')
+      content.gsub!(/^((?:\S+ +){3})(slow |normal|medium|fast |max |N\/A ) (.*?)\d+ +$/, '\\1<speed> \\3<rpm>')
+    end
+
+    # NEW: hide fluctuating input voltages (Present / Average Input (V))
+    with_section(cfg, 'power-supply input-voltage') do |content|
+      content.gsub!(/^(\d+\/\d+\s+\S+\s+\S+\s+\S+)\s+\S+\s+\S+\s+(.*)$/, '\\1  <voltage>  <voltage>  \\2')
     end
 
     with_section(cfg, 'power-consumption') do |content|
-      content.gsub!(/^(.*?) (?:\d+\.\d+ +)+\d+\.\d+(?: +N\/A)*$/, '\\1 <power hidden>')
+      content.gsub!(/^(\d+ +.*?)(?: +(?:\d+\.\d+|N\/A)){2,} *$/, '\\1 <power hidden>')
       content.gsub!(/^(Total Power Consumption +)\d+\.\d+$/, '\\1<power hidden>')
     end
 
     with_section(cfg, 'power-allocation') do |content|
-      content.gsub!(/^(.*) \d+(?:\.\d+)? W$/, '\\1 <power>')
-    end
-
-    with_section(cfg, 'power-supply input-voltage') do |content|
-      content.gsub!(/^((?:\S+ +){3}\d+-\d+ +)\d+\.\d+ +\d+\.\d+/, '\\1<voltage hidden>')
+      content.gsub!(/^(.*) \d+ W$/, '\\1 <power>')
     end
 
     with_section(cfg, 'temperature') do |content|
-      content.gsub!(/^(.*) -?\d+\.\d+ C +(.*)$/, '\\1 <hidden>   \\2')
+      content.gsub!(/^(.*) -?\d+\.\d+ C (.*)$/, '\\1 <hidden>\\2')
     end
+
     comment cfg
   end
 
