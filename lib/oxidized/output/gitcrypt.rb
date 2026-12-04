@@ -97,7 +97,7 @@ module Oxidized
         # Empty repo ?
         raise 'Empty git repo' if ::File.exist?(index.path)
 
-        ::File.read path
+        ::File.binread path
         lock repo
       rescue StandardError
         'node not found'
