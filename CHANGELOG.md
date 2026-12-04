@@ -11,6 +11,8 @@ Oxidized now handles all device output as ASCII-8BIT (binary) internally, indepe
 
 The configuration option `input.utf8_encoded` has been removed without a deprecation period, as it has no function any more. You can delete it from your configuration; it is silently ignored if left in place.
 
+Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"\xC3\xA9".b` instead of `"é"`. The models shipped with Oxidized are not affected.
+
 ### Added
 
 ### Changed
