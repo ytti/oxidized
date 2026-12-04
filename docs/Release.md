@@ -132,6 +132,12 @@ Add
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
 ### Fixed
+
+### Security
 
 ```
