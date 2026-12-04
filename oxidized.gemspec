@@ -75,7 +75,7 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'net-tftp',         '~> 0.1.0'
   # Used by model panos_api
   s.add_development_dependency 'nokogiri',         '>= 1.16', '< 2'
-  s.add_development_dependency 'oxidized-web',     '>= 0.17.1'
+  s.add_development_dependency 'oxidized-web',     '>= 0.19.0'
   # Used by model ftd
   s.add_development_dependency 'rubyzip',          '>= 2.3.2', '< 4'
   # Used by source/sql

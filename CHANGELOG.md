@@ -6,13 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Release Notes
+Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. This fixes `Encoding::CompatibilityError` with mixed encodings in the backend (#3982). Re-tagging and scrubbing for display is done by consumers such as oxidized-web (>= 0.19.0), which is now the minimum version. Oxidized logs a warning at startup if it finds an older oxidized-web.
+
+The configuration option `input.utf8_encoded` has been removed without a deprecation period, as it has no function any more. You can delete it from your configuration; it is silently ignored if left in place.
+
 ### Added
 
 ### Changed
+- core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
+- Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 
 ### Deprecated
 
 ### Removed
+- Configuration option `input.utf8_encoded`. See issue #3982 (@robertcheramy)
 
 ### Fixed
 

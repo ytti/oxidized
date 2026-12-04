@@ -58,7 +58,7 @@ module Oxidized
             end
       return false unless out
 
-      out = out.b unless Oxidized.config.input.utf8_encoded?
+      out = out.b if out.is_a?(String)
       self.class.cmds[:all].each do |all_block|
         out = instance_exec out, string, &all_block
       end
