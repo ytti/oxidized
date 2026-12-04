@@ -1,0 +1,1291 @@
+# Version: FortiSwitch-124F v8.0.1,build0069,260728 (GA)
+# Serial-Number: S124FNTF00000000
+# Firmware Signature: valid(1)
+# Boot: N/A
+# BIOS version: 04000008
+# System Part-Number: P25474-03
+# Burn in MAC: d4:b4:c0:00:00:01
+# Hostname: example-fsw01
+# Security mode: none
+# Security level: high
+# Distribution: International (r)
+# Private Data Encryption : Disabled 
+# 
+# 
+# 
+# 
+config system global
+    set dst enable
+    set hostname "example-fsw01"
+    set revision-backup-on-logout disable
+    set revision-backup-on-upgrade disable
+    set timezone 80
+end
+config system alias group
+end
+config system accprofile
+    edit "prof_admin"
+        set admingrp read-write
+        set exec-alias-grp read-write
+        set loggrp read-write
+        set mntgrp read-write
+        set netgrp read-write
+        set pktmongrp read-write
+        set routegrp read-write
+        set swcoregrp read-write
+        set swmonguardgrp read-write
+        set sysgrp read-write
+        set utilgrp read-write
+    next
+    edit "admin_read_only"
+        set admingrp read
+        set exec-alias-grp read
+        set loggrp read
+        set mntgrp read
+        set netgrp read
+        set pktmongrp read
+        set routegrp read
+        set swcoregrp read
+        set swmonguardgrp read
+        set sysgrp read
+        set utilgrp read
+    next
+end
+config switch global
+    set fortilink-vlan-optimization enable
+    config port-security
+        set max-reauth-attempt 3
+    end
+end
+config switch lldp settings
+    set management-interface "internal"
+end
+config switch lldp profile
+    edit "default"
+        config med-location-service
+            edit "coordinates"
+            next
+            edit "address-civic"
+            next
+            edit "elin-number"
+            next
+        end
+        config med-network-policy
+            edit "voice"
+            next
+            edit "voice-signaling"
+            next
+            edit "guest-voice"
+            next
+            edit "guest-voice-signaling"
+            next
+            edit "softphone-voice"
+            next
+            edit "video-conferencing"
+            next
+            edit "streaming-video"
+            next
+            edit "video-signaling"
+            next
+        end
+    next
+
+    edit "default-auto-isl"
+
+        set auto-isl enable
+
+        unset med-tlvs
+
+    next
+
+    edit "default-auto-mclag-icl"
+
+        set auto-isl enable
+        unset med-tlvs
+
+    next
+
+    edit "fortivoice"
+        config med-location-service
+            edit "coordinates"
+            next
+            edit "address-civic"
+            next
+            edit "elin-number"
+            next
+        end
+        config med-network-policy
+            edit "voice"
+                set assign-vlan enable
+                set dscp 46
+                set status enable
+                set vlan 4091
+            next
+            edit "voice-signaling"
+                set assign-vlan enable
+                set dscp 46
+                set status enable
+                set vlan 4091
+            next
+            edit "guest-voice"
+            next
+            edit "guest-voice-signaling"
+            next
+            edit "softphone-voice"
+            next
+            edit "video-conferencing"
+            next
+            edit "streaming-video"
+            next
+            edit "video-signaling"
+            next
+        end
+    next
+end
+config switch qos dot1p-map
+    edit "voice-dot1p"
+        set priority-0 queue-4
+        set priority-1 queue-4
+        set priority-2 queue-3
+        set priority-3 queue-2
+        set priority-4 queue-3
+        set priority-5 queue-1
+        set priority-6 queue-2
+        set priority-7 queue-2
+    next
+end
+config switch qos ip-dscp-map
+    edit "voice-dscp"
+        config map
+            edit "1"
+                set cos-queue 1
+                set value 46
+            next
+            edit "2"
+                set cos-queue 2
+                set value 24,26,48,56
+            next
+            edit "5"
+                set cos-queue 3
+                set value 34
+            next
+        end
+    next
+end
+config switch qos qos-policy
+    edit "default"
+        config cos-queue
+            edit "queue-0"
+            next
+            edit "queue-1"
+            next
+            edit "queue-2"
+            next
+            edit "queue-3"
+            next
+            edit "queue-4"
+            next
+            edit "queue-5"
+            next
+
+            edit "queue-6"
+
+            next
+            edit "queue-7"
+            next
+        end
+        set rate-by kbps
+        set schedule round-robin
+    next
+    edit "voice-egress"
+        config cos-queue
+            edit "queue-0"
+            next
+            edit "queue-1"
+                set weight 0
+            next
+            edit "queue-2"
+                set weight 6
+            next
+            edit "queue-3"
+                set weight 37
+            next
+
+            edit "queue-4"
+
+                set weight 12
+
+            next
+            edit "queue-5"
+            next
+            edit "queue-6"
+            next
+            edit "queue-7"
+            next
+        end
+        set rate-by kbps
+        set schedule weighted
+    next
+end
+config switch physical-port
+
+    edit "port1"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+    next
+    edit "port2"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+
+    edit "port3"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+    next
+    edit "port4"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+
+    edit "port5"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+
+    edit "port6"
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port7"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+    edit "port8"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+
+    next
+
+    edit "port9"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port10"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+    edit "port11"
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port12"
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port13"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port14"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port15"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port16"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+    next
+
+    edit "port17"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port18"
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+    next
+    edit "port19"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+    edit "port20"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port21"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+    next
+    edit "port22"
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+
+    next
+
+    edit "port23"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed auto
+        set storm-control-mode disabled
+    next
+    edit "port24"
+        set lldp-profile "default-auto-isl"
+        set speed auto
+        set storm-control-mode disabled
+    next
+    edit "port25"
+        set lldp-profile "default-auto-isl"
+
+        set speed detect-by-module
+
+    next
+
+    edit "port26"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed detect-by-module
+
+    next
+
+    edit "port27"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed detect-by-module
+
+    next
+
+    edit "port28"
+
+        set lldp-profile "default-auto-isl"
+
+        set speed detect-by-module
+
+    next
+
+    edit "internal"
+
+    next
+
+end
+
+config switch trunk
+
+    edit "4FNTF00000001-0"
+
+        set mode lacp-active
+
+        set auto-isl 1
+
+        set members "port23"         
+
+    next
+
+    edit "4FNTF00000002-0"
+
+        set mode lacp-active
+
+        set auto-isl 1
+
+        set members "port24"         
+    next
+end
+config switch vlan
+
+    edit 1
+
+        set description "_default.53"
+
+    next
+
+    edit 4088
+        set lan-segment enable
+        set lan-subvlans 4089-4091
+        set description "nac_segment.53"
+    next
+    edit 4089
+        set description "onboarding.53"
+        set access-vlan enable
+    next
+    edit 4090
+        set description "video.53"
+    next
+    edit 4091
+        set description "voice.53"
+    next
+
+    edit 4093
+
+        set description "quarantine.53"
+
+        set access-vlan enable
+
+    next
+
+    edit 4092
+
+        set description "rspan.53"
+
+    next
+
+    edit 10
+        set description "vlan10"
+    next
+    edit 20
+        set description "vlan20"
+    next
+    edit 30
+        set description "vlan30"
+    next
+    edit 40
+        set description "vlan40"
+    next
+end
+config switch interface
+
+    edit "port1"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+
+        set snmp-index 1
+
+    next
+
+    edit "port2"
+
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 2
+    next
+    edit "port3"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 3
+    next
+    edit "port4"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+
+        set snmp-index 4
+
+    next
+
+    edit "port5"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+        set snmp-index 5
+    next
+    edit "port6"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 6
+    next
+    edit "port7"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+
+        set snmp-index 7
+
+    next
+
+    edit "port8"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 8
+    next
+    edit "port9"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 9
+
+    next
+
+    edit "port10"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 10
+    next
+    edit "port11"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 11
+    next
+    edit "port12"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+
+        set snmp-index 12
+
+    next
+
+    edit "port13"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 13
+    next
+    edit "port14"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 14
+    next
+    edit "port15"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+
+        set snmp-index 15
+
+    next
+
+    edit "port16"
+
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 16
+    next
+    edit "port17"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 17
+    next
+    edit "port18"
+
+        set native-vlan 30
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+
+        set snmp-index 18
+    next
+    edit "port19"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 19
+    next
+    edit "port20"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 20
+    next
+    edit "port21"
+        set native-vlan 30
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+
+        set snmp-index 21
+
+    next
+
+    edit "port22"
+
+        set native-vlan 30
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+        set snmp-index 22
+
+    next
+
+    edit "port25"
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+
+        set snmp-index 25
+
+    next
+
+    edit "port26"
+
+        set allowed-vlans 4093
+
+        set untagged-vlans 4093
+
+        set snmp-index 26
+    next
+    edit "port27"
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 27
+    next
+    edit "port28"
+        set allowed-vlans 4093
+        set untagged-vlans 4093
+        set snmp-index 28
+
+    next
+
+    edit "internal"
+
+        set native-vlan 4094
+
+        set stp-state disabled
+
+        set snmp-index 29
+
+    next
+
+    edit "4FNTF00000001-0"
+
+        set native-vlan 4094
+        set allowed-vlans 1,10,20,30,40,4088-4094
+        set dhcp-snooping trusted
+        set edge-port disabled
+        set snmp-index 32
+    next
+    edit "4FNTF00000002-0"
+        set native-vlan 4094
+        set allowed-vlans 1,10,20,30,40,4088-4094
+        set dhcp-snooping trusted
+        set edge-port disabled
+        set snmp-index 31
+    next
+end
+config switch stp instance
+
+    edit "0"
+
+        set priority 28672
+
+        config stp-port
+
+            edit "port1"
+            next
+            edit "port2"
+            next
+            edit "port3"
+            next
+            edit "port4"
+            next
+            edit "port5"
+
+            next
+
+            edit "port6"
+
+            next
+
+            edit "port7"
+
+            next
+
+            edit "port8"
+
+            next
+            edit "port9"
+            next
+            edit "port10"
+            next
+            edit "port11"
+            next
+            edit "port12"
+            next
+            edit "port13"
+            next
+            edit "port14"
+            next
+            edit "port15"
+            next
+            edit "port16"
+            next
+            edit "port17"
+            next
+            edit "port18"
+            next
+            edit "port19"
+            next
+            edit "port20"
+            next
+            edit "port21"
+            next
+
+            edit "port22"
+
+            next
+
+            edit "port25"
+            next
+            edit "port26"
+            next
+            edit "port27"
+            next
+            edit "port28"
+            next
+            edit "internal"
+            next
+            edit "4FNTF00000001-0"
+                set cost 1
+            next
+            edit "4FNTF00000002-0"
+                set cost 1
+            next
+        end
+    next
+    edit "15"
+        set priority 28672
+        config stp-port
+            edit "4FNTF00000001-0"
+                set cost 1
+            next
+            edit "4FNTF00000002-0"
+                set cost 1
+            next
+            edit "internal"
+            next
+        end
+        set vlan-range 4094
+    next
+end
+config switch acl service custom
+
+    edit "ALL_TCP"
+        set tcp-portrange 1-65535 
+
+    next
+
+    edit "ALL_UDP"
+
+        set udp-portrange 1-65535 
+    next
+    edit "ALL_ICMP"
+        set protocol ICMP
+    next
+    edit "AOL"
+        set tcp-portrange 5190-5194 
+    next
+    edit "BGP"
+        set tcp-portrange 179 
+    next
+
+    edit "DHCP"
+
+        set udp-portrange 67-68 
+
+    next
+
+    edit "DNS_TCP"
+
+        set tcp-portrange 53 
+    next
+    edit "DNS_UDP"
+        set udp-portrange 53 
+    next
+    edit "FINGER"
+        set tcp-portrange 79 
+    next
+    edit "FTP"
+        set tcp-portrange 21 
+    next
+    edit "FTP_GET"
+        set tcp-portrange 21 
+    next
+    edit "FTP_PUT"
+        set tcp-portrange 21 
+    next
+    edit "GOPHER"
+        set tcp-portrange 70 
+    next
+    edit "H323_TCP1"
+        set tcp-portrange 1720 
+    next
+    edit "H323_TCP2"
+        set tcp-portrange 1503 
+    next
+    edit "H323_UDP"
+        set udp-portrange 1719 
+    next
+    edit "HTTP"
+        set tcp-portrange 80 
+    next
+    edit "HTTPS"
+        set tcp-portrange 443 
+    next
+    edit "IKE"
+        set udp-portrange 500 
+    next
+    edit "IKE2"
+        set udp-portrange 4500 
+    next
+    edit "IMAP"
+        set tcp-portrange 143 
+    next
+    edit "IMAPS"
+        set tcp-portrange 993 
+    next
+    edit "Internet-Locator-Service"
+        set tcp-portrange 389 
+    next
+    edit "IRC"
+        set tcp-portrange 6660-6669 
+    next
+    edit "L2TP_TCP"
+        set tcp-portrange 1701 
+    next
+    edit "L2TP_UDP"
+        set udp-portrange 1701 
+    next
+    edit "LDAP"
+        set tcp-portrange 389 
+    next
+    edit "NetMeeting"
+        set tcp-portrange 1720 
+    next
+    edit "NFS_TCP1"
+        set tcp-portrange 111 
+    next
+    edit "NFS_TCP2"
+        set tcp-portrange 2049 
+    next
+    edit "NFS_UDP1"
+        set udp-portrange 111 
+
+    next
+
+    edit "NFS_UDP2"
+
+        set udp-portrange 2049 
+    next
+    edit "NNTP"
+        set tcp-portrange 119 
+
+    next
+
+    edit "NTP_TCP"
+
+        set tcp-portrange 123 
+    next
+    edit "NTP_UDP"
+        set udp-portrange 123 
+    next
+
+    edit "OSPF"
+
+        set protocol IP
+
+        set protocol-number 89
+    next
+    edit "PC-Anywhere_TCP"
+        set tcp-portrange 5631 
+    next
+    edit "PC-Anywhere_UDP"
+        set udp-portrange 5632 
+    next
+    edit "PTP_UDP"
+        set udp-portrange 319-320 
+    next
+    edit "ONC-RPC-TCP"
+        set tcp-portrange 111 
+    next
+    edit "ONC-RPC-UDP"
+        set udp-portrange 111 
+    next
+    edit "DCE-RPC-TCP"
+        set tcp-portrange 135 
+    next
+    edit "DCE-RPC-UDP"
+        set udp-portrange 135 
+    next
+    edit "POP3"
+        set tcp-portrange 110 
+    next
+    edit "POP3S"
+        set tcp-portrange 995 
+    next
+    edit "PPTP"
+        set tcp-portrange 1723 
+    next
+    edit "QUAKE1"
+        set udp-portrange 26000 
+    next
+    edit "QUAKE2"
+        set udp-portrange 27000 
+    next
+    edit "QUAKE3"
+        set udp-portrange 27910 
+    next
+    edit "QUAKE4"
+        set udp-portrange 27960 
+    next
+    edit "RAUDIO"
+        set udp-portrange 7070 
+    next
+    edit "REXEC"
+        set tcp-portrange 512 
+    next
+    edit "RIP"
+        set udp-portrange 520 
+    next
+    edit "RLOGIN"
+        set tcp-portrange 513:512-1023 
+    next
+    edit "RSH"
+        set tcp-portrange 514:512-1023 
+    next
+    edit "SCCP"
+        set tcp-portrange 2000 
+    next
+    edit "SIP_TCP"
+        set tcp-portrange 5060 
+    next
+    edit "SIP_UDP"
+        set udp-portrange 5060 
+    next
+    edit "SIP-MSNmessenger"
+        set tcp-portrange 1863 
+    next
+    edit "SAMBA"
+        set tcp-portrange 139 
+    next
+    edit "SMTP"
+        set tcp-portrange 25 
+    next
+    edit "SMTPS"
+        set tcp-portrange 465 
+    next
+    edit "SNMP_TCP"
+        set tcp-portrange 161-162 
+    next
+    edit "SNMP_UDP"
+        set udp-portrange 161-162 
+    next
+    edit "SSH"
+        set tcp-portrange 22 
+    next
+    edit "SYSLOG"
+        set udp-portrange 514 
+    next
+    edit "TALK"
+        set udp-portrange 517-518 
+    next
+    edit "TELNET"
+        set tcp-portrange 23 
+    next
+    edit "TFTP"
+        set udp-portrange 69 
+    next
+    edit "MGCP"
+
+        set udp-portrange 2427 
+
+    next
+
+    edit "MGCP2"
+
+        set udp-portrange 2727 
+    next
+    edit "UUCP"
+        set tcp-portrange 540 
+    next
+    edit "VDOLIVE"
+        set tcp-portrange 7000-7010 
+    next
+    edit "WAIS"
+        set tcp-portrange 210 
+    next
+    edit "WINFRAME1"
+        set tcp-portrange 1494 
+    next
+    edit "WINFRAME2"
+        set tcp-portrange 2598 
+    next
+    edit "X-WINDOWS"
+        set tcp-portrange 6000-6063 
+    next
+    edit "MS-SQL"
+        set tcp-portrange 1433-1434 
+    next
+
+    edit "MYSQL"
+
+        set tcp-portrange 3306 
+
+    next
+
+    edit "RDP"
+        set tcp-portrange 3389 
+
+    next
+
+    edit "VNC"
+
+        set tcp-portrange 5900 
+    next
+    edit "DHCP6"
+        set udp-portrange 546-547 
+    next
+    edit "SQUID"
+        set tcp-portrange 3128 
+    next
+    edit "SOCKS_TCP"
+        set tcp-portrange 1080 
+    next
+    edit "SOCKS_UDP"
+        set udp-portrange 1080 
+    next
+    edit "WINS_TCP"
+        set tcp-portrange 1512 
+    next
+    edit "WINS_UDP"
+        set udp-portrange 1512 
+    next
+    edit "RADIUS"
+        set udp-portrange 1812-1813 
+    next
+    edit "RADIUS-OLD"
+        set udp-portrange 1645-1646 
+    next
+    edit "CVSPSERVER_TCP"
+        set tcp-portrange 2401 
+    next
+    edit "CVSPSERVER_UDP"
+        set udp-portrange 2401 
+    next
+    edit "AFS3_TCP"
+        set tcp-portrange 7000-7009 
+    next
+    edit "AFS3_UDP"
+        set udp-portrange 7000-7009 
+    next
+    edit "TRACEROUTE"
+        set udp-portrange 33434-33535 
+    next
+    edit "RTSP_TCP1"
+        set tcp-portrange 554 
+    next
+    edit "RTSP_TCP2"
+        set tcp-portrange 7070 
+    next
+    edit "RTSP_TCP3"
+        set tcp-portrange 8554 
+    next
+    edit "RTSP_UDP"
+        set udp-portrange 554 
+    next
+    edit "MMS_TCP"
+        set tcp-portrange 1755 
+    next
+    edit "MMS_UDP"
+        set udp-portrange 1024-5000 
+    next
+    edit "KERBEROS_TCP"
+        set tcp-portrange 88 
+    next
+    edit "KERBEROS_UDP"
+        set tcp-portrange 88 
+    next
+    edit "LDAP_UDP"
+        set udp-portrange 389 
+    next
+    edit "SMB"
+        set tcp-portrange 445 
+    next
+    edit "NONE"
+        set tcp-portrange 0-0 
+    next
+    edit "ALL"
+        set protocol IP
+    next
+end
+config switch acl ingress
+
+end
+
+config switch auto-network
+
+    set mgmt-vlan 4094
+
+end
+config system interface
+    edit "internal"
+        set mode dhcp
+        set allowaccess ping https ssh snmp
+        set type physical
+        set secondary-IP enable
+        set snmp-index 30
+        set defaultgw enable
+        config secondaryip
+            edit 1
+                set ip 192.0.2.99 255.255.255.0
+
+                set allowaccess ping https ssh
+
+            next
+
+        end
+
+    next
+
+end
+
+config system admin
+
+    edit "exampleadmin"
+
+        set trusthost1 203.0.113.0 255.255.255.0
+
+        set trusthost2 198.51.100.0 255.255.255.0
+
+        set trusthost3 192.0.2.123 255.255.255.255
+
+        set trusthost4 192.0.2.34 255.255.255.255
+
+        set trusthost5 192.0.2.1 255.255.255.255
+        set accprofile "super_admin"
+        set comments "FGT swc generated random password"
+        set ssh-public-key1 "ssh-rsa AAAAB3NzaC1yc2EAAAAexamplekey"
+        set password ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    next
+    edit "scanuser"
+        set trusthost1 192.0.2.51 255.255.255.255
+        set accprofile "admin_read_only"
+        set ssh-public-key1 "ecdsa-sha2-nistp256 AAAAE2VjZHNhexamplekey scanuser@example"
+        set password ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    next
+end
+config system dns
+    set primary 208.91.112.53
+    set secondary 208.91.112.52
+end
+config system snmp sysinfo
+    set status enable
+end
+config system snmp user
+    edit "snmpuser"
+
+        set auth-pwd ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+        set priv-pwd ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+    next
+
+end
+
+config system certificate ca
+
+end
+
+config system certificate local
+
+end
+
+config log syslogd setting
+    set status enable
+    set server "192.0.2.34"
+    set port 8514
+end
+config log syslogd3 setting
+    set status enable
+    set server "127.0.0.1"
+    set port 8514
+end
+config log syslogd3 filter
+    set severity notification
+end
+config system security
+    config app-security
+        edit "default"
+        next
+    end
+end
+config system ntp
+    config ntpserver
+        edit 1
+            set server "192.0.2.1"
+        next
+    end
+    set ntpsync enable
+
+end
+
+config system flan-cloud
+
+    set status disable
+
+end
+
+config user group
+    edit "SSO_Guest_Users"
+    next
+end
+
