@@ -75,7 +75,7 @@ Update CHANGELOG.md:
 - add release notes
 - set the new version (replace `[Unreleased]` with `[0.xx.yy – 202Y-MM-DD]`)
 
-Change the version in `lib/oxidized/version.rb`
+Change the version in [lib/oxidized/version.rb](../lib/oxidized/version.rb)
 
 Upload the branch to github, make a Pull Request for it.
 
