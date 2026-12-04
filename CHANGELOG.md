@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Release Notes
+This patch release mainly exists to update oxidized-web in the Docker container, plus a few small changes (see below).
 
 ### Added
 - Add yunshan as model_map in the default config (@systeembeheerder)
