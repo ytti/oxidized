@@ -192,6 +192,57 @@ describe Oxidized::Node do
       end
     end
 
+    describe 'credentials as lists' do
+      def node_with(opts)
+        Oxidized::Node.new({ ip: '127.0.0.1', group: group, model: model }.merge(opts))
+      end
+
+      it 'pairs a string username and password' do
+        node = node_with(username: 'alma', password: 'armud')
+        _(node.auth[:credentials]).must_equal [%w[alma armud]]
+      end
+
+      it 'pairs lists by position' do
+        node = node_with(username: %w[alma backup], password: %w[armud pass2])
+        _(node.auth[:credentials]).must_equal [%w[alma armud], %w[backup pass2]]
+        _(node.auth[:username]).must_equal 'alma'
+        _(node.auth[:password]).must_equal 'armud'
+      end
+
+      it 'reuses a string for every attempt' do
+        node = node_with(username: 'admin', password: %w[p1 p2])
+        _(node.auth[:credentials]).must_equal [%w[admin p1], %w[admin p2]]
+      end
+
+      it 'resolves lists from the configuration' do
+        Oxidized.config.groups[group].username = %w[alma Alma]
+        Oxidized.config.groups[group].password = 'armud'
+        _(node_with({}).auth[:credentials]).must_equal [%w[alma armud], %w[Alma armud]]
+      end
+
+      it 'drops duplicate pairs' do
+        node = node_with(username: %w[alma alma backup], password: %w[armud armud pass2])
+        _(node.auth[:credentials]).must_equal [%w[alma armud], %w[backup pass2]]
+      end
+
+      it 'rejects lists of different lengths' do
+        err = _ { node_with(username: %w[a b c], password: %w[p1 p2]) }.must_raise Oxidized::InvalidCredentials
+        _(err.message).wont_match(/p1|p2/)
+      end
+
+      it 'keeps unset credentials as nil' do
+        node = node_with(username: [], password: nil)
+        _(node.auth[:username]).must_be_nil
+        _(node.auth[:credentials]).must_equal [[nil, nil]]
+      end
+
+      it 'does not log a list of passwords' do
+        Oxidized::Node.logger.stubs(:debug)
+        Oxidized::Node.logger.expects(:debug).with(regexp_matches(/secret[12]/)).never
+        node_with(password: %w[secret1 secret2])
+      end
+    end
+
     it 'should not log the password' do
       Oxidized::Node.logger.stubs(:debug)
       Oxidized::Node.logger.expects(:debug).with(

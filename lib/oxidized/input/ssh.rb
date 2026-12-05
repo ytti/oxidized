@@ -25,7 +25,7 @@ module Oxidized
       @text_debug = DebugText.new(Oxidized.config.input.debug, @node, config_name)
 
       logger.debug "Connecting to #{@node.name}"
-      @ssh = Net::SSH.start(@node.ip, @node.auth[:username], make_ssh_opts)
+      @ssh = ssh_start
       unless @exec
         shell_open @ssh
         begin

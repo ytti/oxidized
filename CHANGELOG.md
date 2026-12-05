@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- ssh, scp: `username` and `password` accept a list; the next pair is tried only when the device rejects the previous one (@kamahat)
 
 ### Changed
 
