@@ -192,6 +192,28 @@ describe Oxidized::Node do
       end
     end
 
+    it 'should resolve fallback credentials like username and password' do
+      Oxidized.config.fallback_username = "global_fallback"
+      Oxidized.config.groups[group].fallback_username = "group_fallback"
+      Oxidized.config.groups[group].fallback_password = "group_fallback_password"
+      _(node.auth[:fallback_username]).must_equal "group_fallback"
+      _(node.auth[:fallback_password]).must_equal "group_fallback_password"
+    end
+
+    it 'should leave fallback credentials unset by default' do
+      _(node.auth[:fallback_username]).must_be_nil
+      _(node.auth[:fallback_password]).must_be_nil
+    end
+
+    it 'should not log the fallback password' do
+      Oxidized::Node.logger.stubs(:debug)
+      Oxidized::Node.logger.expects(:debug).with(
+        "setting node key 'fallback_password' to value '[REDACTED]' from node"
+      )
+      Oxidized::Node.logger.expects(:debug).with(regexp_matches(/node_fallback_password/)).never
+      Oxidized::Node.new(ip: '127.0.0.1', group: group, model: model, fallback_password: "node_fallback_password")
+    end
+
     it 'should not log the password' do
       Oxidized::Node.logger.stubs(:debug)
       Oxidized::Node.logger.expects(:debug).with(

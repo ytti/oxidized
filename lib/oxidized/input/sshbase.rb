@@ -30,21 +30,41 @@ module Oxidized
       @node = node
       @node.model.cfg[config_name].each { |cb| instance_exec(&cb) }
       logger.debug "Connecting to #{@node.name}"
-      @ssh = Net::SSH.start(@node.ip, @node.auth[:username], make_ssh_opts)
+      @ssh = ssh_start
       connected?
+    end
+
+    # Retries with the fallback credentials only when the primary ones are rejected
+    def ssh_start
+      Net::SSH.start(@node.ip, @node.auth[:username], make_ssh_opts)
+    rescue Net::SSH::AuthenticationFailed
+      raise unless fallback_auth?
+
+      logger.warn "#{@node.name}: authentication failed for user '#{@node.auth[:username]}', " \
+                  "trying fallback user '#{@node.auth[:fallback_username]}'"
+      ssh = Net::SSH.start(@node.ip, @node.auth[:fallback_username], make_ssh_opts(@node.auth[:fallback_password]))
+      logger.info "#{@node.name}: logged in with fallback user '#{@node.auth[:fallback_username]}'"
+      ssh
+    end
+
+    def fallback_auth?
+      user = @node.auth[:fallback_username]
+      return false if user.nil? || user.to_s.empty?
+
+      user != @node.auth[:username] || @node.auth[:fallback_password] != @node.auth[:password]
     end
 
     def connected?
       @ssh && (not @ssh.closed?)
     end
 
-    def make_ssh_opts
+    def make_ssh_opts(password = @node.auth[:password])
       ssh_opts = {
         number_of_password_prompts:      0,
         keepalive:                       vars(:ssh_no_keepalive) ? false : true,
         verify_host_key:                 must_secure? ? :always : :never,
         append_all_supported_algorithms: true,
-        password:                        @node.auth[:password],
+        password:                        password,
         timeout:                         @node.timeout,
         port:                            (vars(:ssh_port) || 22).to_i,
         forward_agent:                   false

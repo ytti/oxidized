@@ -166,8 +166,10 @@ module Oxidized
     def resolve_auth(opt)
       # Resolve configured username/password
       {
-        username: resolve_key(:username, opt),
-        password: resolve_key(:password, opt)
+        username:          resolve_key(:username, opt),
+        password:          resolve_key(:password, opt),
+        fallback_username: resolve_key(:fallback_username, opt),
+        fallback_password: resolve_key(:fallback_password, opt)
       }
     end
 

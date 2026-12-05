@@ -27,6 +27,7 @@ This patch release mainly exists to update oxidized-web in the Docker container,
 - Add yunshan as model_map in the default config (@systeembeheerder)
 - docs/Deprecated.md lists deprecated features and their planned removal (@robertcheramy)
 - device2yaml: install the script as the `oxidized-device2yaml` command with the oxidized gem (@robertcheramy)
+- ssh, scp: optional fallback credentials (`fallback_username`, `fallback_password`), tried only when the device rejects the primary ones (@kamahat)
 
 ### Changed
 - Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. Oxidized logs a warning at startup. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)
