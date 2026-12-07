@@ -68,7 +68,7 @@ class XMPPDiff < Oxidized::Hook
             title = "#{ctx.node.name} #{ctx.node.group} #{ctx.node.model.class.name.to_s.downcase}"
             logger.info "Posting diff as snippet to #{cfg.channel}"
 
-            @muc.say(title + "\n\n" + diff[:patch].lines.to_a[4..].join)
+            @muc.say(title + "\n\n" + diff[:patch].lines.to_a[4..].join.force_encoding(Encoding::UTF_8).scrub)
           end
         end
       end
