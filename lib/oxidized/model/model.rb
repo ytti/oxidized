@@ -214,7 +214,7 @@ module Oxidized
       # Model blocks may return (chilled) string literals, e.g.
       # cmd 'config global' do ''; end
       # process_cmd sets instance variables, so the string must be mutable
-      output = +output
+      output = output.b
       output.process_cmd(name)
       output
     end

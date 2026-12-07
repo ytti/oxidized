@@ -40,6 +40,15 @@ describe 'Model encoding handling' do
     _(model.get.to_cfg.encoding).must_equal Encoding::BINARY
   end
 
+  it 'tags a block-returned UTF-8 string as binary before further joining' do
+    @input.stubs(:cmd).returns("raw\n")
+    model = build_model
+
+    result = model.cmd('show version') { |_out| "ünïcode\n" }
+
+    _(result.encoding).must_equal Encoding::BINARY
+  end
+
   it 'hands non-String command output to the block unchanged' do
     @input.stubs(:cmd).returns([{ 'a' => 1 }])
     model = build_model { cmd('show json') { |out| "#{out.first['a']}\n" } }
