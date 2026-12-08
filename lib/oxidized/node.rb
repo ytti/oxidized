@@ -9,7 +9,7 @@ module Oxidized
     include SemanticLogger::Loggable
 
     attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo
-    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted
+    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted, :auth_index
     alias running? running
     alias nexted? nexted
 
@@ -37,12 +37,14 @@ module Oxidized
       @err_type = nil
       @err_reason = nil
       @nexted = false
+      @auth_index = nil
 
       # model instance needs to access node instance
       @model.node = self
     end
 
     def run
+      @auth_index = nil
       status = :fail
       config = Oxidized::Model::Outputs.new
       input_sequence = @model.class.input_sequence(@input)

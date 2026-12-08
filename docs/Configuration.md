@@ -269,7 +269,8 @@ not loaded. Duplicate pairs are tried once.
 The next pair is only tried after an authentication failure
 (`Net::SSH::AuthenticationFailed`). Other errors, such as a timeout, are raised
 immediately. Oxidized logs a warning for each extra attempt, so that you can find
-the devices whose first credentials should be fixed.
+the devices whose first credentials should be fixed. `Node#auth_index` holds the
+position (starting at 0) of the pair used by the last successful login.
 
 Each rejected attempt counts as a failed login on the device (and on its
 TACACS+/RADIUS server), which may lock the account. With `retries`, every retry

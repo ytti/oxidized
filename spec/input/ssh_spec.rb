@@ -121,6 +121,7 @@ describe Oxidized::SSH do
       Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud')).returns(@session).once
 
       _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 0
     end
 
     it "tries the next pair when the previous one is rejected" do
@@ -133,6 +134,7 @@ describe Oxidized::SSH do
                    .with("example.com: authentication failed for user 'alma', trying user 'backup' (2/2)")
 
       _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 1
     end
 
     it "raises the last authentication error when every pair is rejected" do
