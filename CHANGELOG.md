@@ -18,6 +18,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
 - Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
+- ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 
 ### Deprecated
 
@@ -25,6 +26,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)
 
 ### Security
 
