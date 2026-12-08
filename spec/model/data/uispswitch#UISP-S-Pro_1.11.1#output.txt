@@ -1,0 +1,234 @@
+
+SYSTEM CONFIG FILE ::= BEGIN
+! System Description: RTK UISP-S-Pro Switch
+! System Version: v1.11.1
+! System Name: UISP-SW-01SA SITE
+!
+!
+jumbo-frame
+system name "UISP-SW-01SA SITE"
+system location "DATACENTER-01"
+system contact "NOC-ADMIN"
+no ip dhcp
+ip address 192.0.2.2 mask 255.255.255.0
+ip default-gateway 192.0.2.1
+ip dns 192.0.2.53 1.1.1.1 
+username "ubnt" privilege 15 secret hash MDJkOGMzY2RmZDZhNmVmNDdlNmZhNTFkNWZhMTU0Mjc=
+!
+sntp host ntp.svc.ui.com port 123
+sntp host ntp1.svc.ui.com port 123
+sntp host ntp2.svc.ui.com port 123
+vlan 203,205-209,211,213-214,216-217,219-220,287-288,1014,2062-2063,2065,2132-2136,2139
+voice-vlan oui-table 00:E0:BB "3COM"
+voice-vlan oui-table 00:03:6B "Cisco"
+
+voice-vlan oui-table 00:E0:75 "Veritel"
+voice-vlan oui-table 00:D0:1E "Pingtel"
+voice-vlan oui-table 00:01:E3 "Siemens"
+voice-vlan oui-table 00:60:B9 "NEC/Philips"
+voice-vlan oui-table 00:0F:E2 "H3C"
+voice-vlan oui-table 00:09:6E "Avaya"
+!
+!
+!
+!
+!
+!
+spanning-tree mst configuration
+ name "00:00:5E:00:53:01"
+!
+!
+!
+!
+!
+!
+no snmp community "public"
+snmp community "example"  ro
+snmp
+!
+
+!
+!
+!
+!
+ip ssh
+ip ssh port 22
+!
+!
+!
+!
+!
+!
+!
+!
+!
+analytics enable
+interface gi1
+ switchport mode trunk
+ switchport trunk native vlan 213
+ switchport trunk allowed vlan add 213,2132-2136,2139
+ description "PORT-LINK"
+!
+interface gi2
+ switchport hybrid pvid 287
+
+ switchport hybrid allowed vlan add 287 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+interface gi3
+ switchport hybrid pvid 219
+ switchport hybrid allowed vlan add 219 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe watchdog failure-count 4
+!
+interface gi4
+ switchport hybrid pvid 217
+ switchport hybrid allowed vlan add 216 tagged
+ switchport hybrid allowed vlan add 217 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v-4pair
+ poe watchdog failure-count 4
+!
+interface gi5
+ switchport hybrid pvid 217
+ switchport hybrid allowed vlan add 216 tagged
+ switchport hybrid allowed vlan add 217 untagged
+
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+interface gi6
+ switchport hybrid pvid 209
+ switchport hybrid allowed vlan add 209 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi7
+ switchport hybrid pvid 206
+ switchport hybrid allowed vlan add 2062-2063,2065 tagged
+ switchport hybrid allowed vlan add 206 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi8
+ switchport hybrid pvid 207
+ switchport hybrid allowed vlan add 207 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+
+ poe watchdog failure-count 4
+!
+interface gi9
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+interface gi10
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+interface gi11
+ switchport hybrid pvid 203
+ switchport hybrid allowed vlan add 203 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi12
+ switchport hybrid pvid 208
+ switchport hybrid allowed vlan add 208 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+
+interface gi13
+ switchport hybrid pvid 214
+ switchport hybrid allowed vlan add 214 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi14
+ switchport hybrid pvid 211
+ switchport hybrid allowed vlan add 1014 tagged
+ switchport hybrid allowed vlan add 211 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi15
+ switchport hybrid pvid 205
+ switchport hybrid allowed vlan add 205 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+ poe-passive27v
+!
+interface gi16
+ description "PORT-LINK"
+
+!
+interface gi17
+ description "PORT-LINK"
+!
+interface gi18
+ switchport hybrid pvid 214
+ switchport hybrid allowed vlan add 214 untagged
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+interface gi19
+ description "PORT-LINK"
+!
+interface gi20
+ description "PORT-LINK"
+!
+interface gi21
+ description "PORT-LINK"
+!
+interface gi22
+ description "PORT-LINK"
+!
+interface gi23
+ description "PORT-LINK"
+
+!
+interface gi24
+ switchport mode trunk
+ switchport trunk allowed vlan add 203,205-209,211,213-214,217,219,1014,2132-2136,2139
+ description "PORT-LINK"
+!
+interface te1
+ description "PORT-LINK"
+!
+interface te2
+ description "PORT-LINK"
+!
+interface te3
+ switchport mode trunk
+ switchport trunk allowed vlan add 1014
+ description "PORT-LINK"
+!
+interface te4
+ switchport hybrid pvid 4095
+ switchport hybrid allowed vlan remove 1
+ description "PORT-LINK"
+!
+line console
+ enable authentication 
+
+!
+!
+!
+!
+!
+unms enable
+unms key wss://uisp.example.com:443+EXAMPLEKEY0000000000000000000000000000000000000000000+allowUntrustedCertificate
+unms uiurl https://uisp.example.com
+!
+!
