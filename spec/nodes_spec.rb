@@ -92,4 +92,27 @@ describe Oxidized::Nodes do
       _(before).must_equal @nodes.size
     end
   end
+
+  describe '#update_nodes' do
+    it 'keeps the state of the last run of existing nodes' do
+      old = @nodes[1]
+      old.last = Oxidized::Node::JobStruct.new(Time.now - 10, Time.now, :no_connection, 10)
+      old.err_type = 'Net::SSH::ConnectionTimeout'
+      old.err_reason = 'timeout'
+      old.auth_index = 1
+
+      opts = { input: 'ssh', output: 'git', model: 'junos',
+               username: 'alma', password: 'armud', prompt: 'test_prompt' }
+      fresh = @nodes.map { |n| Oxidized::Node.new(opts.merge(name: n.name)) }
+      @nodes.send(:update_nodes, fresh)
+      node = @nodes.find { |n| n.name == old.name }
+
+      _(node).wont_be_same_as old
+      _(node.stats).must_be_same_as old.stats
+      _(node.last).must_equal old.last
+      _(node.err_type).must_equal 'Net::SSH::ConnectionTimeout'
+      _(node.err_reason).must_equal 'timeout'
+      _(node.auth_index).must_equal 1
+    end
+  end
 end

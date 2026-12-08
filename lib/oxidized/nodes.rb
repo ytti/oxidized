@@ -161,8 +161,8 @@ module Oxidized
       Nodes.new nodes: select { |node| not node.running? }
     end
 
-    # walks list of new nodes, if old node contains same name, adds last and
-    # stats information from old to new.
+    # walks list of new nodes, if old node contains same name, adds last,
+    # stats, error and credentials information from old to new.
     #
     # @todo can we trust name to be unique identifier, what about when groups are used?
     # @param [Array] nodes Array of nodes used to replace+update old
@@ -172,8 +172,11 @@ module Oxidized
       replace(nodes)
       each do |node|
         if (i = old.find_node_index(node.name))
-          node.stats = old[i].stats
-          node.last  = old[i].last
+          node.stats      = old[i].stats
+          node.last       = old[i].last
+          node.err_type   = old[i].err_type
+          node.err_reason = old[i].err_reason
+          node.auth_index = old[i].auth_index
         end
       rescue NodeNotFound
         # Do nothing:

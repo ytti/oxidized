@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 ### Fixed
+- nodes: a reload of the source keeps the error and the credentials position of the last run, not only its stats (@kamahat)
 
 ### Security
 
