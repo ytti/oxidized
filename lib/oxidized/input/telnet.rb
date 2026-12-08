@@ -89,9 +89,9 @@ module Net
       time_out = options[:timeout] || @options["Timeout"]
 
       Timeout.timeout(time_out) do
-        line = ""
-        rest = ""
-        buf  = ""
+        line = String.new(encoding: Encoding::BINARY)
+        rest = String.new(encoding: Encoding::BINARY)
+        buf  = String.new(encoding: Encoding::BINARY)
         loop do
           c = @sock.readpartial(1024 * 1024)
           @output = c
@@ -107,7 +107,7 @@ module Net
             rest = c[pt..]
           else
             buf = preprocess(c)
-            rest = ''
+            rest = String.new(encoding: Encoding::BINARY)
           end
           text_debug&.receive_data buf
           line += buf

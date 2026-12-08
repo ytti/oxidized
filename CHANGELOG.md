@@ -6,13 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Release Notes
+Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. Re-tagging and scrubbing for display is done by consumers such as oxidized-web, which is now required in version 0.19.0 or later.
+
+Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
+
 ### Added
 
 ### Changed
+- core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
+- Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
 
 ### Deprecated
 
 ### Removed
+- Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
 

@@ -17,7 +17,7 @@ module Oxidized
 
     def connect(node) # rubocop:disable Naming/PredicateMethod
       @node        = node
-      @output      = String.new('')
+      @output      = String.new(encoding: Encoding::BINARY)
       @pty_options = { term: "vt100" }
       @node.model.cfg['ssh'].each { |cb| instance_exec(&cb) }
 
@@ -114,7 +114,7 @@ module Oxidized
     end
 
     def cmd_shell(cmd, expect_re)
-      @output = String.new('')
+      @output = String.new(encoding: Encoding::BINARY)
 
       @yaml_debug&.send_data(cmd + newline)
       @text_debug&.send_data(cmd + newline)

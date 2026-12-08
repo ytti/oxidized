@@ -67,17 +67,24 @@ Gem::Specification.new do |s|
   # Optional runtime libraries, needed here for the unit tests
   # Used by output/gitcrypt
   # git 6.0 removes APIs used by output/gitcrypt.rb (config, status, Log#first)
-  s.add_development_dependency 'git',              '>= 2.0', '< 6'
+  s.add_development_dependency 'git',               '>= 2.0', '< 6'
   # Used by input/scp (e.g. model apc_aos).
   # Requires a newer version than Debian 13 provides.
-  s.add_development_dependency 'net-scp',          '~> 4.2'
+  s.add_development_dependency 'net-scp',           '~> 4.2'
   # Used by input/tftp (e.g. model alvarion)
-  s.add_development_dependency 'net-tftp',         '~> 0.1.0'
+  s.add_development_dependency 'net-tftp',          '~> 0.1.0'
   # Used by model panos_api
-  s.add_development_dependency 'nokogiri',         '>= 1.16', '< 2'
-  s.add_development_dependency 'oxidized-web',     '>= 0.17.1'
+  s.add_development_dependency 'nokogiri',          '>= 1.16', '< 2'
+  s.add_development_dependency 'oxidized-web',      '>= 0.19.0'
+  # Used by hook/ciscosparkdiff
+  s.add_development_dependency 'cisco_spark',       '>= 0.3'
+  # Used by hook/slackdiff
+  s.add_development_dependency 'slack-ruby-client', '>= 2.0'
+  # Used by hook/xmppdiff; xmpp4r requires rexml without declaring it
+  s.add_development_dependency 'rexml',             '>= 3.2'
+  s.add_development_dependency 'xmpp4r',            '>= 0.5'
   # Used by model ftd
-  s.add_development_dependency 'rubyzip',          '>= 2.3.2', '< 4'
+  s.add_development_dependency 'rubyzip',           '>= 2.3.2', '< 4'
   # Used by source/sql
-  s.add_development_dependency 'sequel',           '>= 5.63.0', '< 6'
+  s.add_development_dependency 'sequel',            '>= 5.63.0', '< 6'
 end

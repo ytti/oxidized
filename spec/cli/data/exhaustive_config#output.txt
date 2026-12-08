@@ -54,7 +54,6 @@ input:
     secure: false
   ftp:
     passive: true
-  utf8_encoded: true
 output:
   default: git
   git:

@@ -90,17 +90,14 @@ module Oxidized
       end
 
       def fetch(node, group)
-        repo, path = yield_repo_and_path(node, group)
-        repo = ::Git.open repo
+        repo_path, path = yield_repo_and_path(node, group)
+        repo = ::Git.open repo_path
         unlock repo
-        index = repo.index
-        # Empty repo ?
-        raise 'Empty git repo' if ::File.exist?(index.path)
-
-        ::File.read path
-        lock repo
+        repo.chdir { ::File.binread path }
       rescue StandardError
         'node not found'
+      ensure
+        lock repo if repo
       end
 
       # give a hash of all oid revision for the given node, and the date of the commit

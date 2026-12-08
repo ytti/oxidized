@@ -53,6 +53,27 @@ describe 'Oxidized::Output::File' do
     end
   end
 
+  describe '#fetch' do
+    it 'returns the stored configuration as binary, comparable with Outputs#to_cfg' do
+      Oxidized.asetus = Asetus.new
+      file = Oxidized::Output::File.new
+      outputs = Oxidized::Model::Outputs.new
+      outputs << "caf\xC3\xA9\n".b
+
+      Dir.mktmpdir do |temp_dir|
+        Oxidized.config.output.file.directory = temp_dir
+        node = mock('Oxidized::Node')
+        node.stubs(:name).returns('node1')
+
+        file.store('node1', outputs)
+        fetched = file.fetch(node, nil)
+
+        _(fetched.encoding).must_equal Encoding::BINARY
+        _(fetched).must_equal outputs.to_cfg
+      end
+    end
+  end
+
   describe '.clean_obsolete_nodes' do
     before do
       Oxidized.asetus = Asetus.new

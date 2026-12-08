@@ -55,4 +55,35 @@ describe Oxidized::Output::GitCrypt do
       _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
     end
   end
+
+  describe '#fetch' do
+    before do
+      Oxidized.asetus = Asetus.new
+      Oxidized.config.output.gitcrypt.single_repo = true
+      @tmpdir = Dir.mktmpdir('oxidized-gitcrypt-spec')
+      Git.init(@tmpdir)
+      @node1 = stub(repo: @tmpdir, name: 'node1')
+      @git = Oxidized::Output::GitCrypt.new
+      @git.expects(:unlock)
+      @git.expects(:lock)
+    end
+
+    after do
+      FileUtils.remove_entry(@tmpdir)
+    end
+
+    it 'returns the binary content of the node file' do
+      FileUtils.mkdir_p(File.join(@tmpdir, 'grp'))
+      File.binwrite(File.join(@tmpdir, 'grp/node1'), "caf\xE9\n".b)
+
+      result = @git.fetch(@node1, 'grp')
+
+      _(result).must_equal "caf\xE9\n".b
+      _(result.encoding).must_equal Encoding::BINARY
+    end
+
+    it 'returns "node not found" when the node file does not exist' do
+      _(@git.fetch(@node1, 'grp')).must_equal 'node not found'
+    end
+  end
 end
