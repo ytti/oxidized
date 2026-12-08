@@ -15,6 +15,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
 
 ### Changed
+- airfiber: use SSH exec mode and sort `/tmp/system.cfg` to support Ubiquiti LTU devices (@jhonnyzp)
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
 - Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
