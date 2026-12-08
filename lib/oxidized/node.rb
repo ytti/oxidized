@@ -3,12 +3,13 @@ module Oxidized
   require_relative 'node/stats'
   class MethodNotFound < OxidizedError; end
   class ModelNotFound  < OxidizedError; end
+  class InvalidCredentials < OxidizedError; end
 
   class Node
     include SemanticLogger::Loggable
 
     attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo
-    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted
+    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted, :auth_index
     alias running? running
     alias nexted? nexted
 
@@ -36,12 +37,14 @@ module Oxidized
       @err_type = nil
       @err_reason = nil
       @nexted = false
+      @auth_index = nil
 
       # model instance needs to access node instance
       @model.node = self
     end
 
     def run
+      @auth_index = nil
       status = :fail
       config = Oxidized::Model::Outputs.new
       input_sequence = @model.class.input_sequence(@input)
@@ -164,11 +167,20 @@ module Oxidized
     end
 
     def resolve_auth(opt)
-      # Resolve configured username/password
-      {
-        username: resolve_key(:username, opt),
-        password: resolve_key(:password, opt)
-      }
+      # username and password are a string or a list, paired by position
+      usernames = [resolve_key(:username, opt)].flatten
+      passwords = [resolve_key(:password, opt)].flatten
+      usernames = [nil] if usernames.empty?
+      passwords = [nil] if passwords.empty?
+      if usernames.size > 1 && passwords.size > 1 && usernames.size != passwords.size
+        raise InvalidCredentials, "#{usernames.size} usernames and #{passwords.size} passwords cannot be paired"
+      end
+
+      count = [usernames.size, passwords.size].max
+      credentials = Array.new(count) do |i|
+        [usernames[usernames.size == 1 ? 0 : i], passwords[passwords.size == 1 ? 0 : i]]
+      end.uniq
+      { username: credentials[0][0], password: credentials[0][1], credentials: credentials }
     end
 
     def resolve_input(opt)

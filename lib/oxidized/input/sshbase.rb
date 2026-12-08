@@ -30,21 +30,37 @@ module Oxidized
       @node = node
       @node.model.cfg[config_name].each { |cb| instance_exec(&cb) }
       logger.debug "Connecting to #{@node.name}"
-      @ssh = Net::SSH.start(@node.ip, @node.auth[:username], make_ssh_opts)
+      @ssh = ssh_start
       connected?
+    end
+
+    # Tries the next credentials only when the previous ones are rejected
+    def ssh_start
+      credentials = @node.auth[:credentials]
+      credentials.each_with_index do |(username, password), i|
+        ssh = Net::SSH.start(@node.ip, username, make_ssh_opts(password))
+        @node.auth_index = i
+        logger.info "#{@node.name}: logged in with user '#{username}' (#{i + 1}/#{credentials.size})" if i.positive?
+        return ssh
+      rescue Net::SSH::AuthenticationFailed
+        raise if i == credentials.size - 1
+
+        logger.warn "#{@node.name}: authentication failed for user '#{username}', " \
+                    "trying user '#{credentials[i + 1][0]}' (#{i + 2}/#{credentials.size})"
+      end
     end
 
     def connected?
       @ssh && (not @ssh.closed?)
     end
 
-    def make_ssh_opts
+    def make_ssh_opts(password = @node.auth[:password])
       ssh_opts = {
         number_of_password_prompts:      0,
         keepalive:                       vars(:ssh_no_keepalive) ? false : true,
         verify_host_key:                 must_secure? ? :always : :never,
         append_all_supported_algorithms: true,
-        password:                        @node.auth[:password],
+        password:                        password,
         timeout:                         @node.timeout,
         port:                            (vars(:ssh_port) || 22).to_i,
         forward_agent:                   false

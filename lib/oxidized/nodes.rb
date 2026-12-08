@@ -23,6 +23,8 @@ module Oxidized
           begin
             node_obj = Node.new node
             new.push node_obj
+          rescue InvalidCredentials => e
+            logger.error "node #{node[:name]}: #{e.message}"
           rescue ModelNotFound => e
             logger.error "node %s raised %s with message '%s'" % [node, e.class, e.message]
           rescue Resolv::ResolvError => e

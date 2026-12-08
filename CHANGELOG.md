@@ -12,6 +12,7 @@ Oxidized now handles all device output as ASCII-8BIT (binary) internally, indepe
 Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
 
 ### Added
+- ssh, scp: `username` and `password` accept a list; the next pair is tried only when the device rejects the previous one (@kamahat)
 
 ### Changed
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)

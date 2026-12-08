@@ -244,6 +244,41 @@ models:
     password: pass
 ```
 
+## Multiple credentials
+
+The `ssh` and `scp` inputs can try several credentials in order. `username` and
+`password` accept a list as well as a string, wherever they can be set
+(globally, per model, per group or per node, with the same
+[precedence](#options-credentials-vars-etc-precedence)), for example while part
+of the devices still uses an older account:
+
+```yaml
+username: oxidized
+password: [S3cr3tx, L3gacy]
+groups:
+  branches:
+    username: [oxidized, legacy]
+    password: [S3cr3tx, L3gacy]
+```
+
+Lists are paired by position: `username: [a, b]` with `password: [p1, p2]`
+tries `a`/`p1`, then `b`/`p2`. A string, or a list with one element, is reused
+for every attempt. Two lists of different lengths are rejected and the node is
+not loaded. Duplicate pairs are tried once.
+
+The next pair is only tried after an authentication failure
+(`Net::SSH::AuthenticationFailed`). Other errors, such as a timeout, are raised
+immediately. Oxidized logs a warning for each extra attempt, so that you can find
+the devices whose first credentials should be fixed. `Node#auth_index` holds the
+position (starting at 0) of the pair used by the last successful login.
+
+Each rejected attempt counts as a failed login on the device (and on its
+TACACS+/RADIUS server), which may lock the account. With `retries`, every retry
+goes through the list again.
+
+Other inputs (`telnet`, `ftp`, `http`, ...) and models that send the password
+themselves (for example to `sudo`) use the first pair.
+
 ## Options (credentials, vars, etc.) precedence:
 From least to most important:
 - global options
