@@ -195,7 +195,7 @@ module Oxidized
 
         begin
           update_repo repo, file, data, @msg, @user, @email
-        rescue ::Git::GitExecuteError, ArgumentError => e
+        rescue ::Git::Error, ArgumentError => e
           logger.debug "open_error #{e} #{file}"
           begin
             grepo = ::Git.init repo
