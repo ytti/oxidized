@@ -19,6 +19,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
+- output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
 
 ### Deprecated
 

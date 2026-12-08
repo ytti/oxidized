@@ -10,8 +10,8 @@ describe Oxidized::Output::GitCrypt do
       Oxidized.config.output.gitcrypt.single_repo = true
       @tmpdir = Dir.mktmpdir('oxidized-gitcrypt-spec')
       @repo = Git.init(@tmpdir)
-      @repo.config('user.name', 'oxidized')
-      @repo.config('user.email', 'ox@id.iz')
+      system('git', '-C', @tmpdir, 'config', 'user.name', 'oxidized')
+      system('git', '-C', @tmpdir, 'config', 'user.email', 'ox@id.iz')
       @node1 = stub(repo: @tmpdir, name: 'node1')
       @git = Oxidized::Output::GitCrypt.new
       @git.stubs(:lock)
@@ -53,6 +53,55 @@ describe Oxidized::Output::GitCrypt do
     it 'returns "no diffs" when oid2 does not exist' do
       oid = commit_files({ 'grp/node1' => "a\n" })
       _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
+    end
+  end
+
+  describe '#store and #version' do
+    before do
+      Oxidized.asetus = Asetus.new
+      Oxidized.config.output.gitcrypt.single_repo = true
+      @tmpdir = Dir.mktmpdir('oxidized-gitcrypt-spec')
+      Oxidized.config.output.gitcrypt.repo = @tmpdir
+      Git.init(@tmpdir)
+      @node1 = stub(repo: @tmpdir, name: 'node1')
+      @git = Oxidized::Output::GitCrypt.new
+      @git.stubs(:lock)
+      @git.stubs(:unlock)
+    end
+
+    after do
+      FileUtils.remove_entry(@tmpdir)
+    end
+
+    def store(data, msg)
+      outputs = stub(types: [], to_cfg: data)
+      @git.store('node1', outputs, msg: msg, user: 'oxidized', email: 'ox@id.iz')
+    end
+
+    it 'commits changes with the given identity and sets commitref' do
+      store("a\n", 'first')
+
+      # commitref is a full 40-character SHA-1
+      _(@git.commitref).must_match(/\A\h{40}\z/)
+      _(%x(git -C #{@tmpdir} log -1 --format=%an,%ae,%s).chomp).must_equal 'oxidized,ox@id.iz,first'
+    end
+
+    it 'does not commit when the content is unchanged' do
+      store("a\n", 'first')
+      store("a\n", 'second')
+
+      _(@git.commitref).must_be_nil
+      _(%x(git -C #{@tmpdir} rev-list --count HEAD).chomp).must_equal '1'
+    end
+
+    it 'lists the commits of a node, newest first' do
+      store("a\n", 'first')
+      store("b\n", 'second')
+
+      versions = @git.version(@node1, nil)
+
+      _(versions.map { |v| v[:message] }).must_equal %w[second first]
+      _(versions.first[:oid]).must_match(/\A\h{40}\z/)
     end
   end
 

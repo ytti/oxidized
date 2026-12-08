@@ -106,10 +106,9 @@ module Oxidized
 
         repo = ::Git.open repo
         unlock repo
-        walker = repo.log.path(path)
         i = -1
         tab = []
-        walker.each do |commit|
+        commits(repo.log.path(path)).each do |commit|
           hash = {}
           hash[:time] = commit.date
           hash[:oid] = commit.objectish
@@ -117,7 +116,6 @@ module Oxidized
           hash[:message] = commit.message
           tab[i += 1] = hash
         end
-        walker.reset
         tab
       rescue StandardError
         'node not found'
@@ -152,6 +150,24 @@ module Oxidized
       end
 
       private
+
+      # ruby-git >= 5.4 deprecates config, status and Log#each/first (removed
+      # in 6.0), but older versions, which still support Ruby 3.0 and 3.1,
+      # lack the replacements.
+      def git_config(repo, key, value)
+        repo.respond_to?(:config_set) ? repo.config_set(key, value) : repo.config(key, value)
+      end
+
+      def changed?(repo, file)
+        return !repo.status_info[file].nil? if repo.respond_to?(:status_info)
+
+        status = repo.status[file]
+        status.nil? || !status.type.nil?
+      end
+
+      def commits(log)
+        log.respond_to?(:execute) ? log.execute : log
+      end
 
       def yield_repo_and_path(node, group)
         repo = node.repo
@@ -194,15 +210,15 @@ module Oxidized
 
       def update_repo(repo, file, data, msg, user, email)
         grepo = ::Git.open repo
-        grepo.config('user.name', user)
-        grepo.config('user.email', email)
+        git_config grepo, 'user.name', user
+        git_config grepo, 'user.email', email
         grepo.chdir do
           unlock grepo
           ::File.write(file, data)
           grepo.add(file)
-          if grepo.status[file].nil? || !grepo.status[file].type.nil?
+          if changed?(grepo, file)
             grepo.commit(msg)
-            @commitref = grepo.log(1).first.objectish
+            @commitref = commits(grepo.log(1)).first.objectish
             true
           end
           lock grepo

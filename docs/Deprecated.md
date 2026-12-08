@@ -66,9 +66,18 @@ resolve an older version on these Rubies:
 | Gem       | Constraint | Ruby 3.0 and 3.1 | Newer versions need             |
 |-----------|------------|------------------|---------------------------------|
 | simplecov | `>= 0.22`  | 0.22             | Ruby >= 3.2 (1.0), >= 3.3 (1.3) |
+| git       | `>= 2.0`   | 3.1              | Ruby >= 3.2 (5.4), >= 3.3 (6.0) |
 
 When Ruby 3.0 and 3.1 are removed, tighten these constraints again (e.g.
 simplecov `~> 1.0`; versions >= 1.3 also drop Ruby 3.2).
+
+### ruby-git compatibility in `output/gitcrypt`
+The replacements for the ruby-git APIs removed in 6.0 (`config_set`,
+`status_info`, `Log#execute`) need ruby-git >= 5.4, which requires Ruby >= 3.2.
+`lib/oxidized/output/gitcrypt.rb` therefore uses them when available and falls
+back to the old calls (`config`, `status`, `Log#each`/`first`) otherwise. When
+Ruby 3.0 and 3.1 are removed, drop the fallbacks (`git_config`, `changed?` and
+`commits`), call the new API directly and set the `git` constraint to `>= 5.4`.
 
 ## Configuration `rest`
 The old syntax `rest: 127.0.0.1:8888/prefix` to configure oxidized-web has been
