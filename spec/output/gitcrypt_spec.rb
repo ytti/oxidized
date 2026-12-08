@@ -103,6 +103,13 @@ describe Oxidized::Output::GitCrypt do
       _(versions.map { |v| v[:message] }).must_equal %w[second first]
       _(versions.first[:oid]).must_match(/\A\h{40}\z/)
     end
+
+    it 'locks the repository again after listing the commits' do
+      store("a\n", 'first')
+      @git.expects(:lock).once
+
+      @git.version(@node1, nil)
+    end
   end
 
   describe '#fetch' do

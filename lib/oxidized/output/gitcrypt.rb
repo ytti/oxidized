@@ -102,12 +102,13 @@ module Oxidized
 
       # give a hash of all oid revision for the given node, and the date of the commit
       def version(node, group)
-        repo, path = yield_repo_and_path(node, group)
+        repo_path, path = yield_repo_and_path(node, group)
 
-        repo = ::Git.open repo
+        repo = ::Git.open repo_path
         unlock repo
         i = -1
         tab = []
+        # only the last 30 commits (ruby-git's default log limit)
         commits(repo.log.path(path)).each do |commit|
           hash = {}
           hash[:time] = commit.date
@@ -119,6 +120,8 @@ module Oxidized
         tab
       rescue StandardError
         'node not found'
+      ensure
+        lock repo if repo
       end
 
       # give the blob of a specific revision
