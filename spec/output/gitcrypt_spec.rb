@@ -54,6 +54,14 @@ describe Oxidized::Output::GitCrypt do
       oid = commit_files({ 'grp/node1' => "a\n" })
       _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
     end
+
+    it 'does not lock when the repository cannot be opened' do
+      node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
+      @git.expects(:lock).never
+
+      _(@git.get_diff(node, 'grp', 'deadbeef' * 5, nil)).must_equal 'no diffs'
+      _(@git.get_version(node, 'grp', 'deadbeef' * 5)).must_equal 'version not found'
+    end
   end
 
   describe '#store and #version' do

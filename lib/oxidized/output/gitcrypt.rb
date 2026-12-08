@@ -126,21 +126,21 @@ module Oxidized
 
       # give the blob of a specific revision
       def get_version(node, group, oid)
-        repo, path = yield_repo_and_path(node, group)
-        repo = ::Git.open repo
+        repo_path, path = yield_repo_and_path(node, group)
+        repo = ::Git.open repo_path
         unlock repo
         repo.gtree(oid).files[path].contents
       rescue StandardError
         'version not found'
       ensure
-        lock repo
+        lock repo if repo
       end
 
       # give a hash with the patch of a diff between 2 revision and the stats (added and deleted lines)
       # The diff is limited to the node, as a commit may contain several nodes
       def get_diff(node, group, oid1, oid2)
-        repo, path = yield_repo_and_path(node, group)
-        repo = ::Git.open repo
+        repo_path, path = yield_repo_and_path(node, group)
+        repo = ::Git.open repo_path
         unlock repo
 
         diff = repo.diff(oid2 || "#{oid1}^", oid1).path(path)
@@ -149,7 +149,7 @@ module Oxidized
       rescue StandardError
         'no diffs'
       ensure
-        lock repo
+        lock repo if repo
       end
 
       private
