@@ -1,0 +1,56 @@
+---
+init_prompt: |-
+      \b
+      \r
+      \r\r
+        Huawei Integrated Access Software (MA5608T).\r
+        Copyright(C) Huawei Technologies Co., Ltd. 2002-2013. All rights reserved.\r
+      
+      \r
+      \r
+      SMARTAX-OLT>
+commands:
+  - "enable\n": |-
+      enable\r
+      \r
+      SMARTAX-OLT#
+  - "undo interactive\n": |-
+      undo\x20interactive\r
+        Interactive function is disabled\r
+      \r
+      SMARTAX-OLT#
+  - "undo smart\n": |-
+      undo\x20smart\r
+        Interactive function is disabled\r
+      \r
+      SMARTAX-OLT#
+  - "scroll\n": |-
+      scroll\r
+      \r
+      SMARTAX-OLT#
+  - "display current-configuration\n": |-
+      display\x20current-configuration\r
+      [MA5600V800R013: 5900]\r
+      #\r
+      [sysmode]\r
+        <sysmode>\r
+       switch adsl mode to rfc2662 vdsl mode to tr129\r
+       xpon mode switch-to profile-mode\r
+       voice-spec set vag-num 8\r
+       voice-spec set sip-account-num 2048\r
+       protocol support h248\r
+       system ex-mode backup \r
+       router mode basic\x20\r
+      #\r
+      [global-config]\r
+      #\r
+      return\r
+      \r
+      SMARTAX-OLT#
+  - "quit\n": |-
+      quit\r
+      \r
+      SMARTAX-OLT#\r
+      \r
+        Configuration console exit, please retry to log on\r
+      

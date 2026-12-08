@@ -6,6 +6,16 @@ class SmartAX < Oxidized::Model
 
   comment '#'
 
+  expect /---- More \( Press 'Q' to break \) ----/ do |data, re|
+    send ' '
+    data.sub re, ''
+  end
+
+  expect /---- More \( Press 'Q' to break \) ----/ do |data, re|
+    send ' '
+    data.sub re, ''
+  end
+
   cfg :telnet do
     username /^>>User name:$/
     password /^>>User password:$/
