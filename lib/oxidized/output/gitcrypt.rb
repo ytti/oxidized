@@ -169,6 +169,10 @@ module Oxidized
       def changed?(repo, file)
         return !repo.status_info[file].nil? if repo.respond_to?(:status_info)
 
+        # Older status does not compare with HEAD in a repo without commits,
+        # so a newly added file has no type there.
+        return true if repo.lib.empty?
+
         status = repo.status[file]
         status.nil? || !status.type.nil?
       end
