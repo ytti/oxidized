@@ -7,11 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Release Notes
-Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. This fixes `Encoding::CompatibilityError` with mixed encodings in the backend (#3982). Re-tagging and scrubbing for display is done by consumers such as oxidized-web (>= 0.19.0), which is now the minimum version. Oxidized logs a warning at startup if it finds an older oxidized-web.
+Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. Re-tagging and scrubbing for display is done by consumers such as oxidized-web, which is now required in version 0.19.0 or later.
 
-The configuration option `input.utf8_encoded` has been removed without a deprecation period, as it has no function any more. You can delete it from your configuration; it is silently ignored if left in place.
-
-Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"\xC3\xA9".b` instead of `"é"`. The models shipped with Oxidized are not affected.
+Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
 
 ### Added
 
@@ -23,7 +21,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 ### Deprecated
 
 ### Removed
-- Configuration option `input.utf8_encoded`. See issue #3982 (@robertcheramy)
+- Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
 
