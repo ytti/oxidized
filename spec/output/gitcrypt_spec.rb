@@ -118,6 +118,24 @@ describe Oxidized::Output::GitCrypt do
 
       @git.version(@node1, nil)
     end
+
+    it 'does not lock the repository while another thread uses it' do
+      store("a\n", 'first')
+      events = Queue.new
+      gits = Array.new(4) do
+        git = Oxidized::Output::GitCrypt.new
+        git.define_singleton_method(:unlock) do |_repo|
+          events << :unlock
+          sleep 0.01
+        end
+        git.define_singleton_method(:lock) { |_repo| events << :lock }
+        git
+      end
+
+      gits.map { |git| Thread.new { git.version(@node1, nil) } }.each(&:join)
+
+      _(Array.new(events.size) { events.pop }).must_equal %i[unlock lock] * 4
+    end
   end
 
   describe '#fetch' do

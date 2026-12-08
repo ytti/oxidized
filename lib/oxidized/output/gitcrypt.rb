@@ -3,6 +3,11 @@ module Oxidized
     class GitCrypt < Output
       using Refinements
       class GitCryptError < OxidizedError; end
+
+      # Each call uses a new instance, but all of them share the working
+      # trees: a lock from one thread must not encrypt the files while
+      # another thread is reading or writing them.
+      CRYPT_MUTEX = Mutex.new
       begin
         require 'git'
       rescue LoadError
@@ -92,12 +97,9 @@ module Oxidized
       def fetch(node, group)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        unlock repo
-        repo.chdir { ::File.binread path }
+        unlocked(repo) { repo.chdir { ::File.binread path } }
       rescue StandardError
         'node not found'
-      ensure
-        lock repo if repo
       end
 
       # give a hash of all oid revision for the given node, and the date of the commit
@@ -105,35 +107,31 @@ module Oxidized
         repo_path, path = yield_repo_and_path(node, group)
 
         repo = ::Git.open repo_path
-        unlock repo
-        i = -1
-        tab = []
-        # only the last 30 commits (ruby-git's default log limit)
-        commits(repo.log.path(path)).each do |commit|
-          hash = {}
-          hash[:time] = commit.date
-          hash[:oid] = commit.objectish
-          hash[:author] = commit.author
-          hash[:message] = commit.message
-          tab[i += 1] = hash
+        unlocked(repo) do
+          i = -1
+          tab = []
+          # only the last 30 commits (ruby-git's default log limit)
+          commits(repo.log.path(path)).each do |commit|
+            hash = {}
+            hash[:time] = commit.date
+            hash[:oid] = commit.objectish
+            hash[:author] = commit.author
+            hash[:message] = commit.message
+            tab[i += 1] = hash
+          end
+          tab
         end
-        tab
       rescue StandardError
         'node not found'
-      ensure
-        lock repo if repo
       end
 
       # give the blob of a specific revision
       def get_version(node, group, oid)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        unlock repo
-        repo.gtree(oid).files[path].contents
+        unlocked(repo) { repo.gtree(oid).files[path].contents }
       rescue StandardError
         'version not found'
-      ensure
-        lock repo if repo
       end
 
       # give a hash with the patch of a diff between 2 revision and the stats (added and deleted lines)
@@ -141,18 +139,25 @@ module Oxidized
       def get_diff(node, group, oid1, oid2)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        unlock repo
-
-        diff = repo.diff(oid2 || "#{oid1}^", oid1).path(path)
-        total = diff.stats[:total]
-        { patch: diff.patch, stat: [total[:insertions], total[:deletions]] }
+        unlocked(repo) do
+          diff = repo.diff(oid2 || "#{oid1}^", oid1).path(path)
+          total = diff.stats[:total]
+          { patch: diff.patch, stat: [total[:insertions], total[:deletions]] }
+        end
       rescue StandardError
         'no diffs'
-      ensure
-        lock repo if repo
       end
 
       private
+
+      def unlocked(repo)
+        CRYPT_MUTEX.synchronize do
+          unlock repo
+          yield
+        ensure
+          lock repo
+        end
+      end
 
       # ruby-git >= 5.4 deprecates config, status and Log#each/first (removed
       # in 6.0), but older versions, which still support Ruby 3.0 and 3.1,
@@ -215,16 +220,16 @@ module Oxidized
         grepo = ::Git.open repo
         git_config grepo, 'user.name', user
         git_config grepo, 'user.email', email
-        grepo.chdir do
-          unlock grepo
-          ::File.write(file, data)
-          grepo.add(file)
-          if changed?(grepo, file)
-            grepo.commit(msg)
-            @commitref = commits(grepo.log(1)).first.objectish
-            true
+        unlocked(grepo) do
+          grepo.chdir do
+            ::File.write(file, data)
+            grepo.add(file)
+            if changed?(grepo, file)
+              grepo.commit(msg)
+              @commitref = commits(grepo.log(1)).first.objectish
+              true
+            end
           end
-          lock grepo
         end
       end
     end
