@@ -13,11 +13,6 @@ class SRLinux < Oxidized::Model
     cfg
   end
 
-  cmd :secret do |cfg|
-    cfg.gsub! /password (\S+)/, "password <hidden>"
-    cfg
-  end
-
   cmd "info flat", if: -> { vars(:srlinux_config_format).nil? || %w[flat both].include?(vars(:srlinux_config_format)) }
 
   cmd "info | as json", if: -> { %w[json both].include?(vars(:srlinux_config_format)) } do |cfg|
