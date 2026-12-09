@@ -1,0 +1,307 @@
+---
+init_prompt: |-
+      \x20____ ___.___  ___________________\r
+      
+      |    |   \\   |/   _____/\\______   \\\r
+      
+      |    |   /   |\\_____  \\  |     ___/            (c) Ubiquiti, Inc.\r
+      
+      |    |  /|   |/        \\ |    |\r
+      
+      |______/ |___/_______  / |____|                https://www.ui.com\r
+      
+                           \\/\r
+      
+      \r
+      
+      Welcome to UISP Switch\r
+      
+      \r
+      
+      ********************************* NOTICE **********************************\r
+      
+      * By logging in to, accessing, or using any Ubiquiti product, you are     *\r
+      
+      * signifying that you have read our Terms of Service (ToS) and End User   *\r
+      
+      * License Agreement (EULA), understand their terms, and agree to be       *\r
+      
+      * fully bound to them. The use of CLI (Command Line Interface) can        *\r
+      
+      * potentially harm Ubiquiti devices and result in lost access to them and *\r
+      
+      * their data. By proceeding, you acknowledge that the use of CLI to       *\r
+      
+      * modify device(s) outside of their normal operational scope, or in any   *\r
+      
+      * manner inconsistent with the ToS or EULA, will permanently and          *\r
+      
+      * irrevocably void any applicable warranty.                               *\r
+      
+      ***************************************************************************\r
+      
+      UISP-SW-01#\x20
+commands:
+  - "show running-config\n": |-
+      show running-config\r
+      
+      SYSTEM CONFIG FILE ::= BEGIN\r
+      ! System Description: RTK UISP-S-Pro Switch\r
+      ! System Version: v1.11.1\r
+      ! System Name: UISP-SW-01SA SITE\r
+      ! System Up Time: 351 days, 4 hours, 56 mins, 20 secs\r
+      ! Config Created Time: 2026-12-09 03:04:20 UTC+8 , Time source is sntp\r
+      !\r
+      !\r
+      jumbo-frame\r
+      system name \"UISP-SW-01SA SITE\"\r
+      system location \"DATACENTER-01\"\r
+      system contact \"NOC-ADMIN\"\r
+      no ip dhcp\r
+      ip address 192.0.2.2 mask 255.255.255.0\r
+      ip default-gateway 192.0.2.1\r
+      ip dns 192.0.2.53 1.1.1.1 \r
+      username \"ubnt\" privilege 15 secret hash MDJkOGMzY2RmZDZhNmVmNDdlNmZhNTFkNWZhMTU0Mjc=\r
+      !\r
+      sntp host ntp.svc.ui.com port 123\r
+      sntp host ntp1.svc.ui.com port 123\r
+      sntp host ntp2.svc.ui.com port 123\r
+      vlan 203,205-209,211,213-214,216-217,219-220,287-288,1014,2062-2063,2065,2132-2136,2139\r
+      voice-vlan oui-table 00:E0:BB \"3COM\"\r
+      voice-vlan oui-table 00:03:6B \"Cisco\"\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2Kvoice-vlan oui-table 00:E0:75 \"Veritel\"\r
+      voice-vlan oui-table 00:D0:1E \"Pingtel\"\r
+      voice-vlan oui-table 00:01:E3 \"Siemens\"\r
+      voice-vlan oui-table 00:60:B9 \"NEC/Philips\"\r
+      voice-vlan oui-table 00:0F:E2 \"H3C\"\r
+      voice-vlan oui-table 00:09:6E \"Avaya\"\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      spanning-tree mst configuration\r
+       name \"00:00:5E:00:53:01\"\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      no snmp community \"public\"\r
+      snmp community \"example\"  ro\r
+      snmp\r
+      !\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K!\r
+      !\r
+      !\r
+      !\r
+      ip ssh\r
+      ip ssh port 22\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      !\r
+      analytics enable\r
+      interface gi1\r
+       switchport mode trunk\r
+       switchport trunk native vlan 213\r
+       switchport trunk allowed vlan add 213,2132-2136,2139\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi2\r
+       switchport hybrid pvid 287\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K switchport hybrid allowed vlan add 287 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi3\r
+       switchport hybrid pvid 219\r
+       switchport hybrid allowed vlan add 219 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe watchdog failure-count 4\r
+      !\r
+      interface gi4\r
+       switchport hybrid pvid 217\r
+       switchport hybrid allowed vlan add 216 tagged\r
+       switchport hybrid allowed vlan add 217 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v-4pair\r
+       poe watchdog failure-count 4\r
+      !\r
+      interface gi5\r
+       switchport hybrid pvid 217\r
+       switchport hybrid allowed vlan add 216 tagged\r
+       switchport hybrid allowed vlan add 217 untagged\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi6\r
+       switchport hybrid pvid 209\r
+       switchport hybrid allowed vlan add 209 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi7\r
+       switchport hybrid pvid 206\r
+       switchport hybrid allowed vlan add 2062-2063,2065 tagged\r
+       switchport hybrid allowed vlan add 206 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi8\r
+       switchport hybrid pvid 207\r
+       switchport hybrid allowed vlan add 207 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K poe watchdog failure-count 4\r
+      !\r
+      interface gi9\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi10\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi11\r
+       switchport hybrid pvid 203\r
+       switchport hybrid allowed vlan add 203 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi12\r
+       switchport hybrid pvid 208\r
+       switchport hybrid allowed vlan add 208 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2Kinterface gi13\r
+       switchport hybrid pvid 214\r
+       switchport hybrid allowed vlan add 214 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi14\r
+       switchport hybrid pvid 211\r
+       switchport hybrid allowed vlan add 1014 tagged\r
+       switchport hybrid allowed vlan add 211 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi15\r
+       switchport hybrid pvid 205\r
+       switchport hybrid allowed vlan add 205 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+       poe-passive27v\r
+      !\r
+      interface gi16\r
+       description \"PORT-LINK\"\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K!\r
+      interface gi17\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi18\r
+       switchport hybrid pvid 214\r
+       switchport hybrid allowed vlan add 214 untagged\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi19\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi20\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi21\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi22\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface gi23\r
+       description \"PORT-LINK\"\r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K!\r
+      interface gi24\r
+       switchport mode trunk\r
+       switchport trunk allowed vlan add 203,205-209,211,213-214,217,219,1014,2132-2136,2139\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface te1\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface te2\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface te3\r
+       switchport mode trunk\r
+       switchport trunk allowed vlan add 1014\r
+       description \"PORT-LINK\"\r
+      !\r
+      interface te4\r
+       switchport hybrid pvid 4095\r
+       switchport hybrid allowed vlan remove 1\r
+       description \"PORT-LINK\"\r
+      !\r
+      line console\r
+       enable authentication \r
+      --More--
+  - " ": |-
+      \b\r
+      \e[A\e[2K!\r
+      !\r
+      !\r
+      !\r
+      !\r
+      unms enable\r
+      unms key wss://uisp.example.com:443+EXAMPLEKEY0000000000000000000000000000000000000000000+allowUntrustedCertificate\r
+      unms uiurl https://uisp.example.com\r
+      !\r
+      !\r
+      UISP-SW-01#\x20
+  - "exit\n": |-
+
+  - "exit\n": |-
+      exit\r
+      UISP-SW-01> exit\r
+      
