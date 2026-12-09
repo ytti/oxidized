@@ -5,6 +5,61 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Release Notes
+Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. Re-tagging and scrubbing for display is done by consumers such as oxidized-web, which is now required in version 0.19.0 or later.
+
+Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
+
+### Added
+- refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
+- sofinet: new model for Sofinet SOFOS switches (@torshhh)
+
+### Changed
+- core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
+- Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
+- ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
+- output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
+
+### Deprecated
+- output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
+
+### Removed
+- Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
+
+### Fixed
+- tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)
+- output/gitcrypt: lock the repository again after listing the versions of a node, and do not try to lock it when it cannot be opened (@robertcheramy)
+- output/gitcrypt: serialize unlocking and locking across threads, so that a lock from one thread (e.g. oxidized-web listing versions) cannot cause a configuration to be committed unencrypted (@robertcheramy)
+- output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
+- output/gitcrypt: `get_version` returns the decrypted configuration instead of the encrypted blob (@robertcheramy)
+
+### Security
+
+
+## [0.38.1 - 2026-12-04]
+### Release Notes
+This patch release mainly exists to update oxidized-web in the Docker container, plus a few small changes.
+
+### Added
+- Add yunshan as model_map in the default config (@systeembeheerder)
+- docs/Deprecated.md lists deprecated features and their planned removal (@robertcheramy)
+- device2yaml: install the script as the `oxidized-device2yaml` command with the oxidized gem (@robertcheramy)
+
+### Changed
+- Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. Oxidized logs a warning at startup. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)
+- Log the Oxidized version at startup (@robertcheramy)
+
+### Fixed
+- fastiron: accept factory-default Ruckus ICX system names, which contain a space, as a prompt. Fixes #3893 (@lidongze1002)
+- aoscx: normalize the padding after hidden temperatures, so values crossing 10 °C no longer produce a diff (@steveneppler)
+- support: redact the `pass` key of the http source (@Mitchx-Dev)
+- fortios: remove `System time` from the output, as it changes on every run (@TafkaMax)
+- ios: prevent double-masking of `server-key` secrets, which resulted in `<secret hidden> <secret hidden>` (@Skorvol)
+
+
+## [0.38.0 - 2026-11-16]
 ### Release Notes
 The git and gitcrypt outputs no longer provide the `:date` field in the node versions, as it was only used by oxidized-web <= 0.16.0. You need oxidized-web >= 0.17.0, older versions will fail to display node versions and diffs.
 

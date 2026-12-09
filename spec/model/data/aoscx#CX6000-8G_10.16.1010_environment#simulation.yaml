@@ -64,6 +64,7 @@ commands:
       1/1-Switch-ASIC-Internal        management-module    59.12 C    normal\r
       1/1-Switch-CPU-1                management-module    58.75 C    normal\r
       1/1-Switch-CPU-2                management-module    60.62 C    normal\r
+      1/1-Test-Sensor                 management-module    9.50 C     normal\r
       \r
       sw07#\x20
   - "show module\n": |-

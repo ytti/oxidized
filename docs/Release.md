@@ -27,6 +27,16 @@ For a graphical compare, use `git difftool -d 0.30.0`.
 
 Commit fixes to the review branch
 
+### Review deprecations
+Review [Deprecated.md](Deprecated.md):
+- Remove deprecated features whose planned removal date has passed, and
+  remove them from Deprecated.md. Document the removal in CHANGELOG.md.
+- Check that deprecations introduced since the last release are listed, and
+  replace `unreleased` in the column "Since" with the version to be released.
+  To find them, search the changes for "deprecat":
+  `git diff 0.30.0 | grep -i deprecat`.
+- Check that the planned removal dates are still accurate.
+
 ### Update the gem dependencies to the latest versions
 ```
 bundle outdated
@@ -65,7 +75,7 @@ Update CHANGELOG.md:
 - add release notes
 - set the new version (replace `[Unreleased]` with `[0.xx.yy – 202Y-MM-DD]`)
 
-Change the version in `lib/oxidized/version.rb`
+Change the version in [lib/oxidized/version.rb](../lib/oxidized/version.rb)
 
 Upload the branch to github, make a Pull Request for it.
 
@@ -76,8 +86,8 @@ They test different ruby versions an run security checks on the code (codeql).
 1. Merge the Pull Request into master with the commit message
    `chore(release): release version 0.3x.y`
 2. `git pull` on master
-3. Tag the commit with `git tag -a 0.xx.yy -m "Release 0.xx.yy"` or `rake tag`
-4. Build the gem with ‘rake build’
+3. Tag the commit with `rake tag` (same as `git tag -a 0.xx.yy -m "Release 0.xx.yy"`)
+4. Build the gem with `rake build`
 5. Run `git diff` to check if there have been more changes (there shouldn't)
 6. Install an test the gem locally
 ```shell
@@ -104,8 +114,11 @@ Make a release from the tag in github.
 
 Close the corresponding milestone in github.
 
-### Release in rubygems
-Push the gem with `rake push`
+## Release in rubygems
+Push the gem built in the previous steps with `rake push`.
+
+Do not use `rake release` (from bundler): it would tag `v0.xx.yy` instead of
+`0.xx.yy`, so it is disabled in the Rakefile.
 
 ### Release in docker.io
 The OCI-Containter is automatically build and pushed to docker.io by github
@@ -119,6 +132,12 @@ Add
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
 ### Fixed
+
+### Security
 
 ```

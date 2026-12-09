@@ -125,6 +125,8 @@ Instead, **guide the user** to record one themselves, using one of:
 
 1. **`extra/device2yaml.rb`** – connects over SSH and records the session. See
    [docs/DeviceSimulation.md](docs/DeviceSimulation.md#creating-a-yaml-simulation-file-with-device2yamlrb).
+   Users who installed the oxidized gem (`>= 0.38.1`) can run
+   `oxidized-device2yaml` instead, without a copy of the repository.
    Example:
 
    ```bash
@@ -164,6 +166,19 @@ inside the output of the command concerned. The same rule applies: keep the
 first and last line of the command output unchanged, use fabricated values,
 and add the lines to the matching `#output.txt` (and `#secret.yaml` if
 relevant). Prefer this over a separate Ruby spec.
+
+## Deprecations
+
+When deprecating a feature, configuration option, model or platform:
+
+- Keep it working and log a warning with `logger.warn` that names the
+  replacement.
+- Add it to [docs/Deprecated.md](docs/Deprecated.md) (table and a section),
+  with `unreleased` in the column "Since"; the release process replaces it with
+  the version.
+- Mention it in [CHANGELOG.md](CHANGELOG.md).
+
+When removing a deprecated feature, remove it from docs/Deprecated.md too.
 
 ## Contribution workflow
 

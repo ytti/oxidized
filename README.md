@@ -69,6 +69,7 @@ Check out the [Oxidized TREX 2014 presentation](http://youtu.be/kBQ_CTUuqeU?t=3h
     * [Output](docs/Ruby-API.md#output)
     * [Source](docs/Ruby-API.md#source)
     * [Model](docs/Ruby-API.md#model)
+9. [Deprecations](docs/Deprecated.md)
 
 ## Installation
 
@@ -109,11 +110,11 @@ gem install oxidized-script # Script-based input/output extensions
 ### Rocky Linux, Red Hat Enterprise Linux
 These instructions has been verified on Rocky Linux 9, Rocky Linux 10 and Fedora.
 
-On Rocky Linux 9, you need to install/enable EPEL, CRB and Ruby 3.1:
+On Rocky Linux 9, you need to install/enable EPEL, CRB and Ruby 3.3:
 ```shell
 dnf install epel-release
 dnf config-manager --set-enabled crb
-dnf module enable ruby:3.1
+dnf module enable ruby:3.3
 ```
 
 Then you need the required packages for oxidized:
@@ -216,7 +217,7 @@ Oxidized supports [CSV](docs/Configuration.md#source-csv),  [SQLite](docs/Config
 
 ## Outputs
 
-Possible outputs are either [File](docs/Configuration.md#output-file), [GIT](docs/Configuration.md#output-git), [GIT-Crypt](docs/Configuration.md#output-git-crypt) and [HTTP](docs/Configuration.md#output-http). The file backend takes a destination directory as argument and will keep a file per device, with most recent running version of a device. The GIT backend (recommended) will initialize an empty GIT repository in the specified path and create a new commit on every configuration change. The GIT-Crypt backend will also initialize a GIT repository but every configuration push to it will be encrypted on the fly by using `git-crypt` tool. Take a look at the [Configuration](docs/Configuration.md) for more details.
+Possible outputs are either [File](docs/Configuration.md#output-file), [GIT](docs/Configuration.md#output-git), [GIT-Crypt](docs/Configuration.md#output-git-crypt) and [HTTP](docs/Configuration.md#output-http). The file backend takes a destination directory as argument and will keep a file per device, with most recent running version of a device. The GIT backend (recommended) will initialize an empty GIT repository in the specified path and create a new commit on every configuration change. The GIT-Crypt backend will also initialize a GIT repository but every configuration push to it will be encrypted on the fly by using `git-crypt` tool; it is [deprecated](docs/Deprecated.md#output-gitcrypt). Take a look at the [Configuration](docs/Configuration.md) for more details.
 
 Maps define how to map a model's fields to model [model fields](https://github.com/ytti/oxidized/tree/master/lib/oxidized/model). Most of the settings should be self explanatory, log is ignored if `use_syslog` is set to `true`.
 
