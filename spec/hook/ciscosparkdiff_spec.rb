@@ -4,7 +4,10 @@ require 'oxidized/hook/ciscosparkdiff'
 # The diff patch is read from git and is therefore binary (ASCII-8BIT).
 # The hook must hand a valid UTF-8 string to the chat library.
 describe 'ciscosparkdiff hook and binary patches' do
-  let(:patch) { "h1\nh2\nh3\nh4\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b }
+  let(:patch) do
+    "diff --git a/node b/node\nindex 1111111..2222222 100644\n--- a/node\n+++ b/node\n" \
+    "@@ -1 +1,2 @@\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b
+  end
   let(:git_output) do
     output = mock('git output')
     output.stubs(:get_diff).returns({ patch: patch, stat: [2, 0] })
@@ -44,6 +47,23 @@ describe 'ciscosparkdiff hook and binary patches' do
     CiscoSpark.stubs(:configure)
     room = mock('Room')
     room.expects(:send_message).with { |message| valid_utf8?(message.text) && message.text.include?('café utf8') }
+    CiscoSpark::Room.stubs(:new).returns(room)
+
+    hook.run_hook(ctx)
+  end
+
+  it 'ciscosparkdiff still posts the message when the output cannot produce a diff' do
+    Oxidized.config.hooks.spark.accesskey = 'x'
+    Oxidized.config.hooks.spark.space = 's'
+    Oxidized.config.hooks.spark.message = '%{node} %{group} %{commitref}' # rubocop:disable Style/FormatStringToken
+    hook = CiscoSparkDiff.new
+    hook.cfg = Oxidized.config.hooks.spark
+
+    hook.logger.stubs(:info)
+    CiscoSpark.stubs(:configure)
+    git_output.stubs(:get_diff).returns('no diffs')
+    room = mock('Room')
+    room.expects(:send_message).once.with { |message| message.text == 'rötuer1 gr1 abc123' }
     CiscoSpark::Room.stubs(:new).returns(room)
 
     hook.run_hook(ctx)

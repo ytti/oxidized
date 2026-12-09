@@ -23,6 +23,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 - output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff): share the common diff handling in the new base class `Oxidized::DiffHook`. ciscosparkdiff and xmppdiff no longer fail when the output cannot produce a diff, and all three log a warning instead of failing with outputs without diff support (file, http) (@robertcheramy)
 
 ### Deprecated
 - output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
@@ -31,6 +32,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
 - tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)

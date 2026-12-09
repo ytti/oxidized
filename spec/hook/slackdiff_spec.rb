@@ -4,7 +4,10 @@ require 'oxidized/hook/slackdiff'
 # The diff patch is read from git and is therefore binary (ASCII-8BIT).
 # The hook must hand a valid UTF-8 string to the chat library.
 describe 'slackdiff hook and binary patches' do
-  let(:patch) { "h1\nh2\nh3\nh4\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b }
+  let(:patch) do
+    "diff --git a/node b/node\nindex 1111111..2222222 100644\n--- a/node\n+++ b/node\n" \
+    "@@ -1 +1,2 @@\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b
+  end
   let(:git_output) do
     output = mock('git output')
     output.stubs(:get_diff).returns({ patch: patch, stat: [2, 0] })
@@ -48,6 +51,45 @@ describe 'slackdiff hook and binary patches' do
     hook.expects(:slack_upload).with do |_client, _title, content, _channel, _proxy|
       valid_utf8?(content) && content.include?('café utf8')
     end
+
+    hook.run_hook(ctx)
+  end
+
+  it 'slackdiff posts only the message when diff is disabled' do
+    Oxidized.config.hooks.slack.token = 'x'
+    Oxidized.config.hooks.slack.channel = '#c'
+    Oxidized.config.hooks.slack.diff = false
+    Oxidized.config.hooks.slack.message = '%{node} %{group} %{commitref}' # rubocop:disable Style/FormatStringToken
+    hook = SlackDiff.new
+    hook.cfg = Oxidized.config.hooks.slack
+
+    client = mock('Slack client')
+    client.stubs(:auth_test)
+    Slack::Web::Client.stubs(:configure)
+    Slack::Web::Client.stubs(:new).returns(client)
+    hook.logger.stubs(:info)
+
+    git_output.expects(:get_diff).never
+    hook.expects(:slack_upload).never
+    client.expects(:chat_postMessage).with(channel: '#c', text: 'rötuer1 gr1 abc123', as_user: true)
+
+    hook.run_hook(ctx)
+  end
+
+  it 'slackdiff skips the upload when the output cannot produce a diff' do
+    Oxidized.config.hooks.slack.token = 'x'
+    Oxidized.config.hooks.slack.channel = '#c'
+    hook = SlackDiff.new
+    hook.cfg = Oxidized.config.hooks.slack
+
+    client = mock('Slack client')
+    client.stubs(:auth_test)
+    Slack::Web::Client.stubs(:configure)
+    Slack::Web::Client.stubs(:new).returns(client)
+    hook.logger.stubs(:info)
+
+    git_output.stubs(:get_diff).returns('no diffs')
+    hook.expects(:slack_upload).never
 
     hook.run_hook(ctx)
   end
