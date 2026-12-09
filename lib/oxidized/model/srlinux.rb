@@ -3,16 +3,6 @@ class SRLinux < Oxidized::Model
 
   comment "# "
 
-  prompt /[ABCD]:\S+#\s*/
-
-  cmd :all do |cfg|
-    if screenscrape
-      cfg = cfg.cut_both
-      cfg.gsub! /--{(?:\s\[[\w\s]+\]){0,5}[+*\s]{1,}running\s}--\[.+?\]--/, ""
-    end
-    cfg
-  end
-
   cmd "info flat", if: -> { vars(:srlinux_config_format).nil? || %w[flat both].include?(vars(:srlinux_config_format)) }
 
   cmd "info | as json", if: -> { %w[json both].include?(vars(:srlinux_config_format)) } do |cfg|
@@ -34,7 +24,5 @@ class SRLinux < Oxidized::Model
 
   cfg :ssh do
     exec true
-    post_login "environment cli-engine type basic"
-    pre_logout "quit"
   end
 end
