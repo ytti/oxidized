@@ -24,6 +24,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 - output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): share the common diff handling in the new base class `Oxidized::DiffHook`. ciscosparkdiff and xmppdiff no longer fail when the output cannot produce a diff, and all three log a warning instead of failing with outputs without diff support (file, http) (@robertcheramy)
+- docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source (@robertcheramy)
 
 ### Deprecated
 - output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
