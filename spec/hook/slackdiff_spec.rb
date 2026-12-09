@@ -1,0 +1,54 @@
+require_relative '../spec_helper'
+require 'oxidized/hook/slackdiff'
+
+# The diff patch is read from git and is therefore binary (ASCII-8BIT).
+# The hook must hand a valid UTF-8 string to the chat library.
+describe 'slackdiff hook and binary patches' do
+  let(:patch) { "h1\nh2\nh3\nh4\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b }
+  let(:git_output) do
+    output = mock('git output')
+    output.stubs(:get_diff).returns({ patch: patch, stat: [2, 0] })
+    output
+  end
+  let(:node) do
+    node = mock('Oxidized::Node')
+    node.stubs(:name).returns('rötuer1')
+    node.stubs(:group).returns('gr1')
+    node.stubs(:model).returns(Object.new)
+    node.stubs(:output).returns(stub(new: git_output))
+    node
+  end
+  let(:ctx) do
+    Oxidized::HookManager::HookContext.new(event: :post_store, node: node, commitref: 'abc123')
+  end
+
+  before do
+    Oxidized.asetus = Asetus.new
+  end
+
+  def valid_utf8?(string)
+    string.encoding == Encoding::UTF_8 && string.valid_encoding?
+  end
+
+  it 'slackdiff uploads a valid UTF-8 string' do
+    Oxidized.config.hooks.slack.type = 'slackdiff'
+    Oxidized.config.hooks.slack.token = 'x'
+    Oxidized.config.hooks.slack.channel = '#c'
+    hook = SlackDiff.new
+    hook.cfg = Oxidized.config.hooks.slack
+
+    client = mock('Slack client')
+    client.stubs(:auth_test)
+    Slack::Web::Client.stubs(:configure)
+    Slack::Web::Client.stubs(:new).returns(client)
+
+    hook.logger.expects(:info).with('Connecting to slack')
+    hook.logger.expects(:info).with('Connected')
+    hook.logger.expects(:info).with('Finished')
+    hook.expects(:slack_upload).with do |_client, _title, content, _channel, _proxy|
+      valid_utf8?(content) && content.include?('café utf8')
+    end
+
+    hook.run_hook(ctx)
+  end
+end

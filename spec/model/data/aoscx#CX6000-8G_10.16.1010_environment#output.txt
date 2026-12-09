@@ -50,6 +50,7 @@
 ! 1/1-Switch-ASIC-Internal        management-module    <hidden>   normal
 ! 1/1-Switch-CPU-1                management-module    <hidden>   normal
 ! 1/1-Switch-CPU-2                management-module    <hidden>   normal
+! 1/1-Test-Sensor                 management-module    <hidden>   normal
 ! 
 ! 
 ! Management Modules

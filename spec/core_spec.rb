@@ -85,14 +85,14 @@ describe Oxidized::Core do
       end
 
       it 'warns when oxidized-web is older than the minimum version' do
-        Oxidized::Core.any_instance.stubs(:web_version).returns('0.16.0')
-        Oxidized::Core.logger.expects(:warn).with(regexp_matches(/oxidized-web 0\.16\.0 is older than 0\.17\.0/))
+        Oxidized::Core.any_instance.stubs(:web_version).returns('0.18.0')
+        Oxidized::Core.logger.expects(:warn).with(regexp_matches(/oxidized-web 0\.18\.0 is older than 0\.19\.0/))
 
         Oxidized::Core.new(nil)
       end
 
       it 'does not warn when oxidized-web is recent enough' do
-        Oxidized::Core.any_instance.stubs(:web_version).returns('0.17.0')
+        Oxidized::Core.any_instance.stubs(:web_version).returns('0.19.0')
         Oxidized::Core.logger.expects(:warn).never
 
         Oxidized::Core.new(nil)

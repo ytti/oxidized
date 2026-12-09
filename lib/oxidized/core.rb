@@ -10,7 +10,7 @@ module Oxidized
 
     class NoNodesFound < OxidizedError; end
 
-    MIN_WEB_VERSION = '0.17.0'.freeze
+    MIN_WEB_VERSION = '0.19.0'.freeze
 
     def initialize(_args)
       Oxidized.mgr = Manager.new
@@ -77,9 +77,7 @@ module Oxidized
       return if version.nil? || Gem::Version.new(version) >= Gem::Version.new(MIN_WEB_VERSION)
 
       logger.warn(
-        "oxidized-web #{version} is older than #{MIN_WEB_VERSION}: " \
-        'the display of node versions and diffs fails, and puma may ' \
-        'override the signal handlers. Please update oxidized-web'
+        "oxidized-web #{version} is older than #{MIN_WEB_VERSION}: Please update oxidized-web"
       )
     end
 

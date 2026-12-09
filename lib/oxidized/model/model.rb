@@ -58,7 +58,7 @@ module Oxidized
             end
       return false unless out
 
-      out = out.b unless Oxidized.config.input.utf8_encoded?
+      out = out.b if out.is_a?(String)
       self.class.cmds[:all].each do |all_block|
         out = instance_exec out, string, &all_block
       end
@@ -213,8 +213,10 @@ module Oxidized
       output = String.new('') unless output.instance_of?(String)
       # Model blocks may return (chilled) string literals, e.g.
       # cmd 'config global' do ''; end
-      # process_cmd sets instance variables, so the string must be mutable
-      output = +output
+      # process_cmd sets instance variables, so the string must be mutable.
+      # String#b returns a mutable copy and tags it as binary (ASCII-8BIT),
+      # as device output is raw bytes of unknown encoding.
+      output = output.b
       output.process_cmd(name)
       output
     end

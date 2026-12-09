@@ -14,7 +14,7 @@ module Refinements
     def cut_head(lines = 1)
       return "" if length.zero?
 
-      each_line.to_a[lines..-1].join
+      each_line.to_a[lines..].join
     end
 
     # @return [String] copy of self with first and last lines removed
@@ -40,6 +40,11 @@ module Refinements
       end.join
     end
 
+    # right strip whitespaces from each line
+    def rstrip_lines
+      each_line.map(&:rstrip).join("\n") + "\n"
+    end
+
     # remove lines matching any pattern (String or Regexp)
     def reject_lines(patterns)
       each_line.reject do |line|
@@ -47,6 +52,23 @@ module Refinements
           pattern.is_a?(Regexp) ? line =~ pattern : line.include?(pattern)
         end
       end.join
+    end
+
+    # Like gsub with a block, but replaces blocks of lines whose header line
+    # matches pattern. A block is the header line and the following lines
+    # indented deeper than the header (IOS style). If the header ends with "{",
+    # "[" or "(", the block ends with the matching closing bracket line at the
+    # same indentation (bracket style).
+    # Matched blocks are not searched for nested headers.
+    def gsub_blocks(pattern)
+      lines = each_line.to_a
+      result = +""
+      until lines.empty?
+        line = lines.shift
+        length = line.match?(pattern) ? Refinements.block_length(line, lines) : nil
+        result << (length ? yield(line + lines.shift(length).join).to_s : line)
+      end
+      result
     end
 
     # Initializes the String instance variables from another String instance
@@ -57,6 +79,21 @@ module Refinements
       @cmd  = str.instance_variable_get(:@cmd)
       @name = str.instance_variable_get(:@name)
       @type = str.instance_variable_get(:@type)
+    end
+  end
+
+  BLOCK_BRACKETS = { "{" => "}", "[" => "]", "(" => ")" }.freeze
+
+  # Number of lines following header that belong to its block, or nil when a
+  # bracket-style block has no closing bracket
+  def self.block_length(header, lines)
+    indent = header[/\A[ \t]*/]
+    closing = BLOCK_BRACKETS[header.rstrip[-1]]
+    if closing
+      close = lines.index { |line| line.start_with?(indent + closing) }
+      close + 1 if close
+    else
+      lines.index { |line| line[/\A[ \t]*/].length <= indent.length } || lines.length
     end
   end
 end

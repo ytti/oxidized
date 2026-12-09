@@ -16,7 +16,9 @@ class ASA < Oxidized::Model
     cfg.gsub! /^passwd (\S+) (.*)/, 'passwd <secret hidden> \2'
     cfg.gsub! /username (\S+) password (\S+) (.*)/, 'username \1 password <secret hidden> \3'
     cfg.gsub! /(ikev[12] ((remote|local)-authentication )?pre-shared-key( hex)?) (\S+)/, '\1 <secret hidden>'
-    cfg.gsub! /^(aaa-server \S+(?: \(\S+\))? host \S+\n(?: [^\n]+\n)* +key) \S+$/mi, '\1 <secret hidden>'
+    cfg = cfg.gsub_blocks(/^aaa-server \S+(?: \(\S+\))? host /i) do |block|
+      block.gsub(/^( +key) \S+$/i, '\\1 <secret hidden>')
+    end
     cfg.gsub! /ldap-login-password (\S+)/, 'ldap-login-password <secret hidden>'
     cfg.gsub! /^snmp-server host (.*) community (\S+)/, 'snmp-server host \1 community <secret hidden>'
     cfg.gsub! /^(failover key) .+/, '\1 <secret hidden>'
@@ -67,7 +69,7 @@ class ASA < Oxidized::Model
   def single_context
     # Single context mode
     cmd 'more system:running-config' do |cfg|
-      cfg = cfg.each_line.to_a[3..-1].join
+      cfg = cfg.cut_head(3)
       cfg.gsub! /^: [^\n]*\n/, ''
       # backup any xml referenced in the configuration.
       anyconnect_profiles = cfg.scan(Regexp.new('(\sdisk0:/.+\.xml)')).flatten

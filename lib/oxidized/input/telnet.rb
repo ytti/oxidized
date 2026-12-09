@@ -89,9 +89,9 @@ module Net
       time_out = options[:timeout] || @options["Timeout"]
 
       Timeout.timeout(time_out) do
-        line = ""
-        rest = ""
-        buf  = ""
+        line = String.new(encoding: Encoding::BINARY)
+        rest = String.new(encoding: Encoding::BINARY)
+        buf  = String.new(encoding: Encoding::BINARY)
         loop do
           c = @sock.readpartial(1024 * 1024)
           @output = c
@@ -100,14 +100,14 @@ module Net
           if Integer(c.rindex(/#{IAC}#{SE}/no) || 0) <
              Integer(c.rindex(/#{IAC}#{SB}/no) || 0)
             buf = preprocess(c[0...c.rindex(/#{IAC}#{SB}/no)])
-            rest = c[c.rindex(/#{IAC}#{SB}/no)..-1]
+            rest = c[c.rindex(/#{IAC}#{SB}/no)..]
           elsif (pt = c.rindex(/#{IAC}[^#{IAC}#{AO}#{AYT}#{DM}#{IP}#{NOP}]?\z/no) ||
                      c.rindex(/\r\z/no))
             buf = preprocess(c[0...pt])
-            rest = c[pt..-1]
+            rest = c[pt..]
           else
             buf = preprocess(c)
-            rest = ''
+            rest = String.new(encoding: Encoding::BINARY)
           end
           text_debug&.receive_data buf
           line += buf

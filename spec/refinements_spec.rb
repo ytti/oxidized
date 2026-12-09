@@ -165,4 +165,157 @@ describe Refinements do
       )
     end
   end
+
+  describe '#gsub_blocks' do
+    it 'replaces IOS style blocks' do
+      cfg = <<~CFG
+        interface Gi0/1
+         description uplink
+         shutdown
+        !
+        interface Gi0/2
+         shutdown
+        !
+        router ospf 1
+         shutdown
+      CFG
+      result = cfg.gsub_blocks(/^interface /) { |block| block.reject_lines ['shutdown'] }
+      _(result).must_equal <<~CFG
+        interface Gi0/1
+         description uplink
+        !
+        interface Gi0/2
+        !
+        router ospf 1
+         shutdown
+      CFG
+    end
+
+    it 'replaces brace style blocks up to the closing brace at the same indentation' do
+      cfg = <<~CFG
+        cm cert x.crt {
+            revision 4
+            nested {
+                revision 5
+            }
+
+            revision 6
+        }
+        ltm rule r {
+            set revision 3
+        }
+      CFG
+      result = cfg.gsub_blocks(/^cm cert /) { |block| block.reject_lines [/^\s*revision /] }
+      _(result).must_equal <<~CFG
+        cm cert x.crt {
+            nested {
+            }
+
+        }
+        ltm rule r {
+            set revision 3
+        }
+      CFG
+    end
+
+    it 'replaces blocks opened with [ up to the matching closing bracket' do
+      cfg = <<~CFG
+        {
+          "users": [
+            {
+              "name": "admin",
+              "last_login": "2026-12-03"
+            }
+          ],
+          "last_login": "2026-12-03"
+        }
+      CFG
+      result = cfg.gsub_blocks(/^\s*"users": /) { |block| block.reject_lines ['"last_login"'] }
+      _(result).must_equal <<~CFG
+        {
+          "users": [
+            {
+              "name": "admin",
+            }
+          ],
+          "last_login": "2026-12-03"
+        }
+      CFG
+    end
+
+    it 'handles indented headers and CRLF line endings' do
+      cfg = <<~CFG.gsub("\n", "\r\n")
+        router bgp 65000
+         address-family ipv4
+          network 192.0.2.0
+         exit-address-family
+          partition {
+            secret
+          }
+          secret
+      CFG
+      result = cfg.gsub_blocks(/^\s*(address-family|partition) /) { |block| block.lines.first }
+      _(result).must_equal <<~CFG.gsub("\n", "\r\n")
+        router bgp 65000
+         address-family ipv4
+         exit-address-family
+          partition {
+          secret
+      CFG
+    end
+
+    it 'yields a matching line without indented lines as a single line block' do
+      cfg = <<~CFG
+        hostname abcd
+        !
+        interface Gi0/1
+         shutdown
+      CFG
+      result = cfg.gsub_blocks(/^hostname /, &:upcase)
+      _(result).must_equal <<~CFG
+        HOSTNAME ABCD
+        !
+        interface Gi0/1
+         shutdown
+      CFG
+    end
+
+    it 'removes the blocks when the block returns nil' do
+      cfg = <<~CFG
+        hostname abcd
+        !
+        interface Gi0/1
+         description uplink
+         shutdown
+        interface Gi0/2
+         shutdown
+        !
+        router ospf 1
+         shutdown
+      CFG
+      result = cfg.gsub_blocks(/^interface .*/) { nil }
+      _(result).must_equal <<~CFG
+        hostname abcd
+        !
+        !
+        router ospf 1
+         shutdown
+      CFG
+    end
+
+    it 'yields blocks at the end of the string without a trailing newline' do
+      result = String.new("a\nb {\n  c\n}").gsub_blocks(/^b /, &:upcase)
+      _(result).must_equal "a\nB {\n  C\n}"
+    end
+
+    it 'keeps a brace style block without a closing brace unchanged' do
+      cfg = String.new("b {\n  c\n")
+      _(cfg.gsub_blocks(/^b /) { '' }).must_equal "b {\n  c\n"
+    end
+
+    it 'returns an unchanged copy when nothing matches' do
+      cfg = String.new("a\n b\n")
+      _(cfg.gsub_blocks(/^x/) { '' }).must_equal "a\n b\n"
+    end
+  end
 end

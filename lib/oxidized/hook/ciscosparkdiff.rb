@@ -27,8 +27,8 @@ class CiscoSparkDiff < Oxidized::Hook
       diff = gitoutput.get_diff ctx.node, ctx.node.group, ctx.commitref, nil
       title = ctx.node.name.to_s
       logger.info "Posting diff as snippet to #{cfg.space}"
-      room.send_message CiscoSpark::Message.new(text: "Device #{title} modified:\n" +
-                                                      diff[:patch].lines.to_a[4..-1].join)
+      patch = diff[:patch].lines.to_a[4..].join.force_encoding(Encoding::UTF_8).scrub
+      room.send_message CiscoSpark::Message.new(text: "Device #{title} modified:\n#{patch}")
     end
 
     if cfg.message?

@@ -11,10 +11,10 @@ class SlackDiff < Oxidized::Hook
     raise KeyError, 'hook.channel is required' unless cfg.has_key?('channel')
   end
 
-  def slack_upload(client, title, content, channel, proxy)
+  def slack_upload(client, title, patch, channel, proxy)
     logger.info "Posting diff as snippet to #{channel}"
     upload_dest = client.files_getUploadURLExternal(filename:     "change",
-                                                    length:       content.length,
+                                                    length:       patch.length,
                                                     snippet_type: "diff")
     file_uri = URI.parse(upload_dest[:upload_url])
 
@@ -28,7 +28,7 @@ class SlackDiff < Oxidized::Hook
     http.use_ssl = true
 
     request = Net::HTTP::Post.new(file_uri.request_uri, { Host: file_uri.host })
-    request.body = content
+    request.body = patch
     response = http.request(request)
 
     raise 'Slack file upload failed' unless response.is_a? Net::HTTPSuccess
@@ -65,8 +65,8 @@ class SlackDiff < Oxidized::Hook
       diff = gitoutput.get_diff ctx.node, ctx.node.group, ctx.commitref, nil
       unless diff == "no diffs"
         title = "#{ctx.node.name} #{ctx.node.group} #{ctx.node.model.class.name.to_s.downcase}"
-        content = diff[:patch].lines.to_a[4..-1].join
-        slack_upload(client, title, content, cfg.channel, cfg.has_key?('proxy') ? cfg.proxy : nil)
+        patch = diff[:patch].lines.to_a[4..].join.force_encoding(Encoding::UTF_8).scrub
+        slack_upload(client, title, patch, cfg.channel, cfg.has_key?('proxy') ? cfg.proxy : nil)
       end
     end
     # message custom formatted - optional
