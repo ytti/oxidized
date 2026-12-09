@@ -31,6 +31,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - output/gitcrypt: lock the repository again after listing the versions of a node, and do not try to lock it when it cannot be opened (@robertcheramy)
 - output/gitcrypt: serialize unlocking and locking across threads, so that a lock from one thread (e.g. oxidized-web listing versions) cannot cause a configuration to be committed unencrypted (@robertcheramy)
 - output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
+- output/gitcrypt: `get_version` returns the decrypted configuration instead of the encrypted blob (@robertcheramy)
 
 ### Security
 

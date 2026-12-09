@@ -71,6 +71,16 @@ describe Oxidized::Output::GitCrypt do
       _(result.encoding).must_equal Encoding::BINARY
     end
 
+    it 'applies the smudge filter like git-crypt does' do
+      # rot13 stands in for the git-crypt filter, which is not installed in CI
+      system('git', '-C', @tmpdir, 'config', 'filter.rot13.clean', 'tr a-z n-za-m', exception: true)
+      system('git', '-C', @tmpdir, 'config', 'filter.rot13.smudge', 'tr a-z n-za-m', exception: true)
+      oid = commit_files({ '.gitattributes' => "grp/* filter=rot13\n", 'grp/node1' => "secret\n" })
+      _(@repo.object("#{oid}:grp/node1").contents).must_equal 'frperg'
+
+      _(@git.get_version(@node1, 'grp', oid)).must_equal "secret\n"
+    end
+
     it 'does not lock when the repository cannot be opened' do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
       @git.expects(:lock).never

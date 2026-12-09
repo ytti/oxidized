@@ -129,8 +129,7 @@ module Oxidized
       def get_version(node, group, oid)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        # The block form keeps the trailing newline, which contents strips
-        unlocked(repo) { repo.object("#{oid}:#{path}").contents { |file| file.binmode.read } }
+        unlocked(repo) { cat_file_filtered(repo_path, "#{oid}:#{path}") }
       rescue StandardError
         'version not found'
       end
@@ -176,6 +175,18 @@ module Oxidized
 
         status = repo.status[file]
         status.nil? || !status.type.nil?
+      end
+
+      # The blobs are encrypted: only --filters runs the git-crypt smudge
+      # filter, which ruby-git does not support.
+      def cat_file_filtered(repo_path, object)
+        raise GitCryptError, "invalid object: #{object}" if object.start_with?('-')
+
+        content = IO.popen(['git', '-C', repo_path, 'cat-file', '--filters', object],
+                           'rb', err: ::File::NULL, &:read)
+        raise GitCryptError, "git cat-file failed for #{object}" unless Process.last_status.success?
+
+        content
       end
 
       def commits(log)
