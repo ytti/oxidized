@@ -48,4 +48,21 @@ describe 'ciscosparkdiff hook and binary patches' do
 
     hook.run_hook(ctx)
   end
+
+  it 'ciscosparkdiff still posts the message when the output cannot produce a diff' do
+    Oxidized.config.hooks.spark.accesskey = 'x'
+    Oxidized.config.hooks.spark.space = 's'
+    Oxidized.config.hooks.spark.message = '%{node} %{group} %{commitref}' # rubocop:disable Style/FormatStringToken
+    hook = CiscoSparkDiff.new
+    hook.cfg = Oxidized.config.hooks.spark
+
+    hook.logger.stubs(:info)
+    CiscoSpark.stubs(:configure)
+    git_output.stubs(:get_diff).returns('no diffs')
+    room = mock('Room')
+    room.expects(:send_message).once.with { |message| message.text == 'rötuer1 gr1 abc123' }
+    CiscoSpark::Room.stubs(:new).returns(room)
+
+    hook.run_hook(ctx)
+  end
 end

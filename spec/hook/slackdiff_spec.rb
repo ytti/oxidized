@@ -51,4 +51,43 @@ describe 'slackdiff hook and binary patches' do
 
     hook.run_hook(ctx)
   end
+
+  it 'slackdiff posts only the message when diff is disabled' do
+    Oxidized.config.hooks.slack.token = 'x'
+    Oxidized.config.hooks.slack.channel = '#c'
+    Oxidized.config.hooks.slack.diff = false
+    Oxidized.config.hooks.slack.message = '%{node} %{group} %{commitref}' # rubocop:disable Style/FormatStringToken
+    hook = SlackDiff.new
+    hook.cfg = Oxidized.config.hooks.slack
+
+    client = mock('Slack client')
+    client.stubs(:auth_test)
+    Slack::Web::Client.stubs(:configure)
+    Slack::Web::Client.stubs(:new).returns(client)
+    hook.logger.stubs(:info)
+
+    git_output.expects(:get_diff).never
+    hook.expects(:slack_upload).never
+    client.expects(:chat_postMessage).with(channel: '#c', text: 'rötuer1 gr1 abc123', as_user: true)
+
+    hook.run_hook(ctx)
+  end
+
+  it 'slackdiff skips the upload when the output cannot produce a diff' do
+    Oxidized.config.hooks.slack.token = 'x'
+    Oxidized.config.hooks.slack.channel = '#c'
+    hook = SlackDiff.new
+    hook.cfg = Oxidized.config.hooks.slack
+
+    client = mock('Slack client')
+    client.stubs(:auth_test)
+    Slack::Web::Client.stubs(:configure)
+    Slack::Web::Client.stubs(:new).returns(client)
+    hook.logger.stubs(:info)
+
+    git_output.stubs(:get_diff).returns('no diffs')
+    hook.expects(:slack_upload).never
+
+    hook.run_hook(ctx)
+  end
 end

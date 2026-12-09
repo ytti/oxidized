@@ -46,4 +46,30 @@ describe 'xmppdiff hook and binary patches' do
 
     hook.run_hook(ctx)
   end
+
+  describe 'when nothing should be posted' do
+    let(:hook) do
+      Oxidized.config.hooks.xmpp.jid = 'a@b'
+      Oxidized.config.hooks.xmpp.password = 'x'
+      Oxidized.config.hooks.xmpp.channel = 'c@d'
+      Oxidized.config.hooks.xmpp.nick = 'n'
+      hook = XMPPDiff.new
+      hook.cfg = Oxidized.config.hooks.xmpp
+      hook
+    end
+
+    it 'xmppdiff does not connect when the output cannot produce a diff' do
+      git_output.stubs(:get_diff).returns('no diffs')
+      hook.expects(:connect).never
+
+      hook.run_hook(ctx)
+    end
+
+    it 'xmppdiff does not connect when only comments changed' do
+      git_output.stubs(:get_diff).returns({ patch: "h1\nh2\nh3\nh4\n-! old\n+! new\n #ctx\n".b, stat: [1, 1] })
+      hook.expects(:connect).never
+
+      hook.run_hook(ctx)
+    end
+  end
 end
