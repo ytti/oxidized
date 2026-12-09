@@ -214,9 +214,10 @@ module Oxidized
       # Model blocks may return (chilled) string literals, e.g.
       # cmd 'config global' do ''; end
       # process_cmd sets instance variables, so the string must be mutable.
-      # String#b returns a mutable copy and tags it as binary (ASCII-8BIT),
-      # as device output is raw bytes of unknown encoding.
-      output = output.b
+      # Tag it as binary (ASCII-8BIT), as device output is raw bytes of unknown
+      # encoding. Do not use String#b: it drops the instance variables
+      # (type, name) set in the block.
+      output = (+output).force_encoding(Encoding::BINARY)
       output.process_cmd(name)
       output
     end

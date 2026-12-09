@@ -1,6 +1,8 @@
 require_relative '../spec_helper'
 
 describe 'Model encoding handling' do
+  using Refinements
+
   before do
     Oxidized.asetus = Asetus.new
 
@@ -47,6 +49,21 @@ describe 'Model encoding handling' do
     result = model.cmd('show version') { |_out| "ünïcode\n" }
 
     _(result.encoding).must_equal Encoding::BINARY
+  end
+
+  it 'keeps type and name set in the block when tagging as binary' do
+    @input.stubs(:cmd).returns("{}\n")
+    model = build_model do
+      cmd('info json') do |cfg|
+        cfg.type = 'json'
+        cfg.name = 'config'
+        cfg
+      end
+    end
+
+    result = model.get
+    _(result.type_to_str('json')).must_equal "{}\n".b
+    _(result.type('json').first.name).must_equal 'config'
   end
 
   it 'hands non-String command output to the block unchanged' do
