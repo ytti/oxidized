@@ -59,7 +59,16 @@ describe Oxidized::Output::GitCrypt do
       oid1 = commit_files({ 'grp/node1' => "a\n", 'node1' => "top\n" })
       commit_files({ 'grp/node1' => "b\n" })
 
-      _(@git.get_version(@node1, 'grp', oid1)).must_equal 'a'
+      _(@git.get_version(@node1, 'grp', oid1)).must_equal "a\n"
+    end
+
+    it 'returns the binary content of a version unchanged' do
+      oid = commit_files({ 'grp/node1' => "caf\xE9\n\n".b })
+
+      result = @git.get_version(@node1, 'grp', oid)
+
+      _(result).must_equal "caf\xE9\n\n".b
+      _(result.encoding).must_equal Encoding::BINARY
     end
 
     it 'does not lock when the repository cannot be opened' do

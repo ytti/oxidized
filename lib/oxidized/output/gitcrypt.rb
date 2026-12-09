@@ -129,7 +129,8 @@ module Oxidized
       def get_version(node, group, oid)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        unlocked(repo) { repo.object("#{oid}:#{path}").contents }
+        # The block form keeps the trailing newline, which contents strips
+        unlocked(repo) { repo.object("#{oid}:#{path}").contents { |file| file.binmode.read } }
       rescue StandardError
         'version not found'
       end
