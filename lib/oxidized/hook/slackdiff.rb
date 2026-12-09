@@ -1,7 +1,7 @@
 require 'slack_ruby_client'
 require 'uri'
 require 'net/http'
-require_relative 'diffhook'
+require 'oxidized/hook/diffhook'
 
 # defaults to posting a diff, if messageformat is supplied them a message will be posted too
 # diff defaults to true

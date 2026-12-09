@@ -1,6 +1,6 @@
 require 'xmpp4r'
 require 'xmpp4r/muc/helper/simplemucclient'
-require_relative 'diffhook'
+require 'oxidized/hook/diffhook'
 
 class XMPPDiff < Oxidized::DiffHook
   def connect

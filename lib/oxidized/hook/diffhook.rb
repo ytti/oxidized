@@ -24,7 +24,10 @@ module Oxidized
       end
 
       diff = output.get_diff node, node.group, ctx.commitref, nil
-      return nil unless diff.is_a?(Hash) && diff[:patch]
+      unless diff.is_a?(Hash) && diff[:patch]
+        logger.warn "No diff available for #{node.name} (#{ctx.commitref})"
+        return nil
+      end
 
       patch = diff[:patch].lines.drop(4).join
       patch.empty? ? nil : patch.force_encoding(Encoding::UTF_8).scrub

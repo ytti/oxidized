@@ -66,6 +66,7 @@ describe Oxidized::DiffHook do
 
     it 'returns nil when the output cannot produce a diff' do
       git_output.stubs(:get_diff).returns('no diffs')
+      hook.logger.expects(:warn).with('No diff available for router1 (abc123)')
       _(hook.send(:fetch_diff, ctx)).must_be_nil
     end
 
