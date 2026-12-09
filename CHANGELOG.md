@@ -12,6 +12,7 @@ Oxidized now handles all device output as ASCII-8BIT (binary) internally, indepe
 Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
 
 ### Added
+- Add `mimosa` model using stdlib `Net::HTTP` for Mimosa C5x/C5c/B11 radios (@jhonnyzp)
 - refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
