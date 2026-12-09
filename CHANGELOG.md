@@ -31,6 +31,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
 - tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)
 - output/gitcrypt: lock the repository again after listing the versions of a node, and do not try to lock it when it cannot be opened (@robertcheramy)
