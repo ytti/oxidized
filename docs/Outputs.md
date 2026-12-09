@@ -149,6 +149,11 @@ output:
 
 ## Output: Git-Crypt
 
+> [!WARNING]
+> The output `gitcrypt` is deprecated and is planned to be removed in
+> December 2027. Use the [output `git`](#output-git) instead, see
+> [Deprecations](Deprecated.md#output-gitcrypt).
+
 This uses the gem git and system git-crypt interfaces. Have a look at [GIT-Crypt](https://www.agwa.name/projects/git-crypt/) documentation to know how to install it.
 Additionally to user and email informations, you have to provide the users ID that can be a key ID, a full fingerprint, an email address, or anything else that uniquely identifies a public key to GPG (see "HOW TO SPECIFY A USER ID" in the gpg man page).
 

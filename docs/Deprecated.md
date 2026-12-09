@@ -12,6 +12,7 @@ Please migrate to the replacement before the planned removal.
 | [Configuration `log` and `use_syslog`](#configuration-log-and-use_syslog)    | 0.34.0 | April 2027 | `logger`                         |
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
 | [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
+| [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
 | [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
 ## Ruby 3.0 and Ruby 3.1
@@ -66,9 +67,18 @@ resolve an older version on these Rubies:
 | Gem       | Constraint | Ruby 3.0 and 3.1 | Newer versions need             |
 |-----------|------------|------------------|---------------------------------|
 | simplecov | `>= 0.22`  | 0.22             | Ruby >= 3.2 (1.0), >= 3.3 (1.3) |
+| git       | `>= 2.0`   | 3.1              | Ruby >= 3.2 (5.4), >= 3.3 (6.0) |
 
 When Ruby 3.0 and 3.1 are removed, tighten these constraints again (e.g.
 simplecov `~> 1.0`; versions >= 1.3 also drop Ruby 3.2).
+
+### ruby-git compatibility in `output/gitcrypt`
+The replacements for the ruby-git APIs removed in 6.0 (`config_set`,
+`status_info`, `Log#execute`) need ruby-git >= 5.4, which requires Ruby >= 3.2.
+`lib/oxidized/output/gitcrypt.rb` therefore uses them when available and falls
+back to the old calls (`config`, `status`, `Log#each`/`first`) otherwise. When
+Ruby 3.0 and 3.1 are removed, drop the fallbacks (`git_config`, `changed?` and
+`commits`), call the new API directly and set the `git` constraint to `>= 5.4`.
 
 ## Configuration `rest`
 The old syntax `rest: 127.0.0.1:8888/prefix` to configure oxidized-web has been
@@ -98,6 +108,47 @@ The variable `fortios_autoupdate` of the model `fortigate` has been renamed to
 `fortigate_autoupdate`.
 
 See [Fortinet Model Notes](Model-Notes/Fortinet.md#autoupdate).
+
+## Output `gitcrypt`
+The output `gitcrypt` is deprecated, as its design does not fit Oxidized:
+- `git-crypt` decrypts the whole working tree on unlock and encrypts it again
+  on lock. Oxidized accesses the repository from several threads (workers,
+  oxidized-web), so every access has to be serialized with a global lock.
+- The configurations are readable in plain text in the working tree whenever
+  the repository is unlocked; the encryption only protects the commits, e.g.
+  in a pushed copy of the repository.
+- Encryption and decryption only work through the `git` and `git-crypt`
+  executables, so the output cannot use a Ruby library such as Rugged (used by
+  the output `git`) and has to call external commands.
+
+It is also apparently hardly used: in Oxidized 0.38.1 and earlier, `fetch`
+returned the lock status instead of the configuration, and `get_version`
+(showing an old version in oxidized-web) returned the encrypted content. A
+report about these symptoms from 2019
+([#1714](https://github.com/ytti/oxidized/issues/1714)) remained unanswered;
+its author switched to the output `git` on an encrypted file system.
+
+Oxidized logs a warning at startup when it is used.
+
+Use the output [`git`](Outputs.md#output-git) instead. If the configurations
+must be encrypted at rest, store the repository on an encrypted file system.
+
+The history of an existing gitcrypt repository cannot be read by the output
+`git`, as its blobs are encrypted. Start a new repository with the output
+`git` and keep the old one as an archive; it can still be read with
+`git-crypt unlock` and `git log`/`git show`.
+
+When the output is removed, also remove:
+- `lib/oxidized/output/gitcrypt.rb` and `spec/output/gitcrypt_spec.rb`
+- the development dependency on `git` in `oxidized.gemspec`
+- the section "Output: Git-Crypt" in [Outputs](Outputs.md#output-git-crypt)
+- in `README.md`, the entry in the table of contents and the mentions of
+  GIT-Crypt in the description of the outputs
+- the mention of gitcrypt in the `slackdiff` section of [Hooks](Hooks.md)
+- in this file, the section
+  [ruby-git compatibility in `output/gitcrypt`](#ruby-git-compatibility-in-outputgitcrypt)
+  and the row `git` in
+  [Development dependencies held back](#development-dependencies-held-back)
 
 ## Model `supermicro`
 The model `supermicro` is a backward compatibility shim for the model
