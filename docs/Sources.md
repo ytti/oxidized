@@ -204,7 +204,7 @@ JSON object of a device. Use dots for nested keys and `[n]` for array
 elements. If the device list is not at the top level of the JSON response, set
 `hosts_location` to its path.
 
-The following example uses the hostname from the API (`sysName`) as the node
+The following example uses the hostname from the API as the node
 name and maps the IP address to `ip`, so that Oxidized connects to the IP
 address and not to the name. A prefix length (`192.0.2.1/24`) is removed. If
 `ip` is not mapped or empty, Oxidized resolves `name` with DNS (unless
@@ -217,7 +217,7 @@ source:
     url: https://url/api/devices
     hosts_location: data.devices
     map:
-      name: sysName
+      name: hostname
       ip: primary_ip.address
       model: os
       group: location.name
@@ -230,7 +230,7 @@ Example JSON response for this configuration:
   "data": {
     "devices": [
       {
-        "sysName": "rtr01",
+        "hostname": "rtr01",
         "primary_ip": { "address": "192.0.2.1/24" },
         "os": "ios",
         "location": { "name": "dc1" }
@@ -238,6 +238,31 @@ Example JSON response for this configuration:
     ]
   }
 }
+```
+
+### LibreNMS
+
+The [LibreNMS Oxidized integration](https://docs.librenms.org/Extensions/Oxidized/)
+provides the endpoint `/api/v0/oxidized`. It returns `hostname`, `os` and
+`ip` for each device, and `group`, `ssh_port` and `telnet_port` when
+configured in LibreNMS. Map `ip` so that Oxidized connects to the IP address
+known to LibreNMS:
+
+```yaml
+source:
+  default: http
+  http:
+    url: https://librenms/api/v0/oxidized
+    map:
+      name: hostname
+      ip: ip
+      model: os
+      group: group
+    vars_map:
+      ssh_port: ssh_port
+      telnet_port: telnet_port
+    headers:
+      X-Auth-Token: 'your-librenms-api-token'
 ```
 
 You can also pass `secure: false` if you want to disable ssl certificate verification:
