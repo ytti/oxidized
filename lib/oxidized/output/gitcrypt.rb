@@ -129,7 +129,7 @@ module Oxidized
       def get_version(node, group, oid)
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
-        unlocked(repo) { repo.gtree(oid).files[path].contents }
+        unlocked(repo) { repo.object("#{oid}:#{path}").contents }
       rescue StandardError
         'version not found'
       end

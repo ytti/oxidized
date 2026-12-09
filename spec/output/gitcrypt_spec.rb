@@ -55,6 +55,13 @@ describe Oxidized::Output::GitCrypt do
       _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
     end
 
+    it 'returns the content of a node in a group directory at a given commit' do
+      oid1 = commit_files({ 'grp/node1' => "a\n", 'node1' => "top\n" })
+      commit_files({ 'grp/node1' => "b\n" })
+
+      _(@git.get_version(@node1, 'grp', oid1)).must_equal 'a'
+    end
+
     it 'does not lock when the repository cannot be opened' do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
       @git.expects(:lock).never
