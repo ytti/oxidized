@@ -9,6 +9,7 @@ module Oxidized
       @log = File.open(logfile(node, input_name), 'w')
 
       @partial_line = false
+      @pending_newline = false
       @first_line = true
       @commands_started = false
 
@@ -28,6 +29,7 @@ module Oxidized
     def send_data(data)
       return unless @log
 
+      write_pending_newline
       @log.puts
       @log.puts 'commands:' unless @commands_started
       @log.puts "  - #{data.dump}: |-"
@@ -43,9 +45,20 @@ module Oxidized
 
       lines = data.split("\n", -1)
 
+      if @pending_newline
+        @log.write "\n"
+        @pending_newline = false
+      end
+
+      # A trailing newline is only written once we know if more data follows
+      # (see #write_pending_newline), so drop the empty element after it
+      if data.end_with?("\n")
+        lines.pop
+        @pending_newline = true
+      end
+
       lines.each_with_index do |line, idx|
         is_last = idx == lines.length - 1
-        full_line = is_last ? (data[-1] == "\n") : true
         # Escape line and strip surrounding double quotes
         line = line.dump[1..-2]
         if @first_line
@@ -61,14 +74,11 @@ module Oxidized
         output = @partial_line ? line : ('      ' + line)
         @partial_line = false
 
-        if full_line
-          @log.puts output
-        else
-          @log.write output
-        end
+        @log.write output
+        @log.write "\n" unless is_last
       end
 
-      @partial_line = data[-1] != "\n"
+      @partial_line = !@pending_newline
 
       @log.flush
     end
@@ -76,7 +86,19 @@ module Oxidized
     def close
       return unless @log
 
+      write_pending_newline
       @log.close
+    end
+
+    private
+
+    # The block scalar (|-) strips a trailing newline, so we code it as \n
+    # at the end of the last line
+    def write_pending_newline
+      return unless @pending_newline
+
+      @log.write '\n'
+      @pending_newline = false
     end
   end
 end
