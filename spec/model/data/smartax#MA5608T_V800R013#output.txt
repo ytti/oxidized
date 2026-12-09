@@ -1,0 +1,16 @@
+[MA5600V800R013: 5900]
+#
+[sysmode]
+  <sysmode>
+ switch adsl mode to rfc2662 vdsl mode to tr129
+ xpon mode switch-to profile-mode
+ voice-spec set vag-num 8
+ voice-spec set sip-account-num 2048
+ protocol support h248
+ system ex-mode backup 
+ router mode basic 
+#
+[global-config]
+#
+return
+
