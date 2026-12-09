@@ -55,13 +55,27 @@ describe Oxidized::DiffHook do
 
   describe '#fetch_diff' do
     it 'strips the git header and returns valid UTF-8' do
-      patch = "h1\nh2\nh3\nh4\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b
+      patch = "diff --git a/node b/node\nindex 1111111..2222222 100644\n--- a/node\n+++ b/node\n" \
+              "@@ -1 +1,2 @@\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b
       git_output.expects(:get_diff).with(node, 'gr1', 'abc123', nil).returns({ patch: patch, stat: [2, 0] })
 
       result = hook.send(:fetch_diff, ctx)
       _(result.encoding).must_equal Encoding::UTF_8
       _(result.valid_encoding?).must_equal true
-      _(result).must_equal "+caf� latin1\n+café utf8\n"
+      _(result).must_equal "@@ -1 +1,2 @@\n+caf� latin1\n+café utf8\n"
+    end
+
+    it 'strips the longer git header of a new file' do
+      patch = "diff --git a/node b/node\nnew file mode 100644\nindex 0000000..2222222\n" \
+              "--- /dev/null\n+++ b/node\n@@ -0,0 +1 @@\n+hostname r1\n"
+      git_output.stubs(:get_diff).returns({ patch: patch.b, stat: [1, 0] })
+      _(hook.send(:fetch_diff, ctx)).must_equal "@@ -0,0 +1 @@\n+hostname r1\n"
+    end
+
+    it 'returns nil for a mode change without content change' do
+      patch = "diff --git a/node b/node\nold mode 100644\nnew mode 100755\n"
+      git_output.stubs(:get_diff).returns({ patch: patch.b, stat: [0, 0] })
+      _(hook.send(:fetch_diff, ctx)).must_be_nil
     end
 
     it 'returns nil when the output cannot produce a diff' do

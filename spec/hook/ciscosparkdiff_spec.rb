@@ -4,7 +4,10 @@ require 'oxidized/hook/ciscosparkdiff'
 # The diff patch is read from git and is therefore binary (ASCII-8BIT).
 # The hook must hand a valid UTF-8 string to the chat library.
 describe 'ciscosparkdiff hook and binary patches' do
-  let(:patch) { "h1\nh2\nh3\nh4\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b }
+  let(:patch) do
+    "diff --git a/node b/node\nindex 1111111..2222222 100644\n--- a/node\n+++ b/node\n" \
+    "@@ -1 +1,2 @@\n+caf\xE9 latin1\n+caf\xC3\xA9 utf8\n".b
+  end
   let(:git_output) do
     output = mock('git output')
     output.stubs(:get_diff).returns({ patch: patch, stat: [2, 0] })

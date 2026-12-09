@@ -29,7 +29,8 @@ module Oxidized
         return nil
       end
 
-      patch = diff[:patch].lines.drop(4).join
+      # The header length varies (e.g. "new file mode"), so start at the first hunk
+      patch = diff[:patch].lines.drop_while { |line| !line.start_with?("@@") }.join
       patch.empty? ? nil : patch.force_encoding(Encoding::UTF_8).scrub
     end
 
