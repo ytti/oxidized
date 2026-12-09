@@ -4,6 +4,17 @@ require 'fileutils'
 require 'tmpdir'
 
 describe Oxidized::Output::GitCrypt do
+  describe '#setup' do
+    it 'logs a deprecation warning' do
+      Oxidized.asetus = Asetus.new
+      Oxidized.config.output.gitcrypt.repo = '/tmp/oxidized-gitcrypt-spec'
+      git = Oxidized::Output::GitCrypt.new
+      git.logger.expects(:warn).with(regexp_matches(/"gitcrypt" is deprecated/))
+
+      git.setup
+    end
+  end
+
   describe '#get_diff' do
     before do
       Oxidized.asetus = Asetus.new

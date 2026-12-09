@@ -27,6 +27,8 @@ module Oxidized
       end
 
       def setup
+        logger.warn 'output: "gitcrypt" is deprecated, planned removal: December 2027. Migrate to the output "git"'
+
         if @cfg.empty?
           Oxidized.asetus.user.output.gitcrypt.user  = 'Oxidized'
           Oxidized.asetus.user.output.gitcrypt.email = 'o@example.com'
