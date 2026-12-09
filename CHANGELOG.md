@@ -13,6 +13,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 
 ### Added
 - refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
+- sofinet: new model for Sofinet SOFOS switches (@torshhh)
 
 ### Changed
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
