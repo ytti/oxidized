@@ -18,6 +18,9 @@ module Oxidized
         logger.info "Oxidized #{Oxidized::VERSION_FULL} starting, running as pid #{$PROCESS_ID}"
         check_ruby_version
         Oxidized.new
+      rescue SourceLoadError => e
+        logger.fatal e.message
+        exit 1
       rescue StandardError => e
         crash e
         raise
