@@ -16,7 +16,6 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
-
 - enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
 
 ### Changed
@@ -43,6 +42,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - output/gitcrypt: serialize unlocking and locking across threads, so that a lock from one thread (e.g. oxidized-web listing versions) cannot cause a configuration to be committed unencrypted (@robertcheramy)
 - output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
 - output/gitcrypt: `get_version` returns the decrypted configuration instead of the encrypted blob (@robertcheramy)
+- enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
 
 ### Security
 
@@ -66,8 +66,6 @@ This patch release mainly exists to update oxidized-web in the Docker container,
 - support: redact the `pass` key of the http source (@Mitchx-Dev)
 - fortios: remove `System time` from the output, as it changes on every run (@TafkaMax)
 - ios: prevent double-masking of `server-key` secrets, which resulted in `<secret hidden> <secret hidden>` (@Skorvol)
-
-- enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
 
 
 ## [0.38.0 - 2026-11-16]
