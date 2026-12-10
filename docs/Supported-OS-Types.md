@@ -191,7 +191,7 @@
 |Ubiquiti            |AirOS                         |[airos](/lib/oxidized/model/airos.rb)
 |                    |Edgeos                        |[edgeos](/lib/oxidized/model/edgeos.rb)
 |                    |EdgeSwitch                    |[edgeswitch](/lib/oxidized/model/edgeswitch.rb)
-|                    |AirFiber                      |[airfiber](/lib/oxidized/model/airfiber.rb)
+|                    |AirFiber / LTU                |[airfiber](/lib/oxidized/model/airfiber.rb)
 |                    |UnifiAP                       |[unifiap](/lib/oxidized/model/unifiap.rb)        |@clifcox         |Also suports AirOS, and some Unifi switches
 |Uplink              |EP4440-DP                     |[uplinkolt](/lib/oxidized/model/uplinkolt.rb)       |                 |Might support all EP4440 series
 |VMWare              |NSX Edge (configuration)      |[nsxconfig](/lib/oxidized/model/nsxconfig.rb)
