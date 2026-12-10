@@ -92,7 +92,13 @@ def yaml_output(prepend = '')
   prepend = @sequence_prepend_output + prepend
 
   # each_line(chomp: true) would remove \r\n, so we prefer split
-  @ssh_output.split("\n", -1).each do |line|
+  lines = @ssh_output.split("\n", -1)
+  # The block scalar (|-) strips a trailing newline, so we code it as \n
+  # at the end of the last line
+  trailing_newline = lines.length > 1 && lines.last.empty?
+  lines.pop if trailing_newline
+
+  lines.each_with_index do |line, idx|
     # encode line and remove the first and the trailing double quote
     line = line.dump[1..-2]
     if firstline
@@ -103,6 +109,7 @@ def yaml_output(prepend = '')
     end
     # Make sure trailing white spaces are coded with \0x20
     line.gsub!(/ $/, '\x20')
+    line << '\n' if trailing_newline && idx == lines.length - 1
     # prepend white spaces for the yaml block scalar
     line = prepend + line
     @output&.puts line
@@ -124,8 +131,8 @@ options = {}
 optparse = OptionParser.new do |opts|
   opts.banner = <<~HEREDOC
     Usages:
-    - device2yaml.rb [user@]host -i file [options]
-    - device2yaml.rb [user@]host -c "command1
+    - #{File.basename($PROGRAM_NAME)} [user@]host -i file [options]
+    - #{File.basename($PROGRAM_NAME)} [user@]host -c "command1
       command2
       command3" [options]
 

@@ -1,0 +1,1399 @@
+---
+init_prompt: |-
+      example-fsw01 #\x20
+commands:
+  - "get system status\n": |-
+      get system status\r\r
+      Version: FortiSwitch-124F v8.0.1,build0069,260728 (GA)\r
+      Serial-Number: S124FNTF00000000\r
+      Firmware Signature: valid(1)\r
+      Boot: N/A\r
+      BIOS version: 04000008\r
+      System Part-Number: P25474-03\r
+      Burn in MAC: d4:b4:c0:00:00:01\r
+      Hostname: example-fsw01\r
+      Security mode: none\r
+      Security level: high\r
+      Distribution: International (r)\r
+      Branch point: 069 \r
+      System time: Thu Nov 12 16:11:36 2026\r
+      Private Data Encryption : Disabled \r
+      
+      \r
+      
+      example-fsw01 #\x20
+  - "show\n": |-
+      show\r\r
+      config system global\r
+          set dst enable\r
+          set hostname \"example-fsw01\"\r
+          set revision-backup-on-logout disable\r
+          set revision-backup-on-upgrade disable\r
+          set timezone 80\r
+      end\r
+      config system alias group\r
+      end\r
+      config system accprofile\r
+          edit \"prof_admin\"\r
+              set admingrp read-write\r
+              set exec-alias-grp read-write\r
+              set loggrp read-write\r
+              set mntgrp read-write\r
+              set netgrp read-write\r
+              set pktmongrp read-write\r
+              set routegrp read-write\r
+              set swcoregrp read-write\r
+              set swmonguardgrp read-write\r
+              set sysgrp read-write\r
+              set utilgrp read-write\r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+          edit \"admin_read_only\"\r
+              set admingrp read\r
+              set exec-alias-grp read\r
+              set loggrp read\r
+              set mntgrp read\r
+              set netgrp read\r
+              set pktmongrp read\r
+              set routegrp read\r
+              set swcoregrp read\r
+              set swmonguardgrp read\r
+              set sysgrp read\r
+              set utilgrp read\r
+          next\r
+      end\r
+      config switch global\r
+          set fortilink-vlan-optimization enable\r
+          config port-security\r
+              set max-reauth-attempt 3\r
+          end\r
+      end\r
+      config switch lldp settings\r
+      --More--\x20
+  - " ": |-
+      \r         \r    set management-interface \"internal\"\r
+      end\r
+      config switch lldp profile\r
+          edit \"default\"\r
+              config med-location-service\r
+                  edit \"coordinates\"\r
+                  next\r
+                  edit \"address-civic\"\r
+                  next\r
+                  edit \"elin-number\"\r
+                  next\r
+              end\r
+              config med-network-policy\r
+                  edit \"voice\"\r
+                  next\r
+                  edit \"voice-signaling\"\r
+                  next\r
+                  edit \"guest-voice\"\r
+                  next\r
+                  edit \"guest-voice-signaling\"\r
+                  next\r
+                  edit \"softphone-voice\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"video-conferencing\"\r
+                  next\r
+                  edit \"streaming-video\"\r
+                  next\r
+                  edit \"video-signaling\"\r
+                  next\r
+              end\r
+          next\r
+      
+         \x20edit\x20\"default-auto-isl\"\r
+      
+         \x20   \x20set auto-isl enable\r
+      
+         \x20   \x20unset med-tlvs\r
+      
+          next\r
+      
+          edit\x20\"default-auto-mclag-icl\"\r
+      
+             \x20set auto-isl enable\r
+         \x20    unset med-tlvs\r
+      
+          next\r
+      
+          edit \"fortivoice\"\r
+              config med-location-service\r
+                  edit \"coordinates\"\r
+                  next\r
+                  edit \"address-civic\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"elin-number\"\r
+                  next\r
+              end\r
+              config med-network-policy\r
+                  edit \"voice\"\r
+                      set assign-vlan enable\r
+                      set dscp 46\r
+                      set status enable\r
+                      set vlan 4091\r
+                  next\r
+                  edit \"voice-signaling\"\r
+                      set assign-vlan enable\r
+                      set dscp 46\r
+                      set status enable\r
+                      set vlan 4091\r
+                  next\r
+                  edit \"guest-voice\"\r
+                  next\r
+                  edit \"guest-voice-signaling\"\r
+                  next\r
+                  edit \"softphone-voice\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"video-conferencing\"\r
+                  next\r
+                  edit \"streaming-video\"\r
+                  next\r
+                  edit \"video-signaling\"\r
+                  next\r
+              end\r
+          next\r
+      end\r
+      config switch qos dot1p-map\r
+          edit \"voice-dot1p\"\r
+              set priority-0 queue-4\r
+              set priority-1 queue-4\r
+              set priority-2 queue-3\r
+              set priority-3 queue-2\r
+              set priority-4 queue-3\r
+              set priority-5 queue-1\r
+              set priority-6 queue-2\r
+              set priority-7 queue-2\r
+          next\r
+      end\r
+      --More--\x20
+  - " ": |-
+      \r         \rconfig switch qos ip-dscp-map\r
+          edit \"voice-dscp\"\r
+              config map\r
+                  edit \"1\"\r
+                      set cos-queue 1\r
+                      set value 46\r
+                  next\r
+                  edit \"2\"\r
+                      set cos-queue 2\r
+                      set value 24,26,48,56\r
+                  next\r
+                  edit \"5\"\r
+                      set cos-queue 3\r
+                      set value 34\r
+                  next\r
+              end\r
+          next\r
+      end\r
+      config switch qos qos-policy\r
+          edit \"default\"\r
+              config cos-queue\r
+                  edit \"queue-0\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"queue-1\"\r
+                  next\r
+                  edit \"queue-2\"\r
+                  next\r
+                  edit \"queue-3\"\r
+                  next\r
+                  edit \"queue-4\"\r
+                  next\r
+                  edit \"queue-5\"\r
+                  next\r
+      
+         \x20   \x20   \x20edit\x20\"queue-6\"\r
+      
+         \x20   \x20   \x20next\r
+                  edit \"queue-7\"\r
+                  next\r
+              end\r
+              set rate-by kbps\r
+              set schedule round-robin\r
+          next\r
+          edit \"voice-egress\"\r
+              config cos-queue\r
+                  edit \"queue-0\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"queue-1\"\r
+                      set weight 0\r
+                  next\r
+                  edit \"queue-2\"\r
+                      set weight 6\r
+                  next\r
+                  edit \"queue-3\"\r
+                      set weight 37\r
+                  next\r
+      
+         \x20   \x20   \x20edit\x20\"queue-4\"\r
+      
+         \x20   \x20   \x20   \x20set weight 12\r
+      
+         \x20   \x20   \x20next\r
+                  edit \"queue-5\"\r
+                  next\r
+                  edit \"queue-6\"\r
+                  next\r
+                  edit \"queue-7\"\r
+                  next\r
+              end\r
+              set rate-by kbps\r
+              set schedule weighted\r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+      end\r
+      config switch physical-port\r
+      
+         \x20edit\x20\"port1\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20    set speed auto\r
+          next\r
+          edit \"port2\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+      
+         \x20edit\x20\"port3\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed auto\r
+          next\r
+          edit \"port4\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+      
+         \x20edit\x20\"port5\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+      
+          edit \"port6\"\r
+              set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+      
+          next\r
+      
+          edit \"port7\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+          edit \"port8\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+      
+          next\r
+      
+          edit\x20\"port9\"\r
+      
+             \x20set lldp-profile \"default-auto-isl\"\r
+      
+             \x20set speed auto\r
+      
+          next\r
+      
+          edit \"port10\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+          edit \"port11\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+      
+          next\r
+      
+          edit \"port12\"\r
+              set lldp-profile \"default-auto-isl\"\r
+      
+             \x20set speed auto\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port13\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port14\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed auto\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port15\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed auto\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port16\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed auto\r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+      
+         \x20edit\x20\"port17\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+      
+          next\r
+      
+          edit \"port18\"\r
+              set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+          next\r
+          edit \"port19\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+          edit \"port20\"\r
+      
+             \x20set lldp-profile \"default-auto-isl\"\r
+      
+             \x20set speed auto\r
+      
+          next\r
+      
+          edit\x20\"port21\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+          next\r
+          edit \"port22\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set lldp-profile \"default-auto-isl\"\r
+      
+              set speed auto\r
+      
+          next\r
+      
+          edit\x20\"port23\"\r
+      
+             \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed auto\r
+              set storm-control-mode disabled\r
+          next\r
+          edit \"port24\"\r
+              set lldp-profile \"default-auto-isl\"\r
+              set speed auto\r
+              set storm-control-mode disabled\r
+          next\r
+          edit \"port25\"\r
+              set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed detect-by-module\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port26\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed detect-by-module\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port27\"\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r        set lldp-profile \"default-auto-isl\"\r
+      
+              set speed detect-by-module\r
+      
+          next\r
+      
+         \x20edit\x20\"port28\"\r
+      
+         \x20   \x20set lldp-profile \"default-auto-isl\"\r
+      
+         \x20   \x20set speed detect-by-module\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"internal\"\r
+      
+         \x20next\r
+      
+      end\r
+      
+      config switch trunk\r
+      
+         \x20edit\x20\"4FNTF00000001-0\"\r
+      
+         \x20   \x20set mode lacp-active\r
+      
+         \x20   \x20set auto-isl 1\r
+      
+         \x20   \x20set members\x20\"port23\"\x20   \x20   \x20\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"4FNTF00000002-0\"\r
+      
+         \x20   \x20set mode lacp-active\r
+      
+         \x20   \x20set auto-isl 1\r
+      
+              set members \"port24\"         \r
+          next\r
+      end\r
+      --More--\x20
+  - " ": |-
+      \r         \rconfig switch vlan\r
+      
+         \x20edit\x201\r
+      
+         \x20   \x20set description \"_default.53\"\r
+      
+         \x20next\r
+      
+          edit 4088\r
+              set lan-segment enable\r
+              set lan-subvlans 4089-4091\r
+              set description \"nac_segment.53\"\r
+          next\r
+          edit 4089\r
+              set description \"onboarding.53\"\r
+              set access-vlan enable\r
+          next\r
+          edit 4090\r
+              set description \"video.53\"\r
+          next\r
+          edit 4091\r
+              set description \"voice.53\"\r
+          next\r
+      
+         \x20edit\x204093\r
+      
+         \x20   \x20set description \"quarantine.53\"\r
+      
+         \x20   \x20set access-vlan enable\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20next\r
+      
+         \x20edit\x204092\r
+      
+         \x20   \x20set description \"rspan.53\"\r
+      
+         \x20next\r
+      
+          edit 10\r
+              set description \"vlan10\"\r
+          next\r
+          edit 20\r
+              set description \"vlan20\"\r
+          next\r
+          edit 30\r
+              set description \"vlan30\"\r
+          next\r
+          edit 40\r
+              set description \"vlan40\"\r
+          next\r
+      end\r
+      config switch interface\r
+      
+         \x20edit\x20\"port1\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20   \x20set snmp-index 1\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port2\"\r
+      
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 2\r
+          next\r
+          edit \"port3\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 3\r
+          next\r
+          edit \"port4\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 4\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port5\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+              set snmp-index 5\r
+          next\r
+          edit \"port6\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 6\r
+          next\r
+          edit \"port7\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 7\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port8\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+         \x20    set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 8\r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"port9\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 9\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port10\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 10\r
+          next\r
+          edit \"port11\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 11\r
+          next\r
+          edit \"port12\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20   \x20set snmp-index 12\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port13\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 13\r
+          next\r
+          edit \"port14\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 14\r
+          next\r
+          edit \"port15\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 15\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port16\"\r
+      
+         \x20    set native-vlan 30\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 16\r
+          next\r
+          edit \"port17\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 17\r
+          next\r
+          edit \"port18\"\r
+      
+         \x20   \x20set native-vlan 30\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 18\r
+          next\r
+          edit \"port19\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 19\r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"port20\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 20\r
+          next\r
+          edit \"port21\"\r
+              set native-vlan 30\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 21\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"port22\"\r
+      
+             \x20set native-vlan 30\r
+         \x20    set allowed-vlans 4093\r
+      
+             \x20set untagged-vlans 4093\r
+         \x20    set snmp-index 22\r
+      
+          next\r
+      
+          edit\x20\"port25\"\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 25\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20next\r
+      
+         \x20edit\x20\"port26\"\r
+      
+         \x20   \x20set allowed-vlans 4093\r
+      
+         \x20   \x20set untagged-vlans 4093\r
+      
+         \x20   \x20set snmp-index 26\r
+          next\r
+          edit \"port27\"\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 27\r
+          next\r
+          edit \"port28\"\r
+              set allowed-vlans 4093\r
+              set untagged-vlans 4093\r
+              set snmp-index 28\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"internal\"\r
+      
+         \x20   \x20set native-vlan 4094\r
+      
+         \x20   \x20set stp-state disabled\r
+      
+         \x20   \x20set snmp-index 29\r
+      
+         \x20next\r
+      
+         \x20edit\x20\"4FNTF00000001-0\"\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r        set native-vlan 4094\r
+              set allowed-vlans 1,10,20,30,40,4088-4094\r
+              set dhcp-snooping trusted\r
+              set edge-port disabled\r
+              set snmp-index 32\r
+          next\r
+          edit \"4FNTF00000002-0\"\r
+              set native-vlan 4094\r
+              set allowed-vlans 1,10,20,30,40,4088-4094\r
+              set dhcp-snooping trusted\r
+              set edge-port disabled\r
+              set snmp-index 31\r
+          next\r
+      end\r
+      config switch stp instance\r
+      
+         \x20edit\x20\"0\"\r
+      
+         \x20   \x20set priority 28672\r
+      
+         \x20   \x20config stp-port\r
+      
+         \x20        edit \"port1\"\r
+                  next\r
+                  edit \"port2\"\r
+                  next\r
+      --More--\x20
+  - " ": |-
+      \r         \r            edit \"port3\"\r
+                  next\r
+                  edit \"port4\"\r
+                  next\r
+                  edit \"port5\"\r
+      
+         \x20   \x20   \x20next\r
+      
+         \x20   \x20   \x20edit\x20\"port6\"\r
+      
+         \x20   \x20   \x20next\r
+      
+         \x20   \x20   \x20edit\x20\"port7\"\r
+      
+         \x20   \x20   \x20next\r
+      
+         \x20   \x20   \x20edit\x20\"port8\"\r
+      
+         \x20   \x20    next\r
+                  edit \"port9\"\r
+                  next\r
+                  edit \"port10\"\r
+                  next\r
+                  edit \"port11\"\r
+                  next\r
+                  edit \"port12\"\r
+                  next\r
+                  edit \"port13\"\r
+                  next\r
+      --More--\x20
+  - " ": |-
+      \r         \r            edit \"port14\"\r
+                  next\r
+                  edit \"port15\"\r
+                  next\r
+                  edit \"port16\"\r
+                  next\r
+                  edit \"port17\"\r
+                  next\r
+                  edit \"port18\"\r
+                  next\r
+                  edit \"port19\"\r
+                  next\r
+                  edit \"port20\"\r
+                  next\r
+                  edit \"port21\"\r
+                  next\r
+      
+         \x20   \x20   \x20edit\x20\"port22\"\r
+      
+         \x20   \x20   \x20next\r
+      
+         \x20   \x20   \x20edit\x20\"port25\"\r
+                  next\r
+                  edit \"port26\"\r
+                  next\r
+      --More--\x20
+  - " ": |-
+      \r         \r            edit \"port27\"\r
+                  next\r
+                  edit \"port28\"\r
+                  next\r
+                  edit \"internal\"\r
+                  next\r
+                  edit \"4FNTF00000001-0\"\r
+                      set cost 1\r
+                  next\r
+                  edit \"4FNTF00000002-0\"\r
+                      set cost 1\r
+                  next\r
+              end\r
+          next\r
+          edit \"15\"\r
+              set priority 28672\r
+              config stp-port\r
+                  edit \"4FNTF00000001-0\"\r
+                      set cost 1\r
+                  next\r
+                  edit \"4FNTF00000002-0\"\r
+                      set cost 1\r
+      --More--\x20
+  - " ": |-
+      \r         \r            next\r
+                  edit \"internal\"\r
+                  next\r
+              end\r
+              set vlan-range 4094\r
+          next\r
+      end\r
+      config switch acl service custom\r
+      
+         \x20edit\x20\"ALL_TCP\"\r
+         \x20    set tcp-portrange 1-65535 \r
+      
+          next\r
+      
+          edit\x20\"ALL_UDP\"\r
+      
+             \x20set udp-portrange 1-65535 \r
+         \x20next\r
+         \x20edit \"ALL_ICMP\"\r
+         \x20    set protocol ICMP\r
+          next\r
+          edit \"AOL\"\r
+              set tcp-portrange 5190-5194 \r
+          next\r
+          edit \"BGP\"\r
+              set tcp-portrange 179 \r
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20next\r
+      
+         \x20edit\x20\"DHCP\"\r
+      
+         \x20   \x20set udp-portrange 67-68 \r
+      
+         \x20next\r
+      
+         \x20edit\x20\"DNS_TCP\"\r
+      
+              set tcp-portrange 53 \r
+          next\r
+          edit \"DNS_UDP\"\r
+              set udp-portrange 53 \r
+          next\r
+          edit \"FINGER\"\r
+              set tcp-portrange 79 \r
+          next\r
+          edit \"FTP\"\r
+              set tcp-portrange 21 \r
+          next\r
+          edit \"FTP_GET\"\r
+              set tcp-portrange 21 \r
+          next\r
+          edit \"FTP_PUT\"\r
+              set tcp-portrange 21 \r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"GOPHER\"\r
+              set tcp-portrange 70 \r
+          next\r
+          edit \"H323_TCP1\"\r
+              set tcp-portrange 1720 \r
+          next\r
+          edit \"H323_TCP2\"\r
+              set tcp-portrange 1503 \r
+          next\r
+          edit \"H323_UDP\"\r
+              set udp-portrange 1719 \r
+          next\r
+          edit \"HTTP\"\r
+              set tcp-portrange 80 \r
+          next\r
+          edit \"HTTPS\"\r
+              set tcp-portrange 443 \r
+          next\r
+          edit \"IKE\"\r
+              set udp-portrange 500 \r
+          next\r
+          edit \"IKE2\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set udp-portrange 4500 \r
+          next\r
+          edit \"IMAP\"\r
+              set tcp-portrange 143 \r
+          next\r
+          edit \"IMAPS\"\r
+              set tcp-portrange 993 \r
+          next\r
+          edit \"Internet-Locator-Service\"\r
+              set tcp-portrange 389 \r
+          next\r
+          edit \"IRC\"\r
+              set tcp-portrange 6660-6669 \r
+          next\r
+          edit \"L2TP_TCP\"\r
+              set tcp-portrange 1701 \r
+          next\r
+          edit \"L2TP_UDP\"\r
+              set udp-portrange 1701 \r
+          next\r
+          edit \"LDAP\"\r
+              set tcp-portrange 389 \r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+          edit \"NetMeeting\"\r
+              set tcp-portrange 1720 \r
+          next\r
+          edit \"NFS_TCP1\"\r
+              set tcp-portrange 111 \r
+          next\r
+          edit \"NFS_TCP2\"\r
+              set tcp-portrange 2049 \r
+          next\r
+          edit \"NFS_UDP1\"\r
+              set udp-portrange 111 \r
+      
+         \x20next\r
+      
+         \x20edit\x20\"NFS_UDP2\"\r
+      
+         \x20   \x20set udp-portrange 2049 \r
+         \x20next\r
+         \x20edit \"NNTP\"\r
+         \x20    set tcp-portrange 119 \r
+      
+          next\r
+      
+          edit\x20\"NTP_TCP\"\r
+      
+              set tcp-portrange 123 \r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"NTP_UDP\"\r
+              set udp-portrange 123 \r
+          next\r
+      
+         \x20edit\x20\"OSPF\"\r
+      
+         \x20   \x20set protocol IP\r
+      
+         \x20   \x20set protocol-number 89\r
+          next\r
+          edit \"PC-Anywhere_TCP\"\r
+              set tcp-portrange 5631 \r
+          next\r
+          edit \"PC-Anywhere_UDP\"\r
+              set udp-portrange 5632 \r
+          next\r
+          edit \"PTP_UDP\"\r
+              set udp-portrange 319-320 \r
+          next\r
+          edit \"ONC-RPC-TCP\"\r
+              set tcp-portrange 111 \r
+          next\r
+         \x20edit \"ONC-RPC-UDP\"\r
+              set udp-portrange 111 \r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"DCE-RPC-TCP\"\r
+              set tcp-portrange 135 \r
+          next\r
+          edit \"DCE-RPC-UDP\"\r
+              set udp-portrange 135 \r
+          next\r
+          edit \"POP3\"\r
+              set tcp-portrange 110 \r
+          next\r
+          edit \"POP3S\"\r
+              set tcp-portrange 995 \r
+          next\r
+          edit \"PPTP\"\r
+              set tcp-portrange 1723 \r
+          next\r
+          edit \"QUAKE1\"\r
+              set udp-portrange 26000 \r
+          next\r
+          edit \"QUAKE2\"\r
+              set udp-portrange 27000 \r
+          next\r
+          edit \"QUAKE3\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set udp-portrange 27910 \r
+          next\r
+          edit \"QUAKE4\"\r
+              set udp-portrange 27960 \r
+          next\r
+          edit \"RAUDIO\"\r
+              set udp-portrange 7070 \r
+          next\r
+          edit \"REXEC\"\r
+              set tcp-portrange 512 \r
+          next\r
+          edit \"RIP\"\r
+              set udp-portrange 520 \r
+          next\r
+          edit \"RLOGIN\"\r
+              set tcp-portrange 513:512-1023 \r
+          next\r
+          edit \"RSH\"\r
+              set tcp-portrange 514:512-1023 \r
+          next\r
+          edit \"SCCP\"\r
+              set tcp-portrange 2000 \r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+          edit \"SIP_TCP\"\r
+              set tcp-portrange 5060 \r
+          next\r
+          edit \"SIP_UDP\"\r
+              set udp-portrange 5060 \r
+          next\r
+          edit \"SIP-MSNmessenger\"\r
+              set tcp-portrange 1863 \r
+          next\r
+          edit \"SAMBA\"\r
+              set tcp-portrange 139 \r
+          next\r
+          edit \"SMTP\"\r
+              set tcp-portrange 25 \r
+          next\r
+          edit \"SMTPS\"\r
+              set tcp-portrange 465 \r
+          next\r
+          edit \"SNMP_TCP\"\r
+              set tcp-portrange 161-162 \r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"SNMP_UDP\"\r
+              set udp-portrange 161-162 \r
+          next\r
+          edit \"SSH\"\r
+              set tcp-portrange 22 \r
+          next\r
+          edit \"SYSLOG\"\r
+              set udp-portrange 514 \r
+          next\r
+          edit \"TALK\"\r
+              set udp-portrange 517-518 \r
+          next\r
+          edit \"TELNET\"\r
+              set tcp-portrange 23 \r
+          next\r
+          edit \"TFTP\"\r
+              set udp-portrange 69 \r
+          next\r
+          edit \"MGCP\"\r
+      
+         \x20   \x20set udp-portrange 2427 \r
+      
+         \x20next\r
+      
+         \x20edit\x20\"MGCP2\"\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20   \x20set udp-portrange 2727 \r
+          next\r
+          edit \"UUCP\"\r
+              set tcp-portrange 540 \r
+          next\r
+          edit \"VDOLIVE\"\r
+              set tcp-portrange 7000-7010 \r
+          next\r
+          edit \"WAIS\"\r
+              set tcp-portrange 210 \r
+          next\r
+          edit \"WINFRAME1\"\r
+              set tcp-portrange 1494 \r
+          next\r
+          edit \"WINFRAME2\"\r
+              set tcp-portrange 2598 \r
+          next\r
+          edit \"X-WINDOWS\"\r
+              set tcp-portrange 6000-6063 \r
+          next\r
+          edit \"MS-SQL\"\r
+              set tcp-portrange 1433-1434 \r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+      
+         \x20edit\x20\"MYSQL\"\r
+      
+         \x20   \x20set tcp-portrange 3306 \r
+      
+         \x20next\r
+      
+         \x20edit \"RDP\"\r
+         \x20    set tcp-portrange 3389 \r
+      
+          next\r
+      
+          edit\x20\"VNC\"\r
+      
+             \x20set tcp-portrange 5900 \r
+         \x20next\r
+         \x20edit \"DHCP6\"\r
+              set udp-portrange 546-547 \r
+          next\r
+          edit \"SQUID\"\r
+              set tcp-portrange 3128 \r
+          next\r
+          edit \"SOCKS_TCP\"\r
+              set tcp-portrange 1080 \r
+          next\r
+          edit \"SOCKS_UDP\"\r
+              set udp-portrange 1080 \r
+          next\r
+      --More--\x20
+  - " ": |-
+      \r         \r    edit \"WINS_TCP\"\r
+              set tcp-portrange 1512 \r
+          next\r
+          edit \"WINS_UDP\"\r
+              set udp-portrange 1512 \r
+          next\r
+          edit \"RADIUS\"\r
+              set udp-portrange 1812-1813 \r
+          next\r
+          edit \"RADIUS-OLD\"\r
+              set udp-portrange 1645-1646 \r
+          next\r
+          edit \"CVSPSERVER_TCP\"\r
+              set tcp-portrange 2401 \r
+          next\r
+          edit \"CVSPSERVER_UDP\"\r
+              set udp-portrange 2401 \r
+          next\r
+          edit \"AFS3_TCP\"\r
+              set tcp-portrange 7000-7009 \r
+          next\r
+          edit \"AFS3_UDP\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set udp-portrange 7000-7009 \r
+          next\r
+          edit \"TRACEROUTE\"\r
+              set udp-portrange 33434-33535 \r
+          next\r
+          edit \"RTSP_TCP1\"\r
+              set tcp-portrange 554 \r
+          next\r
+          edit \"RTSP_TCP2\"\r
+              set tcp-portrange 7070 \r
+          next\r
+          edit \"RTSP_TCP3\"\r
+              set tcp-portrange 8554 \r
+          next\r
+          edit \"RTSP_UDP\"\r
+              set udp-portrange 554 \r
+          next\r
+          edit \"MMS_TCP\"\r
+              set tcp-portrange 1755 \r
+          next\r
+          edit \"MMS_UDP\"\r
+              set udp-portrange 1024-5000 \r
+      --More--\x20
+  - " ": |-
+      \r         \r    next\r
+          edit \"KERBEROS_TCP\"\r
+              set tcp-portrange 88 \r
+          next\r
+          edit \"KERBEROS_UDP\"\r
+              set tcp-portrange 88 \r
+          next\r
+          edit \"LDAP_UDP\"\r
+              set udp-portrange 389 \r
+          next\r
+          edit \"SMB\"\r
+              set tcp-portrange 445 \r
+          next\r
+          edit \"NONE\"\r
+              set tcp-portrange 0-0 \r
+          next\r
+          edit \"ALL\"\r
+              set protocol IP\r
+          next\r
+      end\r
+      config switch acl ingress\r
+      
+      end\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \rconfig switch auto-network\r
+      
+         \x20set mgmt-vlan 4094\r
+      
+      end\r
+      config system interface\r
+          edit \"internal\"\r
+              set mode dhcp\r
+              set allowaccess ping https ssh snmp\r
+              set type physical\r
+              set secondary-IP enable\r
+              set snmp-index 30\r
+              set defaultgw enable\r
+              config secondaryip\r
+                  edit 1\r
+                      set ip 192.0.2.99 255.255.255.0\r
+      
+         \x20   \x20   \x20   \x20set allowaccess ping https ssh\r
+      
+         \x20   \x20   \x20next\r
+      
+         \x20   \x20end\r
+      
+         \x20next\r
+      
+      end\r
+      
+      config system admin\r
+      
+         \x20edit\x20\"exampleadmin\"\r
+      
+         \x20   \x20set trusthost1 203.0.113.0 255.255.255.0\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \r   \x20   \x20set trusthost2 198.51.100.0 255.255.255.0\r
+      
+         \x20   \x20set trusthost3 192.0.2.123 255.255.255.255\r
+      
+         \x20   \x20set trusthost4 192.0.2.34 255.255.255.255\r
+      
+              set trusthost5 192.0.2.1 255.255.255.255\r
+              set accprofile \"super_admin\"\r
+              set comments \"FGT swc generated random password\"\r
+              set ssh-public-key1 \"ssh-rsa AAAAB3NzaC1yc2EAAAAexamplekey\"\r
+              set password ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r
+          next\r
+          edit \"scanuser\"\r
+              set trusthost1 192.0.2.51 255.255.255.255\r
+              set accprofile \"admin_read_only\"\r
+              set ssh-public-key1 \"ecdsa-sha2-nistp256 AAAAE2VjZHNhexamplekey scanuser@example\"\r
+      --More--\x20
+  - " ": |-
+      \r         \r        set password ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r
+          next\r
+      end\r
+      config system dns\r
+          set primary 208.91.112.53\r
+          set secondary 208.91.112.52\r
+      end\r
+      config system snmp sysinfo\r
+          set status enable\r
+      end\r
+      config system snmp user\r
+          edit \"snmpuser\"\r
+      
+         \x20   \x20set auth-pwd ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r
+      
+         \x20   \x20set priv-pwd ENC AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r
+      
+         \x20next\r
+      
+      end\r
+      
+      config system certificate ca\r
+      
+      --More--\x20
+  - " ": |-
+      \r         \rend\r
+      
+      config system certificate local\r
+      
+      end\r
+      
+      config log syslogd setting\r
+          set status enable\r
+          set server \"192.0.2.34\"\r
+          set port 8514\r
+      end\r
+      config log syslogd3 setting\r
+          set status enable\r
+          set server \"127.0.0.1\"\r
+          set port 8514\r
+      end\r
+      config log syslogd3 filter\r
+          set severity notification\r
+      end\r
+      config system security\r
+          config app-security\r
+              edit \"default\"\r
+              next\r
+          end\r
+      end\r
+      --More--\x20
+  - " ": |-
+      \r         \rconfig system ntp\r
+          config ntpserver\r
+              edit 1\r
+                  set server \"192.0.2.1\"\r
+              next\r
+          end\r
+          set ntpsync enable\r
+      
+      end\r
+      
+      config system flan-cloud\r
+      
+         \x20set status disable\r
+      
+      end\r
+      
+      config user group\r
+          edit \"SSO_Guest_Users\"\r
+          next\r
+      end\r
+      \r
+      example-fsw01 #\x20
+  - "exit\n": |-
+      exit\r\r
+      

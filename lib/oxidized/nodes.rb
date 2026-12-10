@@ -3,6 +3,7 @@ module Oxidized
   require 'oxidized/node'
   class NotSupported < OxidizedError; end
   class NodeNotFound < OxidizedError; end
+  class SourceLoadError < OxidizedError; end
 
   class Nodes < Array
     include SemanticLogger::Loggable
@@ -15,7 +16,16 @@ module Oxidized
         @source = Oxidized.config.source.default
         Oxidized.mgr.add_source(@source) || raise(MethodNotFound, "cannot load node source '#{@source}', not found")
         logger.info "Loading nodes"
-        nodes = Oxidized.mgr.source[@source].new.load node_want
+        begin
+          nodes = Oxidized.mgr.source[@source].new.load node_want
+        rescue StandardError => e
+          msg = "Unable to load nodes from source '#{@source}'"
+          # Without nodes there is nothing to work on, so fail on initial load
+          raise SourceLoadError, "#{msg}: #{e.message} [#{e.class}]" if empty?
+
+          logger.error "#{msg}, keeping the current #{size} nodes: #{e.message} [#{e.class}]"
+          next
+        end
         nodes.each do |node|
           # we want to load specific node(s), not all of them
           next unless node_want? node_want, node

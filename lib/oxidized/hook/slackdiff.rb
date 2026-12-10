@@ -1,20 +1,21 @@
 require 'slack_ruby_client'
 require 'uri'
 require 'net/http'
+require 'oxidized/hook/diffhook'
 
 # defaults to posting a diff, if messageformat is supplied them a message will be posted too
 # diff defaults to true
 
-class SlackDiff < Oxidized::Hook
+class SlackDiff < Oxidized::DiffHook
   def validate_cfg!
     raise KeyError, 'hook.token is required' unless cfg.has_key?('token')
     raise KeyError, 'hook.channel is required' unless cfg.has_key?('channel')
   end
 
-  def slack_upload(client, title, content, channel, proxy)
+  def slack_upload(client, title, patch, channel, proxy)
     logger.info "Posting diff as snippet to #{channel}"
     upload_dest = client.files_getUploadURLExternal(filename:     "change",
-                                                    length:       content.length,
+                                                    length:       patch.length,
                                                     snippet_type: "diff")
     file_uri = URI.parse(upload_dest[:upload_url])
 
@@ -28,7 +29,7 @@ class SlackDiff < Oxidized::Hook
     http.use_ssl = true
 
     request = Net::HTTP::Post.new(file_uri.request_uri, { Host: file_uri.host })
-    request.body = content
+    request.body = patch
     response = http.request(request)
 
     raise 'Slack file upload failed' unless response.is_a? Net::HTTPSuccess
@@ -49,8 +50,7 @@ class SlackDiff < Oxidized::Hook
   end
 
   def run_hook(ctx)
-    return unless ctx.node
-    return unless ctx.event.to_s == "post_store"
+    return unless post_store_event?(ctx)
 
     logger.info "Connecting to slack"
     Slack::Web::Client.configure do |config|
@@ -60,20 +60,13 @@ class SlackDiff < Oxidized::Hook
     client = Slack::Web::Client.new
     client.auth_test
     logger.info "Connected"
-    if cfg.has_key?("diff") ? cfg.diff : true
-      gitoutput = ctx.node.output.new
-      diff = gitoutput.get_diff ctx.node, ctx.node.group, ctx.commitref, nil
-      unless diff == "no diffs"
-        title = "#{ctx.node.name} #{ctx.node.group} #{ctx.node.model.class.name.to_s.downcase}"
-        content = diff[:patch].lines.to_a[4..].join
-        slack_upload(client, title, content, cfg.channel, cfg.has_key?('proxy') ? cfg.proxy : nil)
-      end
+    if diff_enabled? && (patch = fetch_diff(ctx))
+      slack_upload(client, diff_title(ctx), patch, cfg.channel, cfg.has_key?('proxy') ? cfg.proxy : nil)
     end
     # message custom formatted - optional
     if cfg.message?
       logger.info cfg.message
-      msg = cfg.message % { node: ctx.node.name.to_s, group: ctx.node.group.to_s, commitref: ctx.commitref,
-                            model: ctx.node.model.class.name.to_s.downcase }
+      msg = custom_message(ctx)
       logger.info msg
       logger.info "Posting message to #{cfg.channel}"
       client.chat_postMessage(channel: cfg.channel, text: msg, as_user: true)

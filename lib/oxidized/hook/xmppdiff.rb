@@ -1,7 +1,8 @@
 require 'xmpp4r'
 require 'xmpp4r/muc/helper/simplemucclient'
+require 'oxidized/hook/diffhook'
 
-class XMPPDiff < Oxidized::Hook
+class XMPPDiff < Oxidized::DiffHook
   def connect
     @client = Jabber::Client.new(Jabber::JID.new(cfg.jid))
 
@@ -48,32 +49,31 @@ class XMPPDiff < Oxidized::Hook
   end
 
   def run_hook(ctx)
-    return unless ctx.node
-    return unless ctx.event.to_s == "post_store"
+    return unless post_store_event?(ctx)
 
     begin
       Timeout.timeout(15) do
-        gitoutput = ctx.node.output.new
-        diff = gitoutput.get_diff ctx.node, ctx.node.group, ctx.commitref, nil
+        patch = fetch_diff(ctx)
+        next unless patch && interesting?(patch)
 
-        interesting = diff[:patch].lines.to_a[4..].any? do |line|
-          ["+", "-"].include?(line[0]) && (not ["#", "!"].include?(line[1]))
-        end
+        connect if @muc.nil?
 
-        if interesting
-          connect if @muc.nil?
-
-          # Maybe connecting failed, so only proceed if we actually joined the MUC
-          unless @muc.nil?
-            title = "#{ctx.node.name} #{ctx.node.group} #{ctx.node.model.class.name.to_s.downcase}"
-            logger.info "Posting diff as snippet to #{cfg.channel}"
-
-            @muc.say(title + "\n\n" + diff[:patch].lines.to_a[4..].join)
-          end
+        # Maybe connecting failed, so only proceed if we actually joined the MUC
+        unless @muc.nil?
+          logger.info "Posting diff as snippet to #{cfg.channel}"
+          @muc.say("#{diff_title(ctx)}\n\n#{patch}")
         end
       end
     rescue Timeout::Error
       logger.info "timed out"
+    end
+  end
+
+  private
+
+  def interesting?(patch)
+    patch.lines.any? do |line|
+      ["+", "-"].include?(line[0]) && (not ["#", "!"].include?(line[1]))
     end
   end
 end

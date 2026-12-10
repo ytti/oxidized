@@ -54,6 +54,23 @@ module Refinements
       end.join
     end
 
+    # Like gsub with a block, but replaces blocks of lines whose header line
+    # matches pattern. A block is the header line and the following lines
+    # indented deeper than the header (IOS style). If the header ends with "{",
+    # "[" or "(", the block ends with the matching closing bracket line at the
+    # same indentation (bracket style).
+    # Matched blocks are not searched for nested headers.
+    def gsub_blocks(pattern)
+      lines = each_line.to_a
+      result = +""
+      until lines.empty?
+        line = lines.shift
+        length = line.match?(pattern) ? Refinements.block_length(line, lines) : nil
+        result << (length ? yield(line + lines.shift(length).join).to_s : line)
+      end
+      result
+    end
+
     # Initializes the String instance variables from another String instance
     # when the given str is an instance of String with Oxidized refinements applied
     def init_from_string(str = '')
@@ -62,6 +79,21 @@ module Refinements
       @cmd  = str.instance_variable_get(:@cmd)
       @name = str.instance_variable_get(:@name)
       @type = str.instance_variable_get(:@type)
+    end
+  end
+
+  BLOCK_BRACKETS = { "{" => "}", "[" => "]", "(" => ")" }.freeze
+
+  # Number of lines following header that belong to its block, or nil when a
+  # bracket-style block has no closing bracket
+  def self.block_length(header, lines)
+    indent = header[/\A[ \t]*/]
+    closing = BLOCK_BRACKETS[header.rstrip[-1]]
+    if closing
+      close = lines.index { |line| line.start_with?(indent + closing) }
+      close + 1 if close
+    else
+      lines.index { |line| line[/\A[ \t]*/].length <= indent.length } || lines.length
     end
   end
 end

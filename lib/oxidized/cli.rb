@@ -15,8 +15,12 @@ module Oxidized
       Process.daemon if @opts[:daemonize]
       write_pid
       begin
-        logger.info "Oxidized starting, running as pid #{$PROCESS_ID}"
+        logger.info "Oxidized #{Oxidized::VERSION_FULL} starting, running as pid #{$PROCESS_ID}"
+        check_ruby_version
         Oxidized.new
+      rescue SourceLoadError => e
+        logger.fatal e.message
+        exit 1
       rescue StandardError => e
         crash e
         raise
@@ -32,6 +36,15 @@ module Oxidized
       Oxidized::Logger.setup
 
       @pidfile = File.expand_path(Oxidized.config.pid)
+    end
+
+    def check_ruby_version(version = RUBY_VERSION)
+      return if Gem::Version.new(version) >= Gem::Version.new('3.2')
+
+      logger.warn(
+        "Ruby #{version} is deprecated, support for Ruby 3.0 and 3.1 " \
+        'is planned to be removed in June 2028. Please upgrade to Ruby >= 3.2'
+      )
     end
 
     def crash(error)

@@ -92,4 +92,35 @@ describe Oxidized::Nodes do
       _(before).must_equal @nodes.size
     end
   end
+
+  describe '#load' do
+    before(:each) do
+      Oxidized.config.source.default = 'http'
+      source = mock('source')
+      source.stubs(:load).raises(Errno::ECONNREFUSED, 'connect(2) for "localhost" port 8000')
+      source_class = mock('source_class')
+      source_class.stubs(:new).returns(source)
+      mgr = mock('mgr')
+      mgr.stubs(:add_source).returns(true)
+      mgr.stubs(:source).returns({ 'http' => source_class })
+      Oxidized.stubs(:mgr).returns(mgr)
+    end
+
+    it 'keeps the current nodes when the source fails on reload' do
+      Oxidized::Nodes.logger.expects(:info).with('Loading nodes')
+      Oxidized::Nodes.logger.expects(:error).with(
+        "Unable to load nodes from source 'http', keeping the current 5 nodes: " \
+        'Connection refused - connect(2) for "localhost" port 8000 [Errno::ECONNREFUSED]'
+      )
+      @nodes.load
+      _(@nodes).must_equal @nodes_org
+    end
+
+    it 'raises SourceLoadError when the source fails on initial load' do
+      Oxidized::Nodes.logger.expects(:info).with('Loading nodes')
+      err = _(-> { Oxidized::Nodes.new }).must_raise Oxidized::SourceLoadError
+      _(err.message).must_equal "Unable to load nodes from source 'http': Connection refused - " \
+                                'connect(2) for "localhost" port 8000 [Errno::ECONNREFUSED]'
+    end
+  end
 end
