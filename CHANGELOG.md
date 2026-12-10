@@ -55,6 +55,8 @@ This patch release mainly exists to update oxidized-web in the Docker container,
 - Add yunshan as model_map in the default config (@systeembeheerder)
 - docs/Deprecated.md lists deprecated features and their planned removal (@robertcheramy)
 - device2yaml: install the script as the `oxidized-device2yaml` command with the oxidized gem (@robertcheramy)
+- meraki: new model for Cisco Meraki devices, networks and organizations, read from the Dashboard API with the http input (@shigechika)
+- http input: a model can set `@host` to read from another host than the node address (@shigechika)
 
 ### Changed
 - Ruby 3.0 and 3.1 are deprecated, support is planned to be removed in June 2028. Oxidized logs a warning at startup. See [docs/Deprecated.md](docs/Deprecated.md) (@robertcheramy)

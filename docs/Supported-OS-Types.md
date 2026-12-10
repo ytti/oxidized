@@ -58,6 +58,7 @@
 |                    |FTD via SSH                   |[firelinuxos](/lib/oxidized/model/firelinuxos.rb)
 |                    |IOS                           |[ios](/lib/oxidized/model/ios.rb)                |@robertcheramy   |[IOS](Model-Notes/IOS.md)
 |                    |IOSXR                         |[iosxr](/lib/oxidized/model/iosxr.rb)
+|                    |Meraki (Dashboard API)        |[meraki](/lib/oxidized/model/meraki.rb)          |@shigechika      |[Meraki](Model-Notes/Meraki.md)
 |                    |NGA                           |[cisconga](/lib/oxidized/model/cisconga.rb)
 |                    |NXOS                          |[nxos](/lib/oxidized/model/nxos.rb)
 |                    |SMA                           |[ciscosma](/lib/oxidized/model/ciscosma.rb)
