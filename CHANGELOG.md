@@ -40,6 +40,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
