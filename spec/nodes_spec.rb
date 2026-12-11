@@ -252,6 +252,7 @@ describe Oxidized::Nodes do
 
     it 'raises NotSupported for an output without versions other than file, as before' do
       require 'oxidized/output/http'
+      Oxidized.config.output.http.url = 'http://localhost/web-api/oxidized'
       @nodes.put Oxidized::Node.new(model: 'junos', output: 'http', name: 'node4')
 
       _(-> { @nodes.version('node4', nil) }).must_raise Oxidized::NotSupported
