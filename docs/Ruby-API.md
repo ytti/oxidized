@@ -7,6 +7,16 @@ The following objects exist in Oxidized.
   - [http](#http)
 - [Output](#output)
 - [Source](#source)
+- [Extensions](#extensions)
+  - [nodes](#nodes)
+  - [node](#nodename-group-nil)
+  - [node_stats](#node_stats)
+  - [stored_config](#stored_configname-group-nil)
+  - [stored_versions](#stored_versionsname-group-nil)
+  - [stored_config_version](#stored_config_versionname-oid-group-nil)
+  - [stored_diff](#stored_diffname-oid1-oid2--nil-group-nil)
+  - [trigger_backup](#trigger_backupname-group-nil-user-nil-email-nil-msg-nil-from-nil)
+  - [reload_source](#reload_sourcenode_name-nil)
 - [Model](#model)
   - [At the top level](#at-the-top-level)
     - [cfg](#cfg)
@@ -61,7 +71,9 @@ input:
 ## Output
 
 * stores config
-* must implement 'store' (may implement 'fetch')
+* must implement 'store' (may implement 'fetch', 'version', 'get_version', 'get_diff')
+* 'fetch' and 'version' raise `Oxidized::NodeNotFound`, 'get_version' and 'get_diff' raise `Oxidized::VersionNotFound`
+* methods an output does not implement raise `Oxidized::NotSupported` (inherited from `Oxidized::Output::Output`)
 * 'git' and 'file' (store as flat ascii) implemented
 
 ## Source
@@ -75,6 +87,98 @@ input:
   * `output` - method to store config, loaded dynamically as needed (Also default in config file)
   * `prompt` - prompt used for node (Also default in config file, can be specified in model too)
 * 'sql', 'csv' and 'http' (supports any format with single entry per line, like router.db)
+
+## Extensions
+
+Extensions such as oxidized-web run inside Oxidized. They are enabled in the
+configuration:
+
+```yaml
+extensions:
+  oxidized-web:
+    load: true
+```
+
+Oxidized requires the extension (`oxidized-web` → `require 'oxidized/web'`),
+which registers its class:
+
+```ruby
+Oxidized::Extensions.register('oxidized-web', Oxidized::Web) if defined?(Oxidized::Extensions)
+```
+
+Oxidized then creates the extension, passes its configuration to it and
+runs it: `klass.new(configuration).run`. The configuration is a copy of
+`extensions.<name>` as a Hash with String keys, e.g.
+`{ 'load' => true, 'port' => 8888 }`. For the deprecated `rest: 127.0.0.1:8888/prefix`,
+oxidized-web receives `{ 'load' => true, 'listen' => '127.0.0.1', 'port' => 8888, 'url_prefix' => 'prefix' }`.
+
+Everything else goes through the module methods of `Oxidized::Extensions::API`.
+They are thread-safe and return plain data (deep copies), never internal objects.
+
+Extensions must only use `Oxidized::Extensions::API`, `Oxidized::Extensions.register`,
+the exceptions listed below, `Oxidized::VERSION` and SemanticLogger
+(`include SemanticLogger::Loggable`). All other classes and methods of Oxidized
+(e.g. `Nodes`, `Node`, `Node::Stats`, outputs, `Oxidized.config`) are internal and
+may change in any release without deprecation.
+
+Methods taking a node `name` accept its IP address as well. The same name may
+exist in several groups, e.g. a device backed up at two sites: `group` then
+selects the node, and without `group`, `Oxidized::AmbiguousNode` is raised.
+
+### `nodes`
+
+Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`).
+
+### `node(name, group: nil)`
+
+Returns the node hash.
+
+Raises `NodeNotFound`, `AmbiguousNode`.
+
+### `node_stats`
+
+Returns an Array of `{ name:, group:, counter:, history:, mtimes: }`.
+
+### `stored_config(name, group: nil)`
+
+Returns the current configuration (String).
+
+Raises `NodeNotFound`, `AmbiguousNode`, `NotSupported`.
+
+### `stored_versions(name, group: nil)`
+
+Returns an Array of `{ oid:, time:, author:, message: }`.
+
+Raises `NodeNotFound`, `AmbiguousNode`, `NotSupported`.
+
+### `stored_config_version(name, oid, group: nil)`
+
+Returns the configuration at version `oid` (String).
+
+Raises `NodeNotFound`, `AmbiguousNode`, `VersionNotFound`, `NotSupported`.
+
+### `stored_diff(name, oid1, oid2 = nil, group: nil)`
+
+Returns `{ patch:, stat: [additions, deletions] }`, `oid1` compared to `oid2` or to its parent.
+
+Raises `NodeNotFound`, `AmbiguousNode`, `VersionNotFound`, `NotSupported`.
+
+### `trigger_backup(name, group: nil, user: nil, email: nil, msg: nil, from: nil)`
+
+Schedules an immediate backup; without `group`, of every node with this name.
+
+Raises `NodeNotFound`.
+
+### `reload_source(node_name: nil)`
+
+Reloads all nodes, or the nodes with this name or IP address (in every group), from the source.
+
+The exceptions are `Oxidized::NodeNotFound` (unknown node or no stored
+configuration), `Oxidized::AmbiguousNode`, `Oxidized::VersionNotFound` and
+`Oxidized::NotSupported` (the output of the node does not implement the method).
+
+`Oxidized::Extensions::API::VERSION` is increased when methods are added, so
+that extensions can check for them.
 
 ## Model
 

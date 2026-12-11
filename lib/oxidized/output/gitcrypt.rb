@@ -100,8 +100,8 @@ module Oxidized
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
         unlocked(repo) { repo.chdir { ::File.binread path } }
-      rescue StandardError
-        'node not found'
+      rescue StandardError => e
+        raise NodeNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash of all oid revision for the given node, and the date of the commit
@@ -123,8 +123,8 @@ module Oxidized
           end
           tab
         end
-      rescue StandardError
-        'node not found'
+      rescue StandardError => e
+        raise NodeNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give the blob of a specific revision
@@ -132,8 +132,8 @@ module Oxidized
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
         unlocked(repo) { cat_file_filtered(repo_path, "#{oid}:#{path}") }
-      rescue StandardError
-        'version not found'
+      rescue StandardError => e
+        raise VersionNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash with the patch of a diff between 2 revision and the stats (added and deleted lines)
@@ -146,8 +146,8 @@ module Oxidized
           total = diff.stats[:total]
           { patch: diff.patch, stat: [total[:insertions], total[:deletions]] }
         end
-      rescue StandardError
-        'no diffs'
+      rescue StandardError => e
+        raise VersionNotFound, "#{e.message} [#{e.class}]"
       end
 
       private

@@ -69,13 +69,16 @@ module Oxidized
       model = node.model
       return true unless model.vars(:output_store_mode) == "on_significant"
 
-      unless output.respond_to?(:fetch)
+      begin
+        old = model.significant_changes output.fetch(node, node.group)
+      rescue NodeNotFound
+        logger.debug "No stored configuration for #{node.name}"
+        return true
+      rescue NotSupported
         logger.error("Detection of significant changes needs an output " \
                      "capable of fetching the last configuration")
         return true
       end
-
-      old = model.significant_changes output.fetch(node, node.group)
       new = model.significant_changes job.config.to_cfg
       if old == new
         logger.debug "No significant change on node #{node.name}"
@@ -110,7 +113,7 @@ module Oxidized
       if node.retry < Oxidized.config.retries
         node.retry += 1
         msg += ", retry attempt #{node.retry}"
-        @nodes.next node.name
+        @nodes.next node.name, group: node.group
       else
         # Only increment the @jobs_done when we give up retries for a node (or success).
         # As it would otherwise cause @jobs_done to be incremented with generic retries.

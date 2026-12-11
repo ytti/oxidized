@@ -13,6 +13,24 @@ module Oxidized
 
       class NoConfig < OxidizedError; end
 
+      # Outputs override the methods they support. fetch and version raise
+      # NodeNotFound, get_version and get_diff raise VersionNotFound.
+      def fetch(_node, _group)
+        raise NotSupported, "output #{self.class} does not support fetch"
+      end
+
+      def version(_node, _group)
+        raise NotSupported, "output #{self.class} does not support version"
+      end
+
+      def get_version(_node, _group, _oid)
+        raise NotSupported, "output #{self.class} does not support get_version"
+      end
+
+      def get_diff(_node, _group, _oid1, _oid2)
+        raise NotSupported, "output #{self.class} does not support get_diff"
+      end
+
       def cfg_to_str(cfg)
         cfg.select { |h| h[:type] == 'cfg' }.map { |h| h[:data] }.join
       end

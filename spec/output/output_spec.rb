@@ -5,6 +5,19 @@ require 'oxidized/output/file'
 require 'oxidized/output/http'
 
 describe 'Oxidized::Output' do
+  describe 'methods not implemented by an output' do
+    it 'raise NotSupported' do
+      Oxidized.asetus = Asetus.new
+      http = Oxidized::Output::Http.new
+      node = stub(name: 'node1')
+      err = _(-> { http.fetch(node, nil) }).must_raise Oxidized::NotSupported
+      _(err.message).must_equal 'output Oxidized::Output::Http does not support fetch'
+      _(-> { http.version(node, nil) }).must_raise Oxidized::NotSupported
+      _(-> { http.get_version(node, nil, 'abc') }).must_raise Oxidized::NotSupported
+      _(-> { http.get_diff(node, nil, 'abc', nil) }).must_raise Oxidized::NotSupported
+    end
+  end
+
   describe '.clean_obsolete_nodes' do
     before do
       Oxidized.asetus = Asetus.new

@@ -60,6 +60,7 @@ describe 'ciscosparkdiff hook and binary patches' do
     hook.cfg = Oxidized.config.hooks.spark
 
     hook.logger.stubs(:info)
+    hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
     CiscoSpark.stubs(:configure)
     git_output.stubs(:get_diff).returns('no diffs')
     room = mock('Room')

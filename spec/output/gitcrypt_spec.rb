@@ -56,14 +56,14 @@ describe Oxidized::Output::GitCrypt do
       end
     end
 
-    it 'returns "no diffs" when the commit does not exist' do
+    it 'raises VersionNotFound when the commit does not exist' do
       commit_files({ 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil)).must_equal 'no diffs'
+      _(-> { @git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil) }).must_raise Oxidized::VersionNotFound
     end
 
-    it 'returns "no diffs" when oid2 does not exist' do
+    it 'raises VersionNotFound when oid2 does not exist' do
       oid = commit_files({ 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
+      _(-> { @git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5) }).must_raise Oxidized::VersionNotFound
     end
 
     it 'returns the content of a node in a group directory at a given commit' do
@@ -96,8 +96,8 @@ describe Oxidized::Output::GitCrypt do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
       @git.expects(:lock).never
 
-      _(@git.get_diff(node, 'grp', 'deadbeef' * 5, nil)).must_equal 'no diffs'
-      _(@git.get_version(node, 'grp', 'deadbeef' * 5)).must_equal 'version not found'
+      _(-> { @git.get_diff(node, 'grp', 'deadbeef' * 5, nil) }).must_raise Oxidized::VersionNotFound
+      _(-> { @git.get_version(node, 'grp', 'deadbeef' * 5) }).must_raise Oxidized::VersionNotFound
     end
   end
 
@@ -201,8 +201,8 @@ describe Oxidized::Output::GitCrypt do
       _(result.encoding).must_equal Encoding::BINARY
     end
 
-    it 'returns "node not found" when the node file does not exist' do
-      _(@git.fetch(@node1, 'grp')).must_equal 'node not found'
+    it 'raises NodeNotFound when the node file does not exist' do
+      _(-> { @git.fetch(@node1, 'grp') }).must_raise Oxidized::NodeNotFound
     end
   end
 end

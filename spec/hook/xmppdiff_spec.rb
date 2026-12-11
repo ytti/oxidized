@@ -63,6 +63,7 @@ describe 'xmppdiff hook and binary patches' do
 
     it 'xmppdiff does not connect when the output cannot produce a diff' do
       git_output.stubs(:get_diff).returns('no diffs')
+      hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
       hook.expects(:connect).never
 
       hook.run_hook(ctx)

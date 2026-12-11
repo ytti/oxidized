@@ -71,5 +71,26 @@ describe Oxidized::Worker do
       result = @worker.send(:significant_changes?, @mock_job, @mock_output)
       _(result).must_equal false
     end
+
+    it 'returns true when output_store_mode=on_significant and the output cannot fetch' do
+      @mock_model.stubs(:vars).with(:output_store_mode).returns 'on_significant'
+      @mock_output.stubs(:fetch).raises(Oxidized::NotSupported)
+      @mock_model.expects(:significant_changes).never
+      @mock_job.stubs(:config).returns @old_config
+      Oxidized::Worker.logger.expects(:error).with(regexp_matches(/needs an output capable of fetching/))
+
+      result = @worker.send(:significant_changes?, @mock_job, @mock_output)
+      _(result).must_equal true
+    end
+
+    it 'returns true when output_store_mode=on_significant and no configuration is stored' do
+      @mock_model.stubs(:vars).with(:output_store_mode).returns 'on_significant'
+      @mock_output.stubs(:fetch).raises(Oxidized::NodeNotFound)
+      @mock_model.expects(:significant_changes).never
+      @mock_job.stubs(:config).returns @old_config
+
+      result = @worker.send(:significant_changes?, @mock_job, @mock_output)
+      _(result).must_equal true
+    end
   end
 end

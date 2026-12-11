@@ -10,8 +10,6 @@ module Oxidized
 
     class NoNodesFound < OxidizedError; end
 
-    MIN_WEB_VERSION = '0.19.0'.freeze
-
     def initialize(_args)
       Oxidized.mgr = Manager.new
       Oxidized.hooks = HookManager.from_config(Oxidized.config)
@@ -27,59 +25,12 @@ module Oxidized
       end
       Signals.register_signal('HUP', reload_proc)
 
-      # Load extensions, currently only oxidized-web
-      # We have different namespaces for oxidized-web, which needs to be
-      # adressed if we need a generic way to load extensions:
-      # - gem: oxidized-web
-      # - module: Oxidized::API
-      # - path: oxidized/web
-      # - entrypoint: Oxidized::API::Web.new(nodes, configuration)
-
-      # Initialize oxidized-web if requested
-      if Oxidized.config.has_key? 'rest'
-        logger.warn(
-          'configuration: "rest" is deprecated. Migrate to ' \
-          '"extensions.oxidized-web" and remove "rest" from the configuration'
-        )
-        configuration = Oxidized.config.rest
-      elsif Oxidized.config.extensions &&
-            Oxidized.config.extensions['oxidized-web']&.load?
-        # This comment stops rubocop complaining about Style/IfUnlessModifier
-        configuration = Oxidized.config.extensions['oxidized-web']
-      end
-
-      if configuration
-        begin
-          require 'oxidized/web'
-        rescue LoadError
-          raise OxidizedError,
-                'oxidized-web not found: install it or disable it by ' \
-                'removing "rest" and "extensions.oxidized-web" from your ' \
-                'configuration'
-        end
-        @rest = API::Web.new nodes, configuration
-        check_web_version
-        @rest.run
-      end
+      Extensions::API.attach nodes
+      Extensions.load
       run
     end
 
     private
-
-    # WEB_VERSION is defined by oxidized/web/webapp, loaded by API::Web.new.
-    # Extracted from check_web_version so that core_spec can stub it in tests.
-    def web_version
-      API::WEB_VERSION if API.const_defined?(:WEB_VERSION)
-    end
-
-    def check_web_version
-      version = web_version
-      return if version.nil? || Gem::Version.new(version) >= Gem::Version.new(MIN_WEB_VERSION)
-
-      logger.warn(
-        "oxidized-web #{version} is older than #{MIN_WEB_VERSION}: Please update oxidized-web"
-      )
-    end
 
     def reload
       logger.info("Reloading node list")

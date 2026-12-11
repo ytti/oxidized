@@ -13,6 +13,7 @@ Please migrate to the replacement before the planned removal.
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
 | [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
 | [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
+| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | December 2027 | `Oxidized::Extensions::API` |
 | [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
 ## Ruby 3.0 and Ruby 3.1
@@ -149,6 +150,30 @@ When the output is removed, also remove:
   [ruby-git compatibility in `output/gitcrypt`](#ruby-git-compatibility-in-outputgitcrypt)
   and the row `git` in
   [Development dependencies held back](#development-dependencies-held-back)
+
+## Extensions receiving `Nodes` (oxidized-web <= 0.19.0)
+Up to oxidized-web 0.19.0, Oxidized passed its internal node list (`Nodes`)
+to oxidized-web (`Oxidized::API::Web.new(nodes, configuration)`). oxidized-web
+called methods of `Nodes` and read internal objects such as `Node::Stats`
+without synchronization.
+
+Extensions now register themselves with `Oxidized::Extensions.register` and
+use the thread-safe [`Oxidized::Extensions::API`](Ruby-API.md#extensions),
+which returns plain data and raises exceptions instead of returning error
+strings. An oxidized-web version that does not register itself still works,
+but Oxidized logs a warning at startup. Update oxidized-web to a version using
+`Oxidized::Extensions::API`.
+
+On the legacy path, fetching the configuration of a node without a stored
+configuration returns `'node not found'` for every output, including the
+output file, which used to return `nil`. The configuration search of
+oxidized-web <= 0.19.0 may therefore match the text `node not found`.
+
+When the legacy path is removed, also remove:
+- the legacy path in `Extensions.load` (`legacy_web`) and
+  `Extensions::API.legacy_nodes`
+- the deprecated methods `Nodes#show`, `#fetch`, `#version`, `#get_version`
+  and `#get_diff` and their tests in `spec/nodes_spec.rb`
 
 ## Model `supermicro`
 The model `supermicro` is a backward compatibility shim for the model

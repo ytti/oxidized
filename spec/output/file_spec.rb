@@ -72,6 +72,28 @@ describe 'Oxidized::Output::File' do
         _(fetched).must_equal outputs.to_cfg
       end
     end
+
+    it 'raises NodeNotFound when no configuration is stored' do
+      Oxidized.asetus = Asetus.new
+      file = Oxidized::Output::File.new
+      node = stub(name: 'node1')
+
+      Dir.mktmpdir do |temp_dir|
+        Oxidized.config.output.file.directory = File.join(temp_dir, 'configs')
+
+        _(-> { file.fetch(node, nil) }).must_raise Oxidized::NodeNotFound
+        _(-> { file.fetch(node, 'gr1') }).must_raise Oxidized::NodeNotFound
+      end
+    end
+  end
+
+  describe '#version and #get_version' do
+    it 'raise NotSupported' do
+      Oxidized.asetus = Asetus.new
+      file = Oxidized::Output::File.new
+      _(-> { file.version(stub(name: 'node1'), nil) }).must_raise Oxidized::NotSupported
+      _(-> { file.get_version(stub(name: 'node1'), nil, 'abc') }).must_raise Oxidized::NotSupported
+    end
   end
 
   describe '.clean_obsolete_nodes' do

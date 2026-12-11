@@ -1,4 +1,5 @@
 require_relative 'spec_helper'
+require_relative 'output/git_helper'
 
 describe Oxidized::Nodes do
   before(:each) do
@@ -93,6 +94,49 @@ describe Oxidized::Nodes do
     end
   end
 
+  describe 'a node name in several groups' do
+    before do
+      opts = { input: 'ssh', output: 'git', model: 'junos' }
+      @site_a = Oxidized::Node.new(opts.merge(name: 'sw1', group: 'site-a'))
+      @site_b = Oxidized::Node.new(opts.merge(name: 'sw1', group: 'site-b'))
+      @nodes = Oxidized::Nodes.new(nodes: [@site_a, @nodes_org.first, @site_b])
+      Oxidized::Nodes.logger.stubs(:info)
+    end
+
+    it '#find_node raises AmbiguousNode without group' do
+      _(-> { @nodes.find_node('sw1') }).must_raise Oxidized::AmbiguousNode
+      _(@nodes.find_node('sw1', 'site-b')).must_be_same_as @site_b
+      _(-> { @nodes.find_node('sw1', 'site-c') }).must_raise Oxidized::NodeNotFound
+    end
+
+    it '#next moves every node with this name without group' do
+      @nodes.next 'sw1'
+      _(@nodes).must_equal [@site_a, @site_b, @nodes_org.first]
+    end
+
+    it '#next logs the group of each node' do
+      seq = sequence('log')
+      Oxidized::Nodes.logger.expects(:info).with('Add node site-b/sw1 to running jobs').in_sequence(seq)
+      Oxidized::Nodes.logger.expects(:info).with('Add node site-a/sw1 to running jobs').in_sequence(seq)
+      @nodes.next 'sw1'
+    end
+
+    it '#next moves only the node of the group' do
+      @nodes.next 'sw1', {}, group: 'site-b'
+      _(@nodes).must_equal [@site_b, @site_a, @nodes_org.first]
+    end
+
+    it '#next skips running nodes' do
+      @site_b.running = true
+      @nodes.next 'sw1'
+      _(@nodes).must_equal [@site_a, @nodes_org.first, @site_b]
+    end
+
+    it '#next raises NodeNotFound for an unknown node' do
+      _(-> { @nodes.next 'unknown' }).must_raise Oxidized::NodeNotFound
+    end
+  end
+
   describe '#load' do
     before(:each) do
       Oxidized.config.source.default = 'http'
@@ -121,6 +165,82 @@ describe Oxidized::Nodes do
       err = _(-> { Oxidized::Nodes.new }).must_raise Oxidized::SourceLoadError
       _(err.message).must_equal "Unable to load nodes from source 'http': Connection refused - " \
                                 'connect(2) for "localhost" port 8000 [Errno::ECONNREFUSED]'
+    end
+  end
+
+  describe 'deprecated methods for oxidized-web <= 0.19.0' do
+    include GitHelper
+
+    before do
+      Oxidized::Node.any_instance.unstub(:resolve_output)
+      Oxidized::Node.any_instance.unstub(:resolve_repo)
+      Oxidized.config.output.git.single_repo = true
+      repo_path = File.join(@tmpdir, 'oxidized.git')
+      Oxidized.config.output.git.repo = repo_path
+      repo = init_repo(repo_path)
+      @oid = commit_files(repo, { 'node1' => "cfg\n" })
+
+      opts = { model: 'junos', output: 'git', username: 'alma', password: 'armud' }
+      @nodes = Oxidized::Nodes.new(nodes: %w[node1 node2].map { |n| Oxidized::Node.new(opts.merge(name: n)) })
+      Oxidized::Extensions::API.attach @nodes
+    end
+
+    after do
+      Oxidized::Extensions::API.reset
+    end
+
+    it 'raises NodeNotFound for an unknown node, as before' do
+      _(-> { @nodes.show('unknown') }).must_raise Oxidized::NodeNotFound
+      _(-> { @nodes.fetch('unknown', nil) }).must_raise Oxidized::NodeNotFound
+      _(-> { @nodes.version('unknown', nil) }).must_raise Oxidized::NodeNotFound
+      _(-> { @nodes.get_version('unknown', nil, @oid) }).must_raise Oxidized::NodeNotFound
+      _(-> { @nodes.get_diff('unknown', nil, @oid, nil) }).must_raise Oxidized::NodeNotFound
+    end
+
+    it 'returns the data of the API' do
+      _(@nodes.show('node1')[:name]).must_equal 'node1'
+      _(@nodes.fetch('node1', nil)).must_equal "cfg\n"
+      _(@nodes.version('node1', nil).first[:oid]).must_equal @oid
+      _(@nodes.get_version('node1', nil, @oid)).must_equal "cfg\n"
+      _(@nodes.get_diff('node1', nil, @oid, nil)[:stat]).must_equal [1, 0]
+    end
+
+    it 'returns the former error strings' do
+      _(@nodes.fetch('node2', nil)).must_equal 'node not found'
+      _(@nodes.get_version('node1', nil, 'deadbeef' * 5)).must_equal 'version not found'
+      _(@nodes.get_diff('node1', nil, 'deadbeef' * 5, nil)).must_equal 'no diffs'
+    end
+
+    it 'selects the node with the group and raises NodeNotFound when ambiguous' do
+      Oxidized.config.output.git.single_repo = true
+      opts = { model: 'junos', output: 'git', username: 'alma', password: 'armud' }
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'node1', group: 'site-b'))
+      repo = Rugged::Repository.new(Oxidized.config.output.git.repo)
+      commit_files(repo, { 'site-b/node1' => "site b\n" })
+
+      _(@nodes.fetch('node1', 'site-b')).must_equal "site b\n"
+      _(-> { @nodes.fetch('node1', nil) }).must_raise Oxidized::NodeNotFound
+    end
+
+    it 'returns node not found for a missing configuration in the file output' do
+      require 'oxidized/output/file'
+      Dir.mktmpdir do |temp_dir|
+        Oxidized.config.output.file.directory = File.join(temp_dir, 'configs')
+        node = Oxidized::Node.new(model: 'junos', output: 'file', name: 'node3')
+        @nodes.put node
+
+        _(@nodes.fetch('node3', nil)).must_equal 'node not found'
+        _(@nodes.version('node3', nil)).must_equal []
+        _(@nodes.get_version('node3', nil, @oid)).must_equal 'not supported'
+      end
+    end
+
+    it 'raises NotSupported for an output without versions other than file, as before' do
+      require 'oxidized/output/http'
+      @nodes.put Oxidized::Node.new(model: 'junos', output: 'http', name: 'node4')
+
+      _(-> { @nodes.version('node4', nil) }).must_raise Oxidized::NotSupported
+      _(-> { @nodes.get_version('node4', nil, @oid) }).must_raise Oxidized::NotSupported
     end
   end
 end

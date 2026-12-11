@@ -261,9 +261,9 @@ describe Oxidized::Output::Git do
       _(git.version(node8, 'group2').length).must_equal 1
     end
 
-    it 'returns "node not found" when the repository does not exist' do
+    it 'raises NodeNotFound when the repository does not exist' do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
-      _(Oxidized::Output::Git.new.version(node, nil)).must_equal 'node not found'
+      _(-> { Oxidized::Output::Git.new.version(node, nil) }).must_raise Oxidized::NodeNotFound
     end
   end
 
@@ -292,14 +292,15 @@ describe Oxidized::Output::Git do
       end
     end
 
-    it 'returns "no diffs" when the commit does not exist' do
+    it 'raises VersionNotFound when the commit does not exist' do
       commit_files(@repo, { 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil)).must_equal 'no diffs'
+      err = _(-> { @git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil) }).must_raise Oxidized::VersionNotFound
+      _(err.message).must_include 'Rugged::OdbError'
     end
 
-    it 'returns "no diffs" when oid2 does not exist' do
+    it 'raises VersionNotFound when oid2 does not exist' do
       oid = commit_files(@repo, { 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
+      _(-> { @git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5) }).must_raise Oxidized::VersionNotFound
     end
   end
 

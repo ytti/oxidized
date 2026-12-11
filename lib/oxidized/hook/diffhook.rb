@@ -18,12 +18,14 @@ module Oxidized
     def fetch_diff(ctx)
       node = ctx.node
       output = node.output.new
-      unless output.respond_to?(:get_diff)
+      begin
+        diff = output.get_diff node, node.group, ctx.commitref, nil
+      rescue NotSupported
         logger.warn "Output #{output.class} does not support get_diff"
         return nil
+      rescue VersionNotFound
+        diff = nil
       end
-
-      diff = output.get_diff node, node.group, ctx.commitref, nil
       unless diff.is_a?(Hash) && diff[:patch]
         logger.warn "No diff available for #{node.name} (#{ctx.commitref})"
         return nil

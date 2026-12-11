@@ -41,6 +41,17 @@ module Oxidized
         mtimes.last
       end
 
+      # @return [Hash] deep copy of the counters, the job history per status and the mtimes
+      def to_h
+        history = @stats.except(:counter)
+        {
+          # Hash#to_h returns self, merge returns a copy without the default value
+          counter: {}.merge(@stats[:counter]),
+          history: history.transform_values { |jobs| jobs.map { |job| job.transform_values(&:dup) } },
+          mtimes:  @mtimes.map(&:dup)
+        }
+      end
+
       def update_mtime
         @mtimes.push Time.now.utc
         @mtimes.shift
