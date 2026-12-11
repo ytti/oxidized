@@ -29,6 +29,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - outputs (git, gitcrypt, file): `fetch`, `version`, `get_version` and `get_diff` raise `Oxidized::NodeNotFound`, `Oxidized::VersionNotFound` or `Oxidized::NotSupported` instead of returning `'node not found'`, `'version not found'`, `'no diffs'`, `'not supported'` or `nil`. The base class `Oxidized::Output::Output` raises `NotSupported` for the methods an output does not implement; output file raises it for `version` and `get_version` (@robertcheramy)
 - oxidized-web <= 0.19.0: for a node without a stored configuration, fetching the configuration with the output file returns `'node not found'` instead of an empty answer, as with the output git. The configuration search of oxidized-web may therefore match nodes without a stored configuration (@robertcheramy)
 - nodes: a node name may exist in several groups (e.g. one device backed up at two sites). Scheduling a node by name (e.g. "next" in oxidized-web) now schedules it in every group instead of only the first one, and a failed node is retried in its own group (@robertcheramy)
+- extensions: when `extensions.oxidized-web` is loaded (`load: true`), the deprecated configuration `rest` is ignored instead of taking precedence (@robertcheramy)
 - docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated

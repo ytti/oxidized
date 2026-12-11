@@ -57,7 +57,7 @@ module Oxidized
         if configurations.has_key?('oxidized-web')
           logger.warn(
             'configuration: "rest" is deprecated and ignored, as ' \
-            '"extensions.oxidized-web" is configured. Remove "rest" from the configuration'
+            '"extensions.oxidized-web" is loaded. Remove "rest" from the configuration'
           )
         else
           logger.warn(

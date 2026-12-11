@@ -277,8 +277,8 @@ file. You can set the following parameter:
 > The old syntax `rest: 127.0.0.1:8888/prefix` is still supported but
 > deprecated. It produces a warning and won't be suported in future releases.
 >
-> If the `rest` configuration is used, the extensions.oxidized-web will be
-> ignored.
+> If `extensions.oxidized-web` is loaded (`load: true`), the `rest`
+> configuration is ignored.
 
 > [!NOTE]
 > You need oxidized-web version 0.16.0 or later to use the

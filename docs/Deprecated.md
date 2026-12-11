@@ -84,8 +84,9 @@ Ruby 3.0 and 3.1 are removed, drop the fallbacks (`git_config`, `changed?` and
 ## Configuration `rest`
 The old syntax `rest: 127.0.0.1:8888/prefix` to configure oxidized-web has been
 replaced by `extensions.oxidized-web`, which needs oxidized-web 0.16.0 or later.
-When `rest` is configured, Oxidized logs a warning and ignores
-`extensions.oxidized-web`.
+When `rest` is configured, Oxidized logs a warning. If `extensions.oxidized-web`
+is loaded (`load: true`), `rest` is ignored; otherwise oxidized-web is started
+with the configuration of `rest`.
 
 See [Configuration](Configuration.md#oxidized-web-restful-api-and-web-interface).
 
