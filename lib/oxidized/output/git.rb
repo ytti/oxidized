@@ -79,7 +79,7 @@ module Oxidized
         repo = Rugged::Repository.new repo
         repo.blob_at(repo.head.target_id, path).content
       rescue StandardError => e
-        raise NodeNotFound, "#{e.message} [#{e.class}]"
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash of all oid revisions for the given node, and the date of
@@ -90,7 +90,7 @@ module Oxidized
         repo_path, node_path = yield_repo_and_path(node, group)
         self.class.hash_list(node_path, repo_path)
       rescue StandardError => e
-        raise NodeNotFound, "#{e.message} [#{e.class}]"
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give the blob of a specific revision

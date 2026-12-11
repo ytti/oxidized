@@ -71,7 +71,7 @@ module Oxidized
 
       begin
         old = model.significant_changes output.fetch(node, node.group)
-      rescue NodeNotFound
+      rescue ConfigNotFound
         logger.debug "No stored configuration for #{node.name}"
         return true
       rescue NotSupported

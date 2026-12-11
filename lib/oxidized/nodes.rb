@@ -3,6 +3,7 @@ module Oxidized
   require 'oxidized/node'
   class NotSupported < OxidizedError; end
   class NodeNotFound < OxidizedError; end
+  class ConfigNotFound < OxidizedError; end
   class VersionNotFound < OxidizedError; end
   class AmbiguousNode < OxidizedError; end
   class SourceLoadError < OxidizedError; end
@@ -72,9 +73,10 @@ module Oxidized
     # at two sites, so the group is needed to tell them apart.
     #
     # @param node [String] name or IP address of the node
-    # @param group [String, nil] group of the node, nil for any group
+    # @param group [String, nil, :any] group of the node, nil for the node
+    #   without group, :any for any group
     # @return [Node]
-    def find_node(node, group = nil)
+    def find_node(node, group = :any)
       found = select_nodes(node, group)
       raise NodeNotFound, "unable to find '#{node}'" if found.empty?
 
@@ -96,9 +98,9 @@ module Oxidized
 
     # @deprecated Only for oxidized-web <= 0.19.0, use Extensions::API.stored_config
     def fetch(node_name, group)
-      legacy_output_call(node_name, group) do
-        Extensions::API.stored_config(node_name, group: group)
-      rescue NodeNotFound
+      legacy_output_call(node_name, group) do |_node, api_group|
+        Extensions::API.stored_config(node_name, group: api_group)
+      rescue ConfigNotFound
         'node not found'
       end
     end
@@ -108,8 +110,9 @@ module Oxidized
     # skipped.
     #
     # @param node [String] name or IP address of the node
-    # @param group [String, nil] group of the node, nil for any group
-    def next(node, opt = {}, group: nil)
+    # @param group [String, nil, :any] group of the node, nil for the node
+    #   without group, :any for any group
+    def next(node, opt = {}, group: :any)
       with_lock do
         found = select_nodes(node, group)
         raise NodeNotFound, "unable to find '#{node}'" if found.empty?
@@ -147,9 +150,9 @@ module Oxidized
 
     # @deprecated Only for oxidized-web <= 0.19.0, use Extensions::API.stored_versions
     def version(node_name, group)
-      legacy_output_call(node_name, group) do |node|
-        Extensions::API.stored_versions(node_name, group: group)
-      rescue NodeNotFound
+      legacy_output_call(node_name, group) do |node, api_group|
+        Extensions::API.stored_versions(node_name, group: api_group)
+      rescue ConfigNotFound
         'node not found'
       rescue NotSupported
         raise unless legacy_file_output?(node)
@@ -160,8 +163,8 @@ module Oxidized
 
     # @deprecated Only for oxidized-web <= 0.19.0, use Extensions::API.stored_config_version
     def get_version(node_name, group, oid)
-      legacy_output_call(node_name, group) do |node|
-        Extensions::API.stored_config_version(node_name, oid, group: group)
+      legacy_output_call(node_name, group) do |node, api_group|
+        Extensions::API.stored_config_version(node_name, oid, group: api_group)
       rescue VersionNotFound
         'version not found'
       rescue NotSupported
@@ -173,8 +176,8 @@ module Oxidized
 
     # @deprecated Only for oxidized-web <= 0.19.0, use Extensions::API.stored_diff
     def get_diff(node_name, group, oid1, oid2)
-      legacy_output_call(node_name, group) do
-        Extensions::API.stored_diff(node_name, oid1, oid2, group: group)
+      legacy_output_call(node_name, group) do |_node, api_group|
+        Extensions::API.stored_diff(node_name, oid1, oid2, group: api_group)
       rescue VersionNotFound
         'no diffs'
       end
@@ -230,20 +233,20 @@ module Oxidized
     end
 
     def select_nodes(node, group)
-      select { |n| [n.name, n.ip].include?(node) && (group.nil? || n.group == group) }
+      select { |n| [n.name, n.ip].include?(node) && (group == :any || n.group == group) }
     end
 
-    # The API raises NodeNotFound both for an unknown node and for a missing
-    # configuration. oxidized-web <= 0.19.0 expects an exception only for an
-    # unknown (or ambiguous) node, so check the node first; the block then
-    # maps the remaining exceptions of the API to the former return values.
+    # oxidized-web <= 0.19.0 passes group nil for any group and expects
+    # NodeNotFound for an unknown or ambiguous node; the block maps the other
+    # exceptions of the API to the former return values.
     def legacy_output_call(node_name, group)
+      group ||= :any
       node = begin
         with_lock { find_node(node_name, group) }
       rescue AmbiguousNode => e
         raise NodeNotFound, e.message
       end
-      yield node
+      yield node, group
     end
 
     # The output file used to implement version and get_version with these

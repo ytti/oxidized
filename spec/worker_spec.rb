@@ -85,7 +85,7 @@ describe Oxidized::Worker do
 
     it 'returns true when output_store_mode=on_significant and no configuration is stored' do
       @mock_model.stubs(:vars).with(:output_store_mode).returns 'on_significant'
-      @mock_output.stubs(:fetch).raises(Oxidized::NodeNotFound)
+      @mock_output.stubs(:fetch).raises(Oxidized::ConfigNotFound)
       @mock_model.expects(:significant_changes).never
       @mock_job.stubs(:config).returns @old_config
 

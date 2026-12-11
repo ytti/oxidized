@@ -73,7 +73,7 @@ describe 'Oxidized::Output::File' do
       end
     end
 
-    it 'raises NodeNotFound when no configuration is stored' do
+    it 'raises ConfigNotFound when no configuration is stored' do
       Oxidized.asetus = Asetus.new
       file = Oxidized::Output::File.new
       node = stub(name: 'node1')
@@ -81,8 +81,8 @@ describe 'Oxidized::Output::File' do
       Dir.mktmpdir do |temp_dir|
         Oxidized.config.output.file.directory = File.join(temp_dir, 'configs')
 
-        _(-> { file.fetch(node, nil) }).must_raise Oxidized::NodeNotFound
-        _(-> { file.fetch(node, 'gr1') }).must_raise Oxidized::NodeNotFound
+        _(-> { file.fetch(node, nil) }).must_raise Oxidized::ConfigNotFound
+        _(-> { file.fetch(node, 'gr1') }).must_raise Oxidized::ConfigNotFound
       end
     end
   end

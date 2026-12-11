@@ -98,10 +98,14 @@ describe Oxidized::Extensions::API do
       _(api.stored_config('node1')).must_equal "b\n"
     end
 
-    it 'raises NodeNotFound for an unknown node or a missing configuration' do
+    it 'raises NodeNotFound for an unknown node' do
       _(-> { api.stored_config('unknown') }).must_raise Oxidized::NodeNotFound
       _(-> { api.stored_config('node1', group: 'other') }).must_raise Oxidized::NodeNotFound
-      _(-> { api.stored_config('node2') }).must_raise Oxidized::NodeNotFound
+      _(-> { api.stored_config('node1', group: nil) }).must_raise Oxidized::NodeNotFound
+    end
+
+    it 'raises ConfigNotFound for a node without stored configuration' do
+      _(-> { api.stored_config('node2') }).must_raise Oxidized::ConfigNotFound
     end
 
     it 'returns the versions as a copy of the git cache' do

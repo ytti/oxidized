@@ -2,7 +2,7 @@ module Oxidized
   # Registry and loader for extensions such as oxidized-web.
   #
   # An extension gem registers its class on require:
-  #   Oxidized::Extensions.register('oxidized-web', Oxidized::Web)
+  #   Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web)
   # The class is created with its configuration as a Hash
   # (klass.new(configuration)), then #run is called. Everything else goes
   # through Extensions::API.

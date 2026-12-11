@@ -261,9 +261,9 @@ describe Oxidized::Output::Git do
       _(git.version(node8, 'group2').length).must_equal 1
     end
 
-    it 'raises NodeNotFound when the repository does not exist' do
+    it 'raises ConfigNotFound when the repository does not exist' do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
-      _(-> { Oxidized::Output::Git.new.version(node, nil) }).must_raise Oxidized::NodeNotFound
+      _(-> { Oxidized::Output::Git.new.version(node, nil) }).must_raise Oxidized::ConfigNotFound
     end
   end
 

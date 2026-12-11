@@ -72,7 +72,7 @@ input:
 
 * stores config
 * must implement 'store' (may implement 'fetch', 'version', 'get_version', 'get_diff')
-* 'fetch' and 'version' raise `Oxidized::NodeNotFound`, 'get_version' and 'get_diff' raise `Oxidized::VersionNotFound`
+* 'fetch' and 'version' raise `Oxidized::ConfigNotFound`, 'get_version' and 'get_diff' raise `Oxidized::VersionNotFound`
 * methods an output does not implement raise `Oxidized::NotSupported` (inherited from `Oxidized::Output::Output`)
 * 'git' and 'file' (store as flat ascii) implemented
 
@@ -103,7 +103,7 @@ Oxidized requires the extension (`oxidized-web` → `require 'oxidized/web'`),
 which registers its class:
 
 ```ruby
-Oxidized::Extensions.register('oxidized-web', Oxidized::Web) if defined?(Oxidized::Extensions)
+Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web) if defined?(Oxidized::Extensions)
 ```
 
 Oxidized then creates the extension, passes its configuration to it and
@@ -123,13 +123,15 @@ may change in any release without deprecation.
 
 Methods taking a node `name` accept its IP address as well. The same name may
 exist in several groups, e.g. a device backed up at two sites: `group` then
-selects the node, and without `group`, `Oxidized::AmbiguousNode` is raised.
+selects the node. It is a group name, `nil` for the node without a group, or
+`:any` (the default) for any group; with `:any`, `Oxidized::AmbiguousNode` is
+raised when the name exists in several groups.
 
 ### `nodes`
 
 Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`).
 
-### `node(name, group: nil)`
+### `node(name, group: :any)`
 
 Returns the node hash.
 
@@ -139,33 +141,33 @@ Raises `NodeNotFound`, `AmbiguousNode`.
 
 Returns an Array of `{ name:, group:, counter:, history:, mtimes: }`.
 
-### `stored_config(name, group: nil)`
+### `stored_config(name, group: :any)`
 
 Returns the current configuration (String).
 
-Raises `NodeNotFound`, `AmbiguousNode`, `NotSupported`.
+Raises `NodeNotFound`, `AmbiguousNode`, `ConfigNotFound`, `NotSupported`.
 
-### `stored_versions(name, group: nil)`
+### `stored_versions(name, group: :any)`
 
 Returns an Array of `{ oid:, time:, author:, message: }`.
 
-Raises `NodeNotFound`, `AmbiguousNode`, `NotSupported`.
+Raises `NodeNotFound`, `AmbiguousNode`, `ConfigNotFound`, `NotSupported`.
 
-### `stored_config_version(name, oid, group: nil)`
+### `stored_config_version(name, oid, group: :any)`
 
 Returns the configuration at version `oid` (String).
 
 Raises `NodeNotFound`, `AmbiguousNode`, `VersionNotFound`, `NotSupported`.
 
-### `stored_diff(name, oid1, oid2 = nil, group: nil)`
+### `stored_diff(name, oid1, oid2 = nil, group: :any)`
 
 Returns `{ patch:, stat: [additions, deletions] }`, `oid1` compared to `oid2` or to its parent.
 
 Raises `NodeNotFound`, `AmbiguousNode`, `VersionNotFound`, `NotSupported`.
 
-### `trigger_backup(name, group: nil, user: nil, email: nil, msg: nil, from: nil)`
+### `trigger_backup(name, group: :any, user: nil, email: nil, msg: nil, from: nil)`
 
-Schedules an immediate backup; without `group`, of every node with this name.
+Schedules an immediate backup; with `group: :any`, of every node with this name.
 
 Raises `NodeNotFound`.
 
@@ -173,9 +175,15 @@ Raises `NodeNotFound`.
 
 Reloads all nodes, or the nodes with this name or IP address (in every group), from the source.
 
-The exceptions are `Oxidized::NodeNotFound` (unknown node or no stored
-configuration), `Oxidized::AmbiguousNode`, `Oxidized::VersionNotFound` and
-`Oxidized::NotSupported` (the output of the node does not implement the method).
+### Exceptions
+
+* `Oxidized::NodeNotFound`: unknown node
+* `Oxidized::AmbiguousNode`: the name exists in several groups and `group` is `:any`
+* `Oxidized::ConfigNotFound`: no configuration stored for the node
+* `Oxidized::VersionNotFound`: unknown version
+* `Oxidized::NotSupported`: the output of the node does not implement the method
+
+### API version
 
 `Oxidized::Extensions::API::VERSION` is increased when methods are added, so
 that extensions can check for them.

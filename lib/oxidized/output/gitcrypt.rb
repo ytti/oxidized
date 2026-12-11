@@ -101,7 +101,7 @@ module Oxidized
         repo = ::Git.open repo_path
         unlocked(repo) { repo.chdir { ::File.binread path } }
       rescue StandardError => e
-        raise NodeNotFound, "#{e.message} [#{e.class}]"
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash of all oid revision for the given node, and the date of the commit
@@ -124,7 +124,7 @@ module Oxidized
           tab
         end
       rescue StandardError => e
-        raise NodeNotFound, "#{e.message} [#{e.class}]"
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give the blob of a specific revision

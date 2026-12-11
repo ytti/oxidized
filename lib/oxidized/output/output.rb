@@ -14,7 +14,7 @@ module Oxidized
       class NoConfig < OxidizedError; end
 
       # Outputs override the methods they support. fetch and version raise
-      # NodeNotFound, get_version and get_diff raise VersionNotFound.
+      # ConfigNotFound, get_version and get_diff raise VersionNotFound.
       def fetch(_node, _group)
         raise NotSupported, "output #{self.class} does not support fetch"
       end

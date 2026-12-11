@@ -201,8 +201,8 @@ describe Oxidized::Output::GitCrypt do
       _(result.encoding).must_equal Encoding::BINARY
     end
 
-    it 'raises NodeNotFound when the node file does not exist' do
-      _(-> { @git.fetch(@node1, 'grp') }).must_raise Oxidized::NodeNotFound
+    it 'raises ConfigNotFound when the node file does not exist' do
+      _(-> { @git.fetch(@node1, 'grp') }).must_raise Oxidized::ConfigNotFound
     end
   end
 end

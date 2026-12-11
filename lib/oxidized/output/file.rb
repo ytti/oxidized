@@ -48,12 +48,12 @@ module Oxidized
           ::File.binread ::File.join(cfg_dir, node_name)
         else
           path = Dir.glob(::File.join(::File.dirname(cfg_dir), '**', node_name)).first # fetch node in all groups
-          raise NodeNotFound, "no configuration found for #{node_name}" unless path
+          raise ConfigNotFound, "no configuration found for #{node_name}" unless path
 
           ::File.binread path
         end
       rescue Errno::ENOENT => e
-        raise NodeNotFound, "#{e.message} [#{e.class}]"
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       def self.node_path(node_name, group_name = nil)

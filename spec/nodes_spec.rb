@@ -107,6 +107,21 @@ describe Oxidized::Nodes do
       _(-> { @nodes.find_node('sw1') }).must_raise Oxidized::AmbiguousNode
       _(@nodes.find_node('sw1', 'site-b')).must_be_same_as @site_b
       _(-> { @nodes.find_node('sw1', 'site-c') }).must_raise Oxidized::NodeNotFound
+      _(-> { @nodes.find_node('sw1', nil) }).must_raise Oxidized::NodeNotFound
+    end
+
+    it '#find_node selects the node without group with group nil' do
+      no_group = Oxidized::Node.new(name: 'sw1', input: 'ssh', output: 'git', model: 'junos')
+      @nodes.push no_group
+      _(@nodes.find_node('sw1', nil)).must_be_same_as no_group
+      _(-> { @nodes.find_node('sw1', :any) }).must_raise Oxidized::AmbiguousNode
+    end
+
+    it '#next moves only the node without group with group nil' do
+      no_group = Oxidized::Node.new(name: 'sw1', input: 'ssh', output: 'git', model: 'junos')
+      @nodes.push no_group
+      @nodes.next 'sw1', {}, group: nil
+      _(@nodes.first).must_be_same_as no_group
     end
 
     it '#next moves every node with this name without group' do

@@ -26,7 +26,9 @@ module Oxidized
 
         # Methods taking a node name accept its IP address as well. When the
         # name exists in several groups (e.g. one device backed up at two
-        # sites), group selects the node; without group, AmbiguousNode is raised.
+        # sites), group selects the node: a group name, nil for the node without
+        # group, or :any (default). With :any, AmbiguousNode is raised when the
+        # name exists in several groups.
 
         # @return [Array<Hash>] all nodes
         def nodes
@@ -34,7 +36,7 @@ module Oxidized
         end
 
         # @return [Hash]
-        def node(name, group: nil)
+        def node(name, group: :any)
           synchronize { |nodes| deep_copy(nodes.find_node(name, group).serialize) }
         end
 
@@ -46,33 +48,33 @@ module Oxidized
         end
 
         # @return [String] the current configuration of the node
-        def stored_config(name, group: nil)
+        def stored_config(name, group: :any)
           node, output = node_output(name, group)
           output.fetch(node, node.group)
         end
 
         # @return [Array<Hash>] stored versions ({ oid:, time:, author:, message: })
-        def stored_versions(name, group: nil)
+        def stored_versions(name, group: :any)
           node, output = node_output(name, group)
           deep_copy(output.version(node, node.group))
         end
 
         # @return [String] the configuration of the node at version oid
-        def stored_config_version(name, oid, group: nil)
+        def stored_config_version(name, oid, group: :any)
           node, output = node_output(name, group)
           output.get_version(node, node.group, oid)
         end
 
         # @return [Hash] { patch:, stat: [additions, deletions] }, oid1
         #   compared to oid2 or to its parent
-        def stored_diff(name, oid1, oid2 = nil, group: nil)
+        def stored_diff(name, oid1, oid2 = nil, group: :any)
           node, output = node_output(name, group)
           deep_copy(output.get_diff(node, node.group, oid1, oid2))
         end
 
-        # Schedules the node for an immediate backup. Without group, every
+        # Schedules the node for an immediate backup. With group :any, every
         # node with this name is scheduled.
-        def trigger_backup(name, group: nil, user: nil, email: nil, msg: nil, from: nil)
+        def trigger_backup(name, group: :any, user: nil, email: nil, msg: nil, from: nil)
           opt = { 'user' => user, 'email' => email, 'msg' => msg, 'from' => from }
           nodes_or_raise.next(name, opt, group: group)
         end
