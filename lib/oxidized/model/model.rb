@@ -131,9 +131,12 @@ module Oxidized
 
     def expects(data)
       self.class.expects.each do |re, cb|
-        if data.match re
-          data = cb.arity == 2 ? instance_exec([data, re], &cb) : instance_exec(data, &cb)
-        end
+        next unless data.match re
+
+        data = cb.arity == 2 ? instance_exec([data, re], &cb) : instance_exec(data, &cb)
+        # Callbacks often return a literal like "", which is frozen or
+        # warns on modification. Inputs append new data to the result.
+        data = String.new(data, encoding: Encoding::BINARY)
       end
       data
     end

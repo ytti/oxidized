@@ -62,6 +62,7 @@ describe 'ciscosparkdiff hook and binary patches' do
     hook.logger.stubs(:info)
     CiscoSpark.stubs(:configure)
     git_output.stubs(:get_diff).returns('no diffs')
+    hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
     room = mock('Room')
     room.expects(:send_message).once.with { |message| message.text == 'rötuer1 gr1 abc123' }
     CiscoSpark::Room.stubs(:new).returns(room)
