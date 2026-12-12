@@ -43,6 +43,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
 - output/gitcrypt: `get_version` returns the decrypted configuration instead of the encrypted blob (@robertcheramy)
 - enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
+- config: `Oxidized.config` loads the configuration on first use instead of failing with `uninitialized class variable @@asetus in Oxidized` when `Oxidized::Config.load` has not been called, e.g. when Oxidized is used as a library by oxidized-script. `Oxidized.config_loaded?` tells whether it has been loaded (@nickhilliard)
 
 ### Security
 

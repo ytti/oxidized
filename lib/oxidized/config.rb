@@ -20,7 +20,6 @@ module Oxidized
       # configuration file with full path as a class instance variable
       @configfile = File.join(usrdir, cfgfile)
       asetus = Asetus.new(name: 'oxidized', load: false, usrdir: usrdir, cfgfile: cfgfile)
-      Oxidized.asetus = asetus
 
       asetus.default.username      = 'username'
       asetus.default.password      = 'password'
@@ -74,6 +73,9 @@ module Oxidized
       # override if comand line flag given
       asetus.cfg.debug = cmd_opts[:debug] if cmd_opts[:debug]
 
+      # set only once loaded, so that a failed load leaves the
+      # configuration unloaded and Oxidized.config tries again
+      Oxidized.asetus = asetus
       asetus
     end
 
