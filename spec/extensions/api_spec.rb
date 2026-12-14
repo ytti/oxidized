@@ -162,13 +162,9 @@ describe Oxidized::Extensions::API do
 
   describe '.reload_source' do
     it 'reloads the nodes' do
-      @nodes.expects(:load).with(nil)
+      # .with = without arguments
+      @nodes.expects(:load).with
       api.reload_source
-    end
-
-    it 'reloads only the nodes with the given name' do
-      @nodes.expects(:load).with('node1')
-      api.reload_source(node_name: 'node1')
     end
   end
 

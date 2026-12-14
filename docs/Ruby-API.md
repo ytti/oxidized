@@ -16,7 +16,7 @@ The following objects exist in Oxidized.
   - [stored_config_version](#stored_config_versionname-oid-group-nil)
   - [stored_diff](#stored_diffname-oid1-oid2--nil-group-nil)
   - [trigger_backup](#trigger_backupname-group-nil-user-nil-email-nil-msg-nil-from-nil)
-  - [reload_source](#reload_sourcenode_name-nil)
+  - [reload_source](#reload_source)
 - [Model](#model)
   - [At the top level](#at-the-top-level)
     - [cfg](#cfg)
@@ -172,9 +172,9 @@ Schedules an immediate backup; with `group: :any`, of every node with this name.
 
 Raises `NodeNotFound`.
 
-### `reload_source(node_name: nil)`
+### `reload_source`
 
-Reloads all nodes, or the nodes with this name or IP address (in every group), from the source.
+Reloads all nodes from the source.
 
 ### Exceptions
 

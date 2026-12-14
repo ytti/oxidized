@@ -84,10 +84,9 @@ module Oxidized
           nodes_or_raise.next(name, opt, group: group)
         end
 
-        # Reloads all nodes, or only the nodes with the given name or IP address
-        # (in every group), from the source
-        def reload_source(node_name: nil)
-          nodes_or_raise.load(node_name)
+        # Reloads all nodes from the source
+        def reload_source
+          nodes_or_raise.load
         end
 
         private
