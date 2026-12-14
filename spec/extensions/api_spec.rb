@@ -104,6 +104,17 @@ describe Oxidized::Extensions::API do
       _(-> { api.stored_config('node1', group: nil) }).must_raise Oxidized::NodeNotFound
     end
 
+    it 'selects the node without group with group nil' do
+      opts = { model: 'junos', username: 'alma', password: 'armud' }
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'node3', ip: '192.0.2.3'))
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'node3', ip: '192.0.2.13', group: 'grp'))
+      commit_files(@repo, { 'node3' => "no group\n", 'grp/node3' => "grp\n" })
+
+      _(api.stored_config('node3', group: nil)).must_equal "no group\n"
+      _(api.stored_config('node3', group: 'grp')).must_equal "grp\n"
+      _(-> { api.stored_config('node3') }).must_raise Oxidized::AmbiguousNode
+    end
+
     it 'raises ConfigNotFound for a node without stored configuration' do
       _(-> { api.stored_config('node2') }).must_raise Oxidized::ConfigNotFound
     end
