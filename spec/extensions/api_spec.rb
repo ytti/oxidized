@@ -81,6 +81,12 @@ describe Oxidized::Extensions::API do
       counter[:success] += 1
       counter[:no_connection] = 5
 
+      first = api.node_stats.first
+      first[:name] << '-changed'
+      first[:group] << '-changed'
+
+      _(@node1.name).must_equal 'node1'
+      _(@node1.group).must_equal 'grp'
       _(@node1.stats.get_counter).must_equal({ success: 1 })
       stored = @node1.stats.get(:success)
       _(stored.size).must_equal 1

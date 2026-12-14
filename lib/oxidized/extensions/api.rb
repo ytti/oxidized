@@ -48,7 +48,7 @@ module Oxidized
         # @return [Array<Hash>] { name:, group:, counter:, history:, mtimes: } per node
         def node_stats
           synchronize do |nodes|
-            nodes.map { |node| { name: node.name, group: node.group, **node.stats.to_h } }
+            nodes.map { |node| deep_copy({ name: node.name, group: node.group, **node.stats.to_h }) }
           end
         end
 
