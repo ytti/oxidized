@@ -1,4 +1,5 @@
 require_relative '../spec_helper'
+require 'oxidized/model/apcaos'
 
 describe 'Model apc_aos' do
   before(:each) do
