@@ -17,7 +17,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
 - enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
-- extensions: extensions register themselves with `Oxidized::Extensions.register` and use the thread-safe `Oxidized::Extensions::API` instead of the internal node list. They receive their configuration as a Hash. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
+- extensions: extensions register themselves with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. They receive their configuration as a Hash. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 - extensions: `Oxidized::Extensions.register` requires the API version the extension was written for (`api_version:`). Oxidized warns when it is deprecated and refuses to start when it is not supported. See [docs/Ruby-API.md](docs/Ruby-API.md#api-version) (@robertcheramy)
 
 ### Changed

@@ -155,11 +155,11 @@ When the output is removed, also remove:
 ## Extensions receiving `Nodes` (oxidized-web <= 0.19.0)
 Up to oxidized-web 0.19.0, Oxidized passed its internal node list (`Nodes`)
 to oxidized-web (`Oxidized::API::Web.new(nodes, configuration)`). oxidized-web
-called methods of `Nodes` and read internal objects such as `Node::Stats`
-without synchronization.
+called methods of `Nodes` and read internal objects such as `Node::Stats`,
+so any change to these internals could break it.
 
 Extensions now register themselves with `Oxidized::Extensions.register` and
-use the thread-safe [`Oxidized::Extensions::API`](Ruby-API.md#extensions),
+use [`Oxidized::Extensions::API`](Ruby-API.md#extensions),
 which returns plain data and raises exceptions instead of returning error
 strings. An oxidized-web version that does not register itself still works,
 but Oxidized logs a warning at startup. Update oxidized-web to a version using

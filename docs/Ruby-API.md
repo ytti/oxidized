@@ -114,7 +114,9 @@ runs it: `klass.new(configuration).run`. The configuration is a copy of
 oxidized-web receives `{ 'load' => true, 'listen' => '127.0.0.1', 'port' => 8888, 'url_prefix' => 'prefix' }`.
 
 Everything else goes through the module methods of `Oxidized::Extensions::API`.
-They are thread-safe and return plain data (deep copies), never internal objects.
+They return plain data (deep copies), never internal objects. The node list is
+read under the lock of `Nodes`, output I/O (git reads, diffs) outside of it. The
+data of a node (e.g. `last`, stats) may lag slightly behind a running backup.
 
 Extensions must only use `Oxidized::Extensions::API`, `Oxidized::Extensions.register`,
 the exceptions listed below, `Oxidized::VERSION` and SemanticLogger

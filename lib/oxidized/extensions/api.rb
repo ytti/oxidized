@@ -1,6 +1,6 @@
 module Oxidized
   module Extensions
-    # Thread-safe API for extensions (e.g. oxidized-web).
+    # API for extensions (e.g. oxidized-web).
     #
     # It returns plain data (deep copies), never internal objects. Node lookups
     # run under the lock of Nodes, output I/O (git reads, diffs) outside of it.
