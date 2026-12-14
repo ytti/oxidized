@@ -57,6 +57,11 @@ describe Oxidized::HTTP do
       _(uri.to_s).must_equal "https://[2001:db8::42]:8443/path?query"
       _(uri.port).must_equal 8443
     end
+    it "it should use the host set by the model instead of the node address" do
+      http = build_http("192.0.0.42", secure: true)
+      http.instance_variable_set("@host", "api.example.com")
+      _(http.send("get_uri", "/api/v1/path?query").to_s).must_equal "https://api.example.com/api/v1/path?query"
+    end
   end
 
   describe "#get_http" do

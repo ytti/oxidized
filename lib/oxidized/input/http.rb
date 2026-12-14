@@ -8,6 +8,7 @@ module Oxidized
       @node = node
       @secure = false
       @port = nil
+      @host = nil
       @username = nil
       @password = nil
       @headers = {}
@@ -128,7 +129,9 @@ module Oxidized
     def get_uri(path)
       path = URI.parse(path)
       uri_class = @secure ? URI::HTTPS : URI::HTTP
-      uri_class.build(host:  @node.ip,
+      # A model can set @host when the API it reads is not on the node itself,
+      # for example a cloud service that manages many nodes
+      uri_class.build(host:  @host || @node.ip,
                       port:  @port,
                       path:  path.path,
                       query: path.query)
