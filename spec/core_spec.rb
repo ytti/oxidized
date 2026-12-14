@@ -1,6 +1,5 @@
 require_relative 'spec_helper'
 require 'oxidized/core'
-require 'oxidized/web'
 
 describe Oxidized::Core do
   before do
@@ -21,89 +20,13 @@ describe Oxidized::Core do
   end
 
   describe '#initialize' do
-    it 'runs when extensions not configured' do
-      Oxidized::Core.any_instance.expects(:run)
+    it 'attaches the extension API to the nodes and loads the extensions' do
+      load_extensions = sequence('load extensions')
+      Oxidized::Extensions::API.expects(:attach).with(@mock_nodes).in_sequence(load_extensions)
+      Oxidized::Extensions.expects(:load).with.in_sequence(load_extensions)
+      Oxidized::Core.any_instance.expects(:run).in_sequence(load_extensions)
 
       Oxidized::Core.new(nil)
-    end
-
-    it 'runs when only extensions configured' do
-      Oxidized.config.extensions = nil
-      Oxidized::Core.any_instance.expects(:run)
-
-      Oxidized::Core.new(nil)
-    end
-    it 'runs when only extensions.oxidized-web configured' do
-      Oxidized.config.extensions = Asetus::ConfigStruct.new(
-        {
-          "oxidized-web" => nil
-        }
-      )
-      Oxidized::Core.any_instance.expects(:run)
-      Oxidized::Core.any_instance.expects(:require).with('oxidized/web').never
-
-      Oxidized::Core.new(nil)
-    end
-    it 'wont run oxidized-web when load = false' do
-      Oxidized.config.extensions = Asetus::ConfigStruct.new(
-        {
-          "oxidized-web" => { "load" => false }
-        }
-      )
-      Oxidized::Core.any_instance.expects(:run)
-      Oxidized::Core.any_instance.expects(:require).with('oxidized/web').never
-
-      Oxidized::Core.new(nil)
-    end
-    it 'runs oxidized-web when load = true' do
-      Oxidized.config.extensions = Asetus::ConfigStruct.new(
-        {
-          "oxidized-web" => { "load" => true }
-        }
-      )
-      Oxidized::Core.any_instance.expects(:require).with('oxidized/web')
-      mock_web = mock('Oxidized::API::Web')
-      mock_web.expects(:run)
-      Oxidized::API::Web.expects(:new).returns(mock_web)
-      Oxidized::Core.any_instance.expects(:run)
-
-      Oxidized::Core.new(nil)
-    end
-
-    describe 'oxidized-web version check' do
-      before do
-        Oxidized.config.extensions = Asetus::ConfigStruct.new(
-          {
-            "oxidized-web" => { "load" => true }
-          }
-        )
-        Oxidized::Core.any_instance.expects(:require).with('oxidized/web')
-        mock_web = mock('Oxidized::API::Web')
-        mock_web.expects(:run)
-        Oxidized::API::Web.expects(:new).returns(mock_web)
-        Oxidized::Core.any_instance.expects(:run)
-      end
-
-      it 'warns when oxidized-web is older than the minimum version' do
-        Oxidized::Core.any_instance.stubs(:web_version).returns('0.18.0')
-        Oxidized::Core.logger.expects(:warn).with(regexp_matches(/oxidized-web 0\.18\.0 is older than 0\.19\.0/))
-
-        Oxidized::Core.new(nil)
-      end
-
-      it 'does not warn when oxidized-web is recent enough' do
-        Oxidized::Core.any_instance.stubs(:web_version).returns('0.19.0')
-        Oxidized::Core.logger.expects(:warn).never
-
-        Oxidized::Core.new(nil)
-      end
-
-      it 'does not warn when the oxidized-web version is unknown' do
-        Oxidized::Core.any_instance.stubs(:web_version).returns(nil)
-        Oxidized::Core.logger.expects(:warn).never
-
-        Oxidized::Core.new(nil)
-      end
     end
   end
 end

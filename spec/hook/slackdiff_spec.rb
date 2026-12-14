@@ -87,9 +87,9 @@ describe 'slackdiff hook and binary patches' do
     Slack::Web::Client.stubs(:configure)
     Slack::Web::Client.stubs(:new).returns(client)
     hook.logger.stubs(:info)
+    hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
 
     git_output.stubs(:get_diff).returns('no diffs')
-    hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
     hook.expects(:slack_upload).never
 
     hook.run_hook(ctx)

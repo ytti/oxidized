@@ -14,6 +14,7 @@ module Oxidized
   require 'oxidized/config/vars'
   require 'oxidized/worker'
   require 'oxidized/nodes'
+  require 'oxidized/extensions'
   require 'oxidized/manager'
   require 'oxidized/hook'
   require 'oxidized/signals'

@@ -24,6 +24,12 @@ Core concepts:
   list comes from (`csv`, `sql`, `http`, ...).
 - **Node / Nodes / Job / Worker** ([lib/oxidized/](lib/oxidized/)) – the
   scheduling and execution core.
+- **Extensions** ([lib/oxidized/extensions.rb](lib/oxidized/extensions.rb),
+  [lib/oxidized/extensions/](lib/oxidized/extensions/)) – registry and loader
+  for extensions such as oxidized-web. Extensions access Oxidized only through
+  `Oxidized::Extensions::API`; when adding methods to it,
+  increase `API::VERSION` and document them in
+  [docs/Ruby-API.md](docs/Ruby-API.md#extensions).
 
 ## Environment & common commands
 

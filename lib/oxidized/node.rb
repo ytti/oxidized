@@ -22,7 +22,8 @@ module Oxidized
       @ip = IPAddr.new(ip_addr).to_s rescue nil
       @ip ||= Resolv.new.getaddress(@name) if Oxidized.config.resolve_dns?
       @ip ||= @name
-      @group = opt[:group]
+      # Sources such as csv give "" for an empty group column
+      @group = opt[:group] unless opt[:group].to_s.empty?
       @model = resolve_model opt
       @input = resolve_input opt
       @output = resolve_output opt

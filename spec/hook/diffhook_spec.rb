@@ -84,14 +84,21 @@ describe Oxidized::DiffHook do
       _(hook.send(:fetch_diff, ctx)).must_be_nil
     end
 
+    it 'returns nil when the version is not found' do
+      git_output.stubs(:get_diff).raises(Oxidized::VersionNotFound)
+      hook.logger.expects(:warn).with('No diff available for router1 (abc123)')
+      _(hook.send(:fetch_diff, ctx)).must_be_nil
+    end
+
     it 'returns nil for an empty patch' do
       git_output.stubs(:get_diff).returns({ patch: '', stat: [0, 0] })
       _(hook.send(:fetch_diff, ctx)).must_be_nil
     end
 
     it 'returns nil and warns when the output does not support diffs' do
-      node.stubs(:output).returns(stub(new: Object.new))
-      hook.logger.expects(:warn).with('Output Object does not support get_diff')
+      output = Oxidized::Output::Output.new
+      node.stubs(:output).returns(stub(new: output))
+      hook.logger.expects(:warn).with('Output Oxidized::Output::Output does not support get_diff')
       _(hook.send(:fetch_diff, ctx)).must_be_nil
     end
   end

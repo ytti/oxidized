@@ -17,6 +17,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
 - enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
+- extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 
 ### Changed
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
@@ -25,15 +26,19 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 - output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): share the common diff handling in the new base class `Oxidized::DiffHook`. ciscosparkdiff and xmppdiff no longer fail when the output cannot produce a diff, and all three log a warning instead of failing with outputs without diff support (file, http) (@robertcheramy)
+- outputs: raise exceptions (`ConfigNotFound`, `VersionNotFound`, `NotSupported`) instead of returning error strings or `nil` (@robertcheramy)
 - docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated
+- extensions: passing the internal node list (`Nodes`) to extensions, used by oxidized-web <= 0.19.0, is deprecated and planned to be removed in June 2027. See [docs/Deprecated.md](docs/Deprecated.md#extensions-receiving-nodes-oxidized-web--0190) (@robertcheramy)
 - output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
 
 ### Removed
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
+- nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
