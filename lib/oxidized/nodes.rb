@@ -233,6 +233,10 @@ module Oxidized
     # oxidized-web <= 0.19.0 expects NodeNotFound for an unknown or ambiguous
     # node; the block maps the other exceptions of the API to the former
     # return values.
+    #
+    # The block calls Extensions::API, which uses the Nodes passed to
+    # Extensions::API.attach, not self. Both are the same object, as
+    # oxidized-web <= 0.19.0 receives the attached Nodes.
     def legacy_output_call(node_name, group)
       node = with_lock { legacy_find_node(node_name, group) }
       yield node, node.group
