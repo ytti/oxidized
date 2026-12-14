@@ -90,6 +90,7 @@ describe 'slackdiff hook and binary patches' do
     hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
 
     git_output.stubs(:get_diff).returns('no diffs')
+    hook.logger.expects(:warn).with('No diff available for rötuer1 (abc123)')
     hook.expects(:slack_upload).never
 
     hook.run_hook(ctx)
