@@ -5,6 +5,8 @@ require 'rbconfig'
 describe Oxidized::Signals do
   # Load order matters: run in a fresh interpreter so Oxidized is loaded
   # before Puma, as it happens when oxidized-web is required by Oxidized.
+  # MRI runs the trap handler before Process.kill returns when a process
+  # signals itself, so the scripts need no sleep.
   def run_ruby(code)
     lib = File.expand_path('../lib', __dir__)
     Open3.capture2e(RbConfig.ruby, '-I', lib, '-e', code)
@@ -45,7 +47,6 @@ describe Oxidized::Signals do
         SemanticLogger.add_signal_handler
         Process.kill('USR2', Process.pid)
         Process.kill('TTIN', Process.pid)
-        sleep 0.2
         SemanticLogger.flush
       RUBY
 
@@ -63,7 +64,6 @@ describe Oxidized::Signals do
         Oxidized::Signals.register_signal('HUP', proc { calls << :first })
         Oxidized::Signals.register_signal('SIGHUP', proc { calls << :second })
         Process.kill('HUP', Process.pid)
-        sleep 0.1
         abort "unexpected calls: \#{calls}" unless calls == %i[first second]
         puts 'ok'
       RUBY
