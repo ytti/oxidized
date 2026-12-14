@@ -236,17 +236,21 @@ module Oxidized
       select { |n| [n.name, n.ip].include?(node) && (group == :any || n.group == group) }
     end
 
-    # oxidized-web <= 0.19.0 passes group nil for any group and expects
-    # NodeNotFound for an unknown or ambiguous node; the block maps the other
-    # exceptions of the API to the former return values.
+    # oxidized-web <= 0.19.0 expects NodeNotFound for an unknown or ambiguous
+    # node; the block maps the other exceptions of the API to the former
+    # return values.
     def legacy_output_call(node_name, group)
-      group ||= :any
-      node = begin
-        with_lock { find_node(node_name, group) }
-      rescue AmbiguousNode => e
-        raise NodeNotFound, e.message
-      end
-      yield node, group
+      node = with_lock { legacy_find_node(node_name, group) }
+      yield node, node.group
+    end
+
+    # oxidized-web <= 0.19.0 passes group nil both for the node without group
+    # (e.g. configuration search) and for any group (URL without group)
+    def legacy_find_node(node_name, group)
+      group = :any if group.nil? && select_nodes(node_name, nil).empty?
+      find_node(node_name, group)
+    rescue AmbiguousNode => e
+      raise NodeNotFound, e.message
     end
 
     # The output file used to implement version and get_version with these

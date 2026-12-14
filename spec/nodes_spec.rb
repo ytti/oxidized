@@ -226,7 +226,7 @@ describe Oxidized::Nodes do
       _(@nodes.get_diff('node1', nil, 'deadbeef' * 5, nil)).must_equal 'no diffs'
     end
 
-    it 'selects the node with the group and raises NodeNotFound when ambiguous' do
+    it 'selects the node with the group, or the node without group with group nil' do
       Oxidized.config.output.git.single_repo = true
       opts = { model: 'junos', output: 'git', username: 'alma', password: 'armud' }
       @nodes.push Oxidized::Node.new(opts.merge(name: 'node1', group: 'site-b'))
@@ -234,7 +234,20 @@ describe Oxidized::Nodes do
       commit_files(repo, { 'site-b/node1' => "site b\n" })
 
       _(@nodes.fetch('node1', 'site-b')).must_equal "site b\n"
-      _(-> { @nodes.fetch('node1', nil) }).must_raise Oxidized::NodeNotFound
+      _(@nodes.fetch('node1', nil)).must_equal "cfg\n"
+    end
+
+    it 'selects any group with group nil when no node without group exists' do
+      Oxidized.config.output.git.single_repo = true
+      opts = { model: 'junos', output: 'git', username: 'alma', password: 'armud' }
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'node5', group: 'site-a'))
+      repo = Rugged::Repository.new(Oxidized.config.output.git.repo)
+      commit_files(repo, { 'site-a/node5' => "site a\n" })
+
+      _(@nodes.fetch('node5', nil)).must_equal "site a\n"
+
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'node5', group: 'site-b'))
+      _(-> { @nodes.fetch('node5', nil) }).must_raise Oxidized::NodeNotFound
     end
 
     it 'returns node not found for a missing configuration in the file output' do
