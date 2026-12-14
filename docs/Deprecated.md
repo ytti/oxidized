@@ -13,7 +13,7 @@ Please migrate to the replacement before the planned removal.
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
 | [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
 | [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
-| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | December 2027 | `Oxidized::Extensions::API` |
+| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | June 2027 | `Oxidized::Extensions::API` |
 | [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
 ## Ruby 3.0 and Ruby 3.1

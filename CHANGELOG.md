@@ -34,7 +34,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated
-- extensions: passing the internal node list (`Nodes`) to extensions, used by oxidized-web <= 0.19.0, is deprecated and planned to be removed in December 2027. See [docs/Deprecated.md](docs/Deprecated.md#extensions-receiving-nodes-oxidized-web--0190) (@robertcheramy)
+- extensions: passing the internal node list (`Nodes`) to extensions, used by oxidized-web <= 0.19.0, is deprecated and planned to be removed in June 2027. See [docs/Deprecated.md](docs/Deprecated.md#extensions-receiving-nodes-oxidized-web--0190) (@robertcheramy)
 - output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
 
 ### Removed
