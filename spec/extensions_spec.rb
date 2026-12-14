@@ -19,14 +19,74 @@ describe Oxidized::Extensions do
   end
 
   describe '.register and .[]' do
+    let(:api) { Oxidized::Extensions::API }
+
     it 'returns the registered class' do
       klass = Class.new
-      Oxidized::Extensions.register('my-extension', klass)
+      Oxidized::Extensions.register('my-extension', klass, api_version: api::VERSION)
       _(Oxidized::Extensions['my-extension']).must_equal klass
     end
 
     it 'returns nil for an unknown extension' do
       _(Oxidized::Extensions['unknown']).must_be_nil
+    end
+
+    it 'requires api_version' do
+      _(-> { Oxidized::Extensions.register('my-extension', Class.new) }).must_raise ArgumentError
+      _(Oxidized::Extensions['my-extension']).must_be_nil
+    end
+
+    it 'rejects an api_version that is not an Integer' do
+      err = _(-> { Oxidized::Extensions.register('my-extension', Class.new, api_version: '1') })
+            .must_raise Oxidized::OxidizedError
+      _(err.message).must_match(/api_version must be an Integer/)
+      _(Oxidized::Extensions['my-extension']).must_be_nil
+    end
+
+    it 'rejects an api_version newer than supported' do
+      err = _(-> { Oxidized::Extensions.register('my-extension', Class.new, api_version: api::VERSION + 1) })
+            .must_raise Oxidized::OxidizedError
+      _(err.message).must_match(/requires API version #{api::VERSION + 1}.*update Oxidized/)
+      _(Oxidized::Extensions['my-extension']).must_be_nil
+    end
+
+    describe 'with deprecated and unsupported API versions' do
+      # Simulates a future Oxidized supporting the API versions 2 to 4, 2 being deprecated
+      before do
+        @saved_versions = { VERSION: 4, MIN_VERSION: 2, MIN_RECOMMENDED_VERSION: 3 }.to_h do |const, value|
+          [const, replace_api_const(const, value)]
+        end
+      end
+
+      after do
+        @saved_versions.each { |const, value| replace_api_const(const, value) }
+      end
+
+      def replace_api_const(const, value)
+        old = api.send(:remove_const, const)
+        api.const_set(const, value)
+        old
+      end
+
+      it 'rejects an api_version that is no longer supported' do
+        err = _(-> { Oxidized::Extensions.register('my-extension', Class.new, api_version: 1) })
+              .must_raise Oxidized::OxidizedError
+        _(err.message).must_match(/API version 1, which is no longer supported \(minimum: 2\): update my-extension/)
+        _(Oxidized::Extensions['my-extension']).must_be_nil
+      end
+
+      it 'warns about a deprecated api_version and registers the extension' do
+        klass = Class.new
+        Oxidized::Extensions.logger.expects(:warn)
+                            .with(regexp_matches(/API version 2, which is deprecated \(current: 4\)/))
+        Oxidized::Extensions.register('my-extension', klass, api_version: 2)
+        _(Oxidized::Extensions['my-extension']).must_equal klass
+      end
+
+      it 'does not warn about a supported api_version older than the current one' do
+        Oxidized::Extensions.logger.expects(:warn).never
+        Oxidized::Extensions.register('my-extension', Class.new, api_version: 3)
+      end
     end
   end
 
@@ -61,7 +121,7 @@ describe Oxidized::Extensions do
       received = nil
       klass.expects(:new).with { |configuration| received = configuration }.returns(extension)
       # The gem registers its class on require
-      Oxidized::Extensions.register(name, klass)
+      Oxidized::Extensions.register(name, klass, api_version: Oxidized::Extensions::API::VERSION)
       Oxidized::Extensions.expects(:require).with(path)
       -> { received }
     end

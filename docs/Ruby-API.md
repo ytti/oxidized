@@ -100,10 +100,11 @@ extensions:
 ```
 
 Oxidized requires the extension (`oxidized-web` → `require 'oxidized/web'`),
-which registers its class:
+which registers its class with the [API version](#api-version) it was written
+for:
 
 ```ruby
-Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web) if defined?(Oxidized::Extensions)
+Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web, api_version: 1) if defined?(Oxidized::Extensions)
 ```
 
 Oxidized then creates the extension, passes its configuration to it and
@@ -187,6 +188,18 @@ Reloads all nodes, or the nodes with this name or IP address (in every group), f
 
 `Oxidized::Extensions::API::VERSION` is increased when methods are added, so
 that extensions can check for them.
+
+The parameter `api_version` of `register` is mandatory. It is the API version
+the extension was written for, an Integer. On registration, Oxidized:
+
+* raises `Oxidized::OxidizedError` when `api_version` is newer than
+  `API::VERSION` (Oxidized must be updated) or older than `API::MIN_VERSION`
+  (no longer supported, the extension must be updated). The extension is not
+  registered and Oxidized does not start.
+* logs a deprecation warning when `api_version` is older than
+  `API::MIN_RECOMMENDED_VERSION`. The extension is registered and runs.
+
+An API version is deprecated before support for it is removed.
 
 ## Model
 

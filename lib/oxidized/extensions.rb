@@ -1,8 +1,9 @@
 module Oxidized
   # Registry and loader for extensions such as oxidized-web.
   #
-  # An extension gem registers its class on require:
-  #   Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web)
+  # An extension gem registers its class on require, with the version of
+  # Extensions::API it was written for:
+  #   Oxidized::Extensions.register('oxidized-web', Oxidized::API::Web, api_version: 1)
   # The class is created with its configuration as a Hash
   # (klass.new(configuration)), then #run is called. Everything else goes
   # through Extensions::API.
@@ -15,7 +16,10 @@ module Oxidized
     @loaded = []
 
     class << self
-      def register(name, klass)
+      # Raises OxidizedError when api_version is not supported, and logs a
+      # warning when it is deprecated
+      def register(name, klass, api_version:)
+        check_api_version(name.to_s, api_version)
         @registry[name.to_s] = klass
       end
 
@@ -39,6 +43,27 @@ module Oxidized
       end
 
       private
+
+      def check_api_version(name, api_version)
+        unless api_version.is_a?(Integer)
+          raise OxidizedError, "extension #{name}: api_version must be an Integer, got #{api_version.inspect}"
+        end
+
+        if api_version > API::VERSION
+          raise OxidizedError,
+                "extension #{name} requires API version #{api_version}, Oxidized #{Oxidized::VERSION} " \
+                "supports up to #{API::VERSION}: update Oxidized"
+        elsif api_version < API::MIN_VERSION
+          raise OxidizedError,
+                "extension #{name} uses API version #{api_version}, which is no longer supported " \
+                "(minimum: #{API::MIN_VERSION}): update #{name}"
+        elsif api_version < API::MIN_RECOMMENDED_VERSION
+          logger.warn(
+            "extension #{name} uses API version #{api_version}, which is deprecated " \
+            "(current: #{API::VERSION}): update #{name}"
+          )
+        end
+      end
 
       def configurations
         configurations = {}
