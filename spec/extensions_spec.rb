@@ -175,7 +175,7 @@ describe Oxidized::Extensions do
         Oxidized.config.rest = '8888'
         Oxidized::Extensions.load
 
-        _(@received.call).must_equal({ 'load' => true, 'listen' => '', 'port' => 8888 })
+        _(@received.call).must_equal({ 'load' => true, 'port' => 8888 })
       end
     end
 

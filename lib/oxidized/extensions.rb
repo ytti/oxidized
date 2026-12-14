@@ -133,7 +133,9 @@ module Oxidized
       def rest_configuration(rest)
         listen, url_prefix = rest.split('/', 2)
         addr, _, port = listen.rpartition(':')
-        configuration = { 'load' => true, 'listen' => addr, 'port' => port.to_i }
+        configuration = { 'load' => true, 'port' => port.to_i }
+        # without address, oxidized-web uses its default
+        configuration['listen'] = addr unless addr.empty?
         configuration['url_prefix'] = url_prefix if url_prefix
         configuration
       end
