@@ -3,6 +3,7 @@
 The following objects exist in Oxidized.
 
 ## Index
+- [Configuration](#configuration)
 - [Input](#input)
   - [http](#http)
 - [Output](#output)
@@ -37,6 +38,36 @@ The following objects exist in Oxidized.
   - [reject_lines](#reject_lines)
   - [rstrip_lines](#rstrip_lines)
   - [gsub_blocks](#gsub_blocks)
+
+## Configuration
+
+`Oxidized.config` returns the configuration (an `Asetus` config tree, e.g.
+`Oxidized.config.timeout`).
+
+The configuration is loaded on first use, from `config` in `OXIDIZED_HOME` or,
+if not set, `~/.config/oxidized`. `OXIDIZED_HOME` is read when `oxidized` is
+required, so set it before. Libraries using Oxidized (such as oxidized-script)
+do not need to load the configuration themselves, but may call
+`Oxidized::Config.load` before the first use to load it from another place:
+
+```ruby
+require 'oxidized'
+
+Oxidized::Config.load(home_dir: '/srv/oxidized', config_file: 'config')
+Oxidized.config.timeout
+```
+
+`Oxidized.config_loaded?` tells whether the configuration has been loaded (or
+set with `Oxidized.asetus=`).
+
+If loading fails, the configuration stays unloaded and the next use of
+`Oxidized.config` tries again:
+
+* `Oxidized::NoConfig` is raised when the configuration file does not exist.
+  Oxidized creates it with the default values first, so the next use of
+  `Oxidized.config` loads these defaults without an error.
+* `Oxidized::InvalidConfig` is raised when the configuration file cannot be
+  read or parsed.
 
 ## Input
 
