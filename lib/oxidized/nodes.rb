@@ -81,8 +81,8 @@ module Oxidized
       raise NodeNotFound, "unable to find '#{node}'" if found.empty?
 
       if found.size > 1
-        groups = found.map { |n| n.group.inspect }.join(', ')
-        raise AmbiguousNode, "'#{node}' exists in several groups (#{groups}), specify the group"
+        full_names = found.map { |n| [n.group, n.name].compact.join('/') }.join(', ')
+        raise AmbiguousNode, "'#{node}' matches several nodes (#{full_names}), specify the name and group"
       end
 
       found.first
@@ -209,25 +209,19 @@ module Oxidized
       Nodes.new nodes: select { |node| not node.running? }
     end
 
-    # walks list of new nodes, if old node contains same name, adds last and
-    # stats information from old to new.
+    # Replaces the nodes and copies last and stats from the old node with the
+    # same full name (group and name)
     #
-    # @todo can we trust name to be unique identifier, what about when groups are used?
     # @param [Array] nodes Array of nodes used to replace+update old
     def update_nodes(nodes)
-      old = dup
+      old = to_h { |node| [[node.group, node.name], node] }
       # load the Array "nodes" in self (the class Nodes inherits Array)
       replace(nodes)
       each do |node|
-        if (i = old.find_node_index(node.name))
-          node.stats = old[i].stats
-          node.last  = old[i].last
-        end
-      rescue NodeNotFound
-        # Do nothing:
-        # when a node is not found, we have nothing to do:
-        # it has already been loaded by replace(nodes) and there are no
-        # stats to copy
+        next unless (old_node = old[[node.group, node.name]])
+
+        node.stats = old_node.stats
+        node.last  = old_node.last
       end
       sort_by! { |x| x.last.nil? ? Time.new(0) : x.last.end }
     end

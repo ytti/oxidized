@@ -117,6 +117,14 @@ describe Oxidized::Nodes do
       _(-> { @nodes.find_node('sw1', :any) }).must_raise Oxidized::AmbiguousNode
     end
 
+    it '#find_node raises AmbiguousNode for an IP address shared in a group' do
+      opts = { input: 'ssh', output: 'git', model: 'junos', group: 'site-a', ip: '192.0.2.1' }
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'r1'))
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'r2'))
+      err = _(-> { @nodes.find_node('192.0.2.1', 'site-a') }).must_raise Oxidized::AmbiguousNode
+      _(err.message).must_equal "'192.0.2.1' matches several nodes (site-a/r1, site-a/r2), specify the name and group"
+    end
+
     it '#next moves only the node without group with group nil' do
       no_group = Oxidized::Node.new(name: 'sw1', input: 'ssh', output: 'git', model: 'junos')
       @nodes.push no_group
@@ -180,6 +188,65 @@ describe Oxidized::Nodes do
       err = _(-> { Oxidized::Nodes.new }).must_raise Oxidized::SourceLoadError
       _(err.message).must_equal "Unable to load nodes from source 'http': Connection refused - " \
                                 'connect(2) for "localhost" port 8000 [Errno::ECONNREFUSED]'
+    end
+  end
+
+  describe '#update_nodes' do
+    before do
+      @opts = { input: 'ssh', output: 'git', model: 'junos', username: 'alma', password: 'armud' }
+    end
+
+    def node(name, group = nil, ip: nil)
+      Oxidized::Node.new(@opts.merge(name: name, group: group, ip: ip))
+    end
+
+    def with_history(node, minutes_ago)
+      time = Time.now - (minutes_ago * 60)
+      node.last = Oxidized::Node::JobStruct.new(time, time, :success, 1)
+      node
+    end
+
+    it 'copies last and stats from the node with the same name and group' do
+      old = [with_history(node('r1'), 1), with_history(node('r1', 'site-b'), 2)]
+      @nodes.replace(old)
+      new = [node('r1', 'site-b'), node('r1')]
+      @nodes.send(:update_nodes, new)
+
+      _(new[0].last).must_equal old[1].last
+      _(new[0].stats).must_be_same_as old[1].stats
+      _(new[1].last).must_equal old[0].last
+      _(new[1].stats).must_be_same_as old[0].stats
+    end
+
+    it 'does not copy last and stats when the group changed' do
+      old = with_history(node('r2', 'site-a'), 1)
+      @nodes.replace([old])
+      new = node('r2', 'site-b')
+      @nodes.send(:update_nodes, [new])
+
+      _(new.last).must_be_nil
+      _(new.stats).wont_be_same_as old.stats
+    end
+
+    it 'does not share last and stats when a name is added to another group' do
+      old = with_history(node('r2', 'site-a'), 1)
+      @nodes.replace([old])
+      new = [node('r2', 'site-a'), node('r2', 'site-c')]
+      @nodes.send(:update_nodes, new)
+
+      _(new[0].stats).must_be_same_as old.stats
+      _(new[1].last).must_be_nil
+      _(new[1].stats).wont_be_same_as old.stats
+    end
+
+    it 'does not match the name of a new node with the IP address of an old node' do
+      old = with_history(node('r1', ip: '192.0.2.1'), 1)
+      @nodes.replace([old])
+      new = node('192.0.2.1')
+      @nodes.send(:update_nodes, [new])
+
+      _(new.last).must_be_nil
+      _(new.stats).wont_be_same_as old.stats
     end
   end
 

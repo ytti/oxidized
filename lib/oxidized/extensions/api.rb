@@ -32,8 +32,8 @@ module Oxidized
         # Methods taking a node name accept its IP address as well. When the
         # name exists in several groups (e.g. one device backed up at two
         # sites), group selects the node: a group name, nil for the node without
-        # group, or :any (default). With :any, AmbiguousNode is raised when the
-        # name exists in several groups.
+        # group, or :any (default). AmbiguousNode is raised when the name or IP
+        # address matches several nodes.
 
         # @return [Array<Hash>] all nodes
         def nodes

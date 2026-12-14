@@ -192,7 +192,7 @@ describe Oxidized::Extensions::API do
 
     it 'raises AmbiguousNode without group' do
       err = _(-> { api.stored_config('node1') }).must_raise Oxidized::AmbiguousNode
-      _(err.message).must_equal %('node1' exists in several groups ("grp", "site-b"), specify the group)
+      _(err.message).must_equal %('node1' matches several nodes (grp/node1, site-b/node1), specify the name and group)
       _(-> { api.node('node1') }).must_raise Oxidized::AmbiguousNode
       _(-> { api.stored_versions('node1') }).must_raise Oxidized::AmbiguousNode
     end

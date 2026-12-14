@@ -42,6 +42,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 
 ### Fixed
 - nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
+- nodes: when reloading the node list, a node keeps the last job and the statistics of the node with the same name and group, instead of those of the first node with the same name or IP address. A node whose group changed starts without them (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)

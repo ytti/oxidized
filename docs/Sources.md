@@ -3,6 +3,10 @@
 Note: in all sources, the map attribute `name` is mandatory. It is used to identify the node and
 for example choose the filename for the configuration output.
 
+A node is identified by its full name: `group/name`, or `name` for a node without group. The full
+name must be unique. The name alone does not need to be: the same name may exist in several groups,
+e.g. a device backed up at two sites. Neither does the IP address: several nodes may share one.
+
 ## Source: CSV
 
 One line per device, colon separated. If `ip` isn't present, a DNS lookup will be done against `name`.  For large installations, setting `ip` will dramatically reduce startup time.

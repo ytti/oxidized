@@ -122,11 +122,14 @@ the exceptions listed below, `Oxidized::VERSION` and SemanticLogger
 (e.g. `Nodes`, `Node`, `Node::Stats`, outputs, `Oxidized.config`) are internal and
 may change in any release without deprecation.
 
-Methods taking a node `name` accept its IP address as well. The same name may
-exist in several groups, e.g. a device backed up at two sites: `group` then
+A node is identified by its full name (`group/name`, or `name` for a node
+without group), which is unique; neither the name nor the IP address needs to
+be. Methods taking a node `name` accept its IP address as well. The same name
+may exist in several groups, e.g. a device backed up at two sites: `group` then
 selects the node. It is a group name, `nil` for the node without a group, or
-`:any` (the default) for any group; with `:any`, `Oxidized::AmbiguousNode` is
-raised when the name exists in several groups.
+`:any` (the default) for any group. `Oxidized::AmbiguousNode` is raised when
+the name or IP address matches several nodes, e.g. a name in several groups
+with `:any`.
 
 ### `nodes`
 
@@ -179,7 +182,7 @@ Reloads all nodes from the source.
 ### Exceptions
 
 * `Oxidized::NodeNotFound`: unknown node
-* `Oxidized::AmbiguousNode`: the name exists in several groups and `group` is `:any`
+* `Oxidized::AmbiguousNode`: the name or IP address matches several nodes, e.g. a name in several groups and `group` is `:any`
 * `Oxidized::ConfigNotFound`: no configuration stored for the node
 * `Oxidized::VersionNotFound`: unknown version
 * `Oxidized::NotSupported`: the output of the node does not implement the method
