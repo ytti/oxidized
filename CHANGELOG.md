@@ -17,8 +17,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
 - enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
-- extensions: extensions register themselves with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. They receive their configuration as a Hash. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
-- extensions: `Oxidized::Extensions.register` requires the API version the extension was written for (`api_version:`). Oxidized warns when it is deprecated and refuses to start when it is not supported. See [docs/Ruby-API.md](docs/Ruby-API.md#api-version) (@robertcheramy)
+- extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 
 ### Changed
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
@@ -27,10 +26,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 - output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): share the common diff handling in the new base class `Oxidized::DiffHook`. ciscosparkdiff and xmppdiff no longer fail when the output cannot produce a diff, and all three log a warning instead of failing with outputs without diff support (file, http) (@robertcheramy)
-- outputs (git, gitcrypt, file): `fetch`, `version`, `get_version` and `get_diff` raise `Oxidized::ConfigNotFound`, `Oxidized::VersionNotFound` or `Oxidized::NotSupported` instead of returning `'node not found'`, `'version not found'`, `'no diffs'`, `'not supported'` or `nil`. The base class `Oxidized::Output::Output` raises `NotSupported` for the methods an output does not implement; output file raises it for `version` and `get_version` (@robertcheramy)
-- oxidized-web <= 0.19.0: for a node without a stored configuration, fetching the configuration with the output file returns `'node not found'` instead of an empty answer, as with the output git. The configuration search of oxidized-web may therefore match nodes without a stored configuration (@robertcheramy)
-- nodes: a node name may exist in several groups (e.g. one device backed up at two sites). Scheduling a node by name (e.g. "next" in oxidized-web) now schedules it in every group instead of only the first one, and a failed node is retried in its own group (@robertcheramy)
-- extensions: when `extensions.oxidized-web` is loaded (`load: true`), the deprecated configuration `rest` is ignored instead of taking precedence (@robertcheramy)
+- outputs: raise exceptions (`ConfigNotFound`, `VersionNotFound`, `NotSupported`) instead of returning error strings or `nil` (@robertcheramy)
 - docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated
@@ -41,8 +37,8 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
 - nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
-- nodes: when reloading the node list, a node keeps the last job and the statistics of the node with the same name and group, instead of those of the first node with the same name or IP address. A node whose group changed starts without them (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
