@@ -5,7 +5,7 @@ You can define an arbitrary number of hooks that subscribe to different events. 
 1. [Events](#events)
 2. Hook types
  * [exec](#hook-type-exec)
- * [githubrepo](#hook-type-githubrepo)
+ * [gitremote](#hook-type-gitremote)
  * [awssns](#hook-type-awssns)
  * [slackdiff](#hook-type-slackdiff)
  * [ciscosparkdiff](#ciscosparkdiff)
@@ -107,10 +107,15 @@ hooks:
     cmd: '/usr/bin/echo -e "Subject: [Oxidized] Error on node $OX_NODE_NAME \n\nThe device $OX_NODE_NAME has not been backed-up, reason: \n\n$OX_EVENT: $OX_ERR_REASON" | msmtp destination@domain.com'
 ```
 
-## Hook type: githubrepo
+## Hook type: gitremote
 
-The `githubrepo` hook executes a `git push` to a configured `remote_repo` when
-the specified event is triggered.
+The `gitremote` hook executes a `git push` to a configured `remote_repo` when
+the specified event is triggered. The remote can be any git server (GitHub,
+GitLab, Gitea, ...).
+
+The hook was called `githubrepo` before; this name is
+[deprecated](Deprecated.md#hook-type-githubrepo). Replace `type: githubrepo`
+with `type: gitremote` in your configuration, no other change is needed.
 
 ### Configuration keys
 
@@ -148,7 +153,7 @@ Choose one of the following methods:
 ```yaml
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events: [post_store]
     remote_repo: git@git.intranet:oxidized/test.git
     username: user
@@ -160,7 +165,7 @@ hooks:
 ```yaml
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events: [post_store]
     remote_repo: git@git.intranet:oxidized/test.git
     publickey: /root/.ssh/id_rsa.pub
@@ -173,7 +178,7 @@ hooks:
 ```yaml
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events: [post_store]
     remote_repo: git@git.intranet:oxidized/test.git
 ```
@@ -190,7 +195,7 @@ Each entry can be either a plain URL string:
 ```yaml
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events: [post_store]
     remote_repo:
       routers: git@git.intranet:oxidized/routers.git
@@ -203,7 +208,7 @@ hooks:
 ```yaml
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events: [post_store]
     remote_repo:
       routers:
@@ -255,7 +260,7 @@ hook pushes them.
 
 ### Custom branch name
 
-The `githubrepo` hook uses the branch name from the
+The `gitremote` hook uses the branch name from the
 [git output](Outputs.md#output-git) as the remote branch name. When the
 repository is first created, Oxidized uses the default branch name from
 `git config --global init.defaultBranch`. The default is `master`.

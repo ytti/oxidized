@@ -21,6 +21,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 
 ### Changed
+- hooks: rename the hook type `githubrepo` to `gitremote`, as it works with any git server. `githubrepo` is deprecated and logs a warning, see [docs/Deprecated.md](docs/Deprecated.md#hook-type-githubrepo). Fixes #3835 (@robertcheramy)
 - apcaos: "Next Battery Replacement Date" is no longer a significant change (@robertcheramy)
 - githubrepo: no longer fetches and merges the remote before pushing. The local repository is the source of truth; if the remote has commits missing locally, the push is rejected and an error is logged. See [docs/Hooks.md](docs/Hooks.md#one-oxidized-instance-per-remote-repository) (@robertcheramy)
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)

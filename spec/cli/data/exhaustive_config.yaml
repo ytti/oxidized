@@ -85,7 +85,7 @@ logger:
   - type: stdout
 hooks:
   push_to_remote:
-    type: githubrepo
+    type: gitremote
     events:
     - post_store
     remote_repo: oxidized@localhost:oxidized.git
