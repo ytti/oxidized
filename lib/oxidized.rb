@@ -14,13 +14,16 @@ module Oxidized
   require 'oxidized/config/vars'
   require 'oxidized/worker'
   require 'oxidized/nodes'
+  require 'oxidized/extensions'
   require 'oxidized/manager'
   require 'oxidized/hook'
   require 'oxidized/signals'
   require 'oxidized/core'
   require 'oxidized/logger'
 
+  # loads the configuration on first use if it hasn't been loaded or set yet
   def self.asetus
+    Config.load unless config_loaded?
     @@asetus
   end
 
@@ -30,5 +33,10 @@ module Oxidized
 
   def self.config
     asetus.cfg
+  end
+
+  # true once the configuration has been loaded or set
+  def self.config_loaded?
+    class_variable_defined?(:@@asetus)
   end
 end

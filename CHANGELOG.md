@@ -6,16 +6,55 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Release Notes
+Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. Re-tagging and scrubbing for display is done by consumers such as oxidized-web, which is now required in version 0.19.0 or later.
+
+Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
+
 ### Added
+- srlinux: add Nokia SR Linux support (@ohai89)
+- refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
+- refinements: add `String#keep_blocks` and `String#reject_blocks` to keep or remove specific configuration blocks (@robertcheramy)
+- sofinet: new model for Sofinet SOFOS switches (@torshhh)
+- itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
+- enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
+- extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 - ssh, scp: `username` and `password` accept a list; the next pair is tried only when the device rejects the previous one (@kamahat)
 
 ### Changed
+- hooks: rename the hook type `githubrepo` to `gitremote`, as it works with any git server. `githubrepo` is deprecated and logs a warning, see [docs/Deprecated.md](docs/Deprecated.md#hook-type-githubrepo). Fixes #3835 (@robertcheramy)
+- apcaos: "Next Battery Replacement Date" is no longer a significant change (@robertcheramy)
+- githubrepo: no longer fetches and merges the remote before pushing. The local repository is the source of truth; if the remote has commits missing locally, the push is rejected and an error is logged. See [docs/Hooks.md](docs/Hooks.md#one-oxidized-instance-per-remote-repository) (@robertcheramy)
+- core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
+- Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
+- ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
+- output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff): share the common diff handling in the new base class `Oxidized::DiffHook`. ciscosparkdiff and xmppdiff no longer fail when the output cannot produce a diff, and all three log a warning instead of failing with outputs without diff support (file, http) (@robertcheramy)
+- outputs: raise exceptions (`ConfigNotFound`, `VersionNotFound`, `NotSupported`) instead of returning error strings or `nil` (@robertcheramy)
+- docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated
+- extensions: passing the internal node list (`Nodes`) to extensions, used by oxidized-web <= 0.19.0, is deprecated and planned to be removed in June 2027. See [docs/Deprecated.md](docs/Deprecated.md#extensions-receiving-nodes-oxidized-web--0190) (@robertcheramy)
+- output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
 
 ### Removed
+- Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
 
 ### Fixed
+- nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
+- nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
+- hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
+- nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
+- device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
+- tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)
+- output/gitcrypt: lock the repository again after listing the versions of a node, and do not try to lock it when it cannot be opened (@robertcheramy)
+- output/gitcrypt: serialize unlocking and locking across threads, so that a lock from one thread (e.g. oxidized-web listing versions) cannot cause a configuration to be committed unencrypted (@robertcheramy)
+- output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
+- output/gitcrypt: `get_version` returns the decrypted configuration instead of the encrypted blob (@robertcheramy)
+- enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
+- config: `Oxidized.config` loads the configuration on first use instead of failing with `uninitialized class variable @@asetus in Oxidized` when `Oxidized::Config.load` has not been called, e.g. when Oxidized is used as a library by oxidized-script. `Oxidized.config_loaded?` tells whether it has been loaded (@nickhilliard)
+- stats: keep at most `stats.history_size` jobs per status instead of one more (@robertcheramy)
 - nodes: a reload of the source keeps the error and the credentials position of the last run, not only its stats (@kamahat)
 
 ### Security
@@ -58,7 +97,6 @@ net-ssh >= 8.1 changed how RSA keys are offered, which may break public key auth
 
 ### Added
 - device2yaml: add port option (@systeembeheerder)
-- itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
 - vrp: add simulation data for Huawei YunShan OS with VRP model (@systeembeheerder)
 - iosxr: add show vesion (@Mascherus, @systeembeheerder)
 - cnos: remove transceiver DDM data (@freddy36)
@@ -142,6 +180,7 @@ net-ssh >= 8.1 changed how RSA keys are offered, which may break public key auth
 - procurve: hide the SNMP community on `snmp-server host <ip> community "<name>"` lines (@thanegill)
 - procurve: hide local user password hashes (`password ... sha1 "<hash>"`) when remove_secret is true (@thanegill)
 - debug logs no longer contain the node password, sensitive vars (e.g. `enable`) and the HTTP Authorization header (basic auth credentials, API tokens). The new `Oxidized::Redact` module hides them, using the same patterns as `oxidized --support` (@robertcheramy)
+- itmgos: hide NTP authentication keys when `remove_secret` is set. Their command ends in the key format, not in the secret's name, so the key was left in the stored configuration (@ryanhoggpm)
 
 ## [0.37.0 - 2026-05-20]
 ### Added

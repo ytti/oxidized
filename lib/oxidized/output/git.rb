@@ -78,8 +78,8 @@ module Oxidized
         repo, path = yield_repo_and_path(node, group)
         repo = Rugged::Repository.new repo
         repo.blob_at(repo.head.target_id, path).content
-      rescue StandardError
-        'node not found'
+      rescue StandardError => e
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash of all oid revisions for the given node, and the date of
@@ -89,8 +89,8 @@ module Oxidized
       def version(node, group)
         repo_path, node_path = yield_repo_and_path(node, group)
         self.class.hash_list(node_path, repo_path)
-      rescue StandardError
-        'node not found'
+      rescue StandardError => e
+        raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give the blob of a specific revision
@@ -98,8 +98,8 @@ module Oxidized
         repo, path = yield_repo_and_path(node, group)
         repo = Rugged::Repository.new repo
         repo.blob_at(oid, path).content
-      rescue StandardError
-        'version not found'
+      rescue StandardError => e
+        raise VersionNotFound, "#{e.message} [#{e.class}]"
       end
 
       # give a hash with the patch of a diff between 2 revision and the stats (added and deleted lines)
@@ -113,8 +113,8 @@ module Oxidized
         diff = repo.diff(commit_old, commit, paths: [path], disable_pathspec_match: true)
         _files, additions, deletions = diff.stat
         { patch: diff.patch, stat: [additions, deletions] }
-      rescue StandardError
-        'no diffs'
+      rescue StandardError => e
+        raise VersionNotFound, "#{e.message} [#{e.class}]"
       end
 
       # Return the list of oids for node_path in the repository repo_path
@@ -301,7 +301,7 @@ module Oxidized
       # Uploads data into file in the repository repo
       #
       # The index is rebuilt from HEAD, as HEAD may have been changed without
-      # updating the index (e.g. by the githubrepo hook). It is still written
+      # updating the index (e.g. by git reset --soft). It is still written
       # to disk, so that older versions of Oxidized do not use a stale index.
       def update_repo(repo, file, data) # rubocop:disable Naming/PredicateMethod
         oid_old = repo.blob_at(repo.head.target_id, file) rescue nil

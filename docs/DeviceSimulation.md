@@ -36,6 +36,8 @@ their outputs.
 The outputs are multiline and use YAML block scalars (`|`), with the trailing \n
 removed (`-` after `|`). The outputs include the echo of the given command and
 the next prompt. Escape characters are coded in Ruby style (\n, \r...).
+As the block scalar strips trailing newlines, an output ending with a newline
+(typical in SSH exec mode) is coded with \n at the end of its last line.
 
 Here is a shortened example of a YAML file:
 ```yaml

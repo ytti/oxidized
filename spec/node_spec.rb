@@ -36,6 +36,15 @@ describe Oxidized::Node do
     it 'should resolve timeout, from node source' do
       _(@node.timeout).must_equal 42
     end
+    it 'should remove the prefix length from ip' do
+      node = Oxidized::Node.new(name: 'rtr01', ip: '192.0.2.1/24', model: 'junos')
+      _(node.ip).must_equal '192.0.2.1'
+    end
+    it 'should normalize an empty group to nil' do
+      node = Oxidized::Node.new(name: 'sw2', ip: '192.0.2.2', model: 'junos', group: '')
+      _(node.group).must_be_nil
+      _(node.serialize[:full_name]).must_equal 'sw2'
+    end
   end
 
   describe '#run' do

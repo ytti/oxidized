@@ -58,7 +58,7 @@ module Oxidized
             end
       return false unless out
 
-      out = out.b unless Oxidized.config.input.utf8_encoded?
+      out = out.b if out.is_a?(String)
       self.class.cmds[:all].each do |all_block|
         out = instance_exec out, string, &all_block
       end
@@ -131,9 +131,12 @@ module Oxidized
 
     def expects(data)
       self.class.expects.each do |re, cb|
-        if data.match re
-          data = cb.arity == 2 ? instance_exec([data, re], &cb) : instance_exec(data, &cb)
-        end
+        next unless data.match re
+
+        data = cb.arity == 2 ? instance_exec([data, re], &cb) : instance_exec(data, &cb)
+        # Callbacks often return a literal like "", which is frozen or
+        # warns on modification. Inputs append new data to the result.
+        data = String.new(data, encoding: Encoding::BINARY)
       end
       data
     end
@@ -213,8 +216,11 @@ module Oxidized
       output = String.new('') unless output.instance_of?(String)
       # Model blocks may return (chilled) string literals, e.g.
       # cmd 'config global' do ''; end
-      # process_cmd sets instance variables, so the string must be mutable
-      output = +output
+      # process_cmd sets instance variables, so the string must be mutable.
+      # Tag it as binary (ASCII-8BIT), as device output is raw bytes of unknown
+      # encoding. Do not use String#b: it drops the instance variables
+      # (type, name) set in the block.
+      output = (+output).force_encoding(Encoding::BINARY)
       output.process_cmd(name)
       output
     end

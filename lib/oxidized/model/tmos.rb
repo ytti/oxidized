@@ -43,9 +43,7 @@ class TMOS < Oxidized::Model
   cmd('/bin/ls --full-time --color=never /config/ssl/ssl.key') { |cfg| comment cfg }
 
   cmd 'tmsh -q show running-config sys db all-properties' do |cfg|
-    cfg.gsub!(/sys db configsync.localconfigtime {[^}]+}/m, '')
-    cfg.gsub!(/sys db gtm.configtime {[^}]+}/m, '')
-    cfg.gsub!(/sys db ltm.configtime {[^}]+}/m, '')
+    cfg = cfg.gsub_blocks(/^sys db (configsync\.localconfigtime|gtm\.configtime|ltm\.configtime) /) { nil }
     comment cfg
   end
 
@@ -57,12 +55,21 @@ class TMOS < Oxidized::Model
     exec true # don't run shell, run each command in exec channel
   end
 
-  # tmsh objects (sys file ssl-cert, ifile, data-group...) carry a checksum,
-  # revision, size and create/update time and author, which change without any
-  # configuration change
+  # tmsh file objects carry a checksum, revision, size and create/update time
+  # and author, which change without any configuration change
+  METADATA_OBJECTS = /^[ \t]*((sys|ltm) ifile|sys file|cm cert|cm key|ltm data-group external) /
+  METADATA_LINES = [
+    /^[ \t]*checksum SHA1:/,
+    /^[ \t]*revision /,
+    /^[ \t]*size /,
+    /^[ \t]*create-time\b/,
+    /^[ \t]*last-update-time\b/,
+    /^[ \t]*updated-by\b/,
+    /^[ \t]*created-by\b/,
+    /\brevision[ \t]+\d+[ \t]*\r?$/
+  ].freeze
+
   def strip_object_metadata(cfg)
-    cfg.gsub!(/^[ \t]*(checksum SHA1:|revision |size |create-time|last-update-time|updated-by|created-by)\b.*\n/, '')
-    cfg.gsub!(/^.*\brevision[ \t]+\d+[ \t]*\r?\n/, '')
-    cfg
+    cfg.gsub_blocks(METADATA_OBJECTS) { |block| block.reject_lines METADATA_LINES }
   end
 end

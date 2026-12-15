@@ -282,6 +282,7 @@ sys crypto key example.com {
 }
 sys disk logical-disk HD1 {
     mode mixed
+    size 77824
     vg-free 28388
     vg-in-use 49224
 }

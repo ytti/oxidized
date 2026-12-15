@@ -8,7 +8,7 @@ module Oxidized
       end
 
       def type_to_str(want_type)
-        type(want_type).map { |out| out }.join
+        type(want_type).map(&:b).join
       end
 
       def <<(output)

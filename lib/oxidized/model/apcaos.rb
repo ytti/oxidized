@@ -10,6 +10,10 @@ class ApcAos < Oxidized::Model
     cfg.gsub("\r", "")
   end
 
+  cmd :significant_changes do |cfg|
+    cfg.reject_lines [/^; Next Battery Replacement Date: /]
+  end
+
   cmd 'about', input: :ssh do |cfg|
     cfg = clean(cfg)
     cfg = cfg.reject_lines [/^Management Uptime: /, /^Date: /, /^Time: /]

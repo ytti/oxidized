@@ -24,6 +24,27 @@ Core concepts:
   list comes from (`csv`, `sql`, `http`, ...).
 - **Node / Nodes / Job / Worker** ([lib/oxidized/](lib/oxidized/)) – the
   scheduling and execution core.
+- **Extensions** ([lib/oxidized/extensions.rb](lib/oxidized/extensions.rb),
+  [lib/oxidized/extensions/](lib/oxidized/extensions/)) – registry and loader
+  for extensions such as oxidized-web. Extensions access Oxidized only through
+  `Oxidized::Extensions::API`; when adding methods to it,
+  increase `API::VERSION` and document them in
+  [docs/Ruby-API.md](docs/Ruby-API.md#extensions).
+
+## Downstream projects
+
+Do not break projects that build on Oxidized:
+
+- [oxidized-web](https://github.com/ytti/oxidized-web) – uses
+  `Oxidized::Extensions::API`; oxidized-web <= 0.19.0 still uses the internal
+  `Nodes`, `Node` and `Node::Stats` (e.g. `node.serialize`, `stats.get`).
+- [oxidized-script](https://github.com/ytti/oxidized-script) – uses Oxidized
+  as a library, not through the extensions API: `Config.load`,
+  `Oxidized.config`, `Manager`, `HookManager`, `Nodes`, `Node` (`auth`,
+  `vars`, `input`, `model`) and the model/input connection methods.
+
+When changing these internals, check the impact on both projects and mention
+it in the pull request.
 
 ## Environment & common commands
 
@@ -90,6 +111,14 @@ Notes:
   inheriting from `Oxidized::Model` (or from another model such as `Defacto`).
 - Prefer extending existing behaviour with the DSL (`cmd`, `pre`/`post`,
   `prompt`, `comment`, `cfg`, `macro`) over ad-hoc Ruby.
+- Process command output with the `String` refinements
+  ([docs/Ruby-API.md](docs/Ruby-API.md#refinements), `using Refinements`):
+  `cut_head`/`cut_tail`/`cut_both`, `keep_lines`, `reject_lines`,
+  `rstrip_lines`, `gsub_blocks`, `keep_blocks`, `reject_blocks`. Do not
+  hand-roll the same logic with `each_line`, `grep`, `scan` or multi-line
+  regular expressions.
+- These rules also apply to custom models outside the repository (e.g. in
+  `~/.config/oxidized/model/`) that a user asks you to write.
 - When adding a new model, add it to
   [docs/Supported-OS-Types.md](docs/Supported-OS-Types.md).
 

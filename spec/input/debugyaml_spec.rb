@@ -88,6 +88,46 @@ describe Oxidized::DebugYAML do
     end
   end
 
+  it 'keeps trailing newlines and newlines between chunks' do
+    Dir.mktmpdir do |dir|
+      logfile = File.join(dir, 'debug.yaml')
+      Oxidized::DebugYAML.any_instance.expects(:logfile).returns(logfile)
+      yaml = Oxidized::DebugYAML.new('yaml', @node, 'ssh')
+
+      yaml.send_data("show version")
+      yaml.receive_data("line 1\n")
+      yaml.receive_data("line 2\n")
+      yaml.send_data("show config")
+      yaml.receive_data("a\nb\n\n")
+      yaml.send_data("exit")
+      yaml.receive_data("bye\n")
+      yaml.close
+
+      expected =
+        "---\n" \
+        "init_prompt: |-\n" \
+        "\n" \
+        "commands:\n" \
+        "  - \"show version\": |-\n" \
+        "      line 1\n" \
+        "      line 2\\n\n" \
+        "  - \"show config\": |-\n" \
+        "      a\n" \
+        "      b\n" \
+        "      \\n\n" \
+        "  - \"exit\": |-\n" \
+        "      bye\\n"
+
+      result = File.read(logfile)
+      parsed = YAML.safe_load(result)
+
+      _(result).must_equal(expected)
+      _(interpolate_yaml(parsed['commands'][0]["show version"])).must_equal "line 1\nline 2\n"
+      _(interpolate_yaml(parsed['commands'][1]["show config"])).must_equal "a\nb\n\n"
+      _(interpolate_yaml(parsed['commands'][2]["exit"])).must_equal "bye\n"
+    end
+  end
+
   it 'saves anything received' do
     Dir.mktmpdir do |dir|
       logfile = File.join(dir, 'debug.yaml')

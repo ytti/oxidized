@@ -1,4 +1,5 @@
 require_relative '../spec_helper'
+require 'oxidized/model/apcaos'
 
 describe 'Model apc_aos' do
   before(:each) do
@@ -45,5 +46,14 @@ describe 'Model apc_aos' do
     output = File.read('spec/model/data/apcaos#SMT750IC_v2.5.0.8#custom_output.txt')
     _(status).must_equal :success
     _(result.to_cfg).must_equal output
+  end
+
+  it "ignores the next battery replacement date for significant changes" do
+    output = File.read('spec/model/data/apcaos#SMT750IC_v2.5.0.8#custom_output.txt')
+    changes = ApcAos.new.significant_changes output
+
+    _(output).must_include "; Next Battery Replacement Date: 07/01/2027\n"
+    _(changes).wont_include "Next Battery Replacement Date"
+    _(changes).must_include "; Battery Health: Battery Life OK\n"
   end
 end

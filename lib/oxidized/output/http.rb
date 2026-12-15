@@ -63,7 +63,7 @@ module Oxidized
           'email'  => opt[:email],
           'group'  => opt[:group],
           'node'   => node,
-          'config' => outputs.to_cfg
+          'config' => outputs.to_cfg.force_encoding(Encoding::UTF_8).scrub
           # actually we need to also iterate outputs, for other types like in gitlab.
           # But most people don't use 'type' functionality.
         )

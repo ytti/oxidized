@@ -1,11 +1,36 @@
 require 'simplecov'
+SimpleCov.command_name 'Minitest'
 SimpleCov.start
 
 require 'minitest/autorun'
 require 'mocha/minitest'
+require 'tmpdir'
+require 'fileutils'
+
+# Oxidized.config loads the configuration on first use. Point it to an empty
+# temporary directory, so a test which forgets to set Oxidized.asetus can
+# neither read nor create the developer's ~/.config/oxidized.
+# This must happen before 'oxidized' is required, as Config::ROOT is set then.
+OXIDIZED_TEST_HOME = Dir.mktmpdir('oxidized-spec')
+ENV['OXIDIZED_HOME'] = OXIDIZED_TEST_HOME
+ENV.delete('OXIDIZED_LOGS')
+Minitest.after_run { FileUtils.remove_entry(OXIDIZED_TEST_HOME) }
 require 'oxidized'
 
 Oxidized.mgr = Oxidized::Manager.new
+
+# Start every test without a configuration and without a configuration file,
+# so a test which forgets to set Oxidized.asetus fails with Oxidized::NoConfig,
+# regardless of the test order.
+module ResetOxidizedConfig
+  def before_setup
+    Oxidized.remove_class_variable(:@@asetus) if Oxidized.config_loaded?
+    FileUtils.rm_f(File.join(OXIDIZED_TEST_HOME, 'config'))
+    super
+  end
+end
+Minitest::Test.include ResetOxidizedConfig
+
 # The default log level is :info; uncomment & adapt to set another log level in the tests
 # SemanticLogger.default_level = :debug
 SemanticLogger.add_appender(io: $stderr)

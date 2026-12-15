@@ -170,11 +170,11 @@ describe Oxidized::Output::Git do
       @git.store(node, outputs, msg: "update #{node}")
     end
 
-    it 'keeps changes merged into HEAD without updating the index (githubrepo hook)' do
+    it 'keeps changes made to HEAD without updating the index' do
       store('node1', "node1 v1\n")
       store('node2', "node2 v1\n")
 
-      # Merge an upstream change like Hook::GithubRepo#fetch_and_merge_remote
+      # Change HEAD without updating the index, e.g. a merge done with git
       repo = Rugged::Repository.new(@repo_path)
       base = repo.head.target
       index = Rugged::Index.new
@@ -261,9 +261,9 @@ describe Oxidized::Output::Git do
       _(git.version(node8, 'group2').length).must_equal 1
     end
 
-    it 'returns "node not found" when the repository does not exist' do
+    it 'raises ConfigNotFound when the repository does not exist' do
       node = stub(repo: File.join(@tmpdir, 'missing.git'), name: 'node1')
-      _(Oxidized::Output::Git.new.version(node, nil)).must_equal 'node not found'
+      _(-> { Oxidized::Output::Git.new.version(node, nil) }).must_raise Oxidized::ConfigNotFound
     end
   end
 
@@ -292,14 +292,15 @@ describe Oxidized::Output::Git do
       end
     end
 
-    it 'returns "no diffs" when the commit does not exist' do
+    it 'raises VersionNotFound when the commit does not exist' do
       commit_files(@repo, { 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil)).must_equal 'no diffs'
+      err = _(-> { @git.get_diff(@node1, 'grp', 'deadbeef' * 5, nil) }).must_raise Oxidized::VersionNotFound
+      _(err.message).must_include 'Rugged::OdbError'
     end
 
-    it 'returns "no diffs" when oid2 does not exist' do
+    it 'raises VersionNotFound when oid2 does not exist' do
       oid = commit_files(@repo, { 'grp/node1' => "a\n" })
-      _(@git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5)).must_equal 'no diffs'
+      _(-> { @git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5) }).must_raise Oxidized::VersionNotFound
     end
   end
 

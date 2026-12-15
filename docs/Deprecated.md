@@ -12,6 +12,9 @@ Please migrate to the replacement before the planned removal.
 | [Configuration `log` and `use_syslog`](#configuration-log-and-use_syslog)    | 0.34.0 | April 2027 | `logger`                         |
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
 | [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
+| [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
+| [Hook type `githubrepo`](#hook-type-githubrepo) | unreleased | December 2027 | Hook type `gitremote`                                  |
+| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | June 2027 | `Oxidized::Extensions::API` |
 | [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
 ## Ruby 3.0 and Ruby 3.1
@@ -66,15 +69,25 @@ resolve an older version on these Rubies:
 | Gem       | Constraint | Ruby 3.0 and 3.1 | Newer versions need             |
 |-----------|------------|------------------|---------------------------------|
 | simplecov | `>= 0.22`  | 0.22             | Ruby >= 3.2 (1.0), >= 3.3 (1.3) |
+| git       | `>= 2.0`   | 3.1              | Ruby >= 3.2 (5.4), >= 3.3 (6.0) |
 
 When Ruby 3.0 and 3.1 are removed, tighten these constraints again (e.g.
 simplecov `~> 1.0`; versions >= 1.3 also drop Ruby 3.2).
 
+### ruby-git compatibility in `output/gitcrypt`
+The replacements for the ruby-git APIs removed in 6.0 (`config_set`,
+`status_info`, `Log#execute`) need ruby-git >= 5.4, which requires Ruby >= 3.2.
+`lib/oxidized/output/gitcrypt.rb` therefore uses them when available and falls
+back to the old calls (`config`, `status`, `Log#each`/`first`) otherwise. When
+Ruby 3.0 and 3.1 are removed, drop the fallbacks (`git_config`, `changed?` and
+`commits`), call the new API directly and set the `git` constraint to `>= 5.4`.
+
 ## Configuration `rest`
 The old syntax `rest: 127.0.0.1:8888/prefix` to configure oxidized-web has been
 replaced by `extensions.oxidized-web`, which needs oxidized-web 0.16.0 or later.
-When `rest` is configured, Oxidized logs a warning and ignores
-`extensions.oxidized-web`.
+When `rest` is configured, Oxidized logs a warning. If `extensions.oxidized-web`
+is loaded (`load: true`), `rest` is ignored; otherwise oxidized-web is started
+with the configuration of `rest`.
 
 See [Configuration](Configuration.md#oxidized-web-restful-api-and-web-interface).
 
@@ -98,6 +111,85 @@ The variable `fortios_autoupdate` of the model `fortigate` has been renamed to
 `fortigate_autoupdate`.
 
 See [Fortinet Model Notes](Model-Notes/Fortinet.md#autoupdate).
+
+## Output `gitcrypt`
+The output `gitcrypt` is deprecated, as its design does not fit Oxidized:
+- `git-crypt` decrypts the whole working tree on unlock and encrypts it again
+  on lock. Oxidized accesses the repository from several threads (workers,
+  oxidized-web), so every access has to be serialized with a global lock.
+- The configurations are readable in plain text in the working tree whenever
+  the repository is unlocked; the encryption only protects the commits, e.g.
+  in a pushed copy of the repository.
+- Encryption and decryption only work through the `git` and `git-crypt`
+  executables, so the output cannot use a Ruby library such as Rugged (used by
+  the output `git`) and has to call external commands.
+
+It is also apparently hardly used: in Oxidized 0.38.1 and earlier, `fetch`
+returned the lock status instead of the configuration, and `get_version`
+(showing an old version in oxidized-web) returned the encrypted content. A
+report about these symptoms from 2019
+([#1714](https://github.com/ytti/oxidized/issues/1714)) remained unanswered;
+its author switched to the output `git` on an encrypted file system.
+
+Oxidized logs a warning at startup when it is used.
+
+Use the output [`git`](Outputs.md#output-git) instead. If the configurations
+must be encrypted at rest, store the repository on an encrypted file system.
+
+The history of an existing gitcrypt repository cannot be read by the output
+`git`, as its blobs are encrypted. Start a new repository with the output
+`git` and keep the old one as an archive; it can still be read with
+`git-crypt unlock` and `git log`/`git show`.
+
+When the output is removed, also remove:
+- `lib/oxidized/output/gitcrypt.rb` and `spec/output/gitcrypt_spec.rb`
+- the development dependency on `git` in `oxidized.gemspec`
+- the section "Output: Git-Crypt" in [Outputs](Outputs.md#output-git-crypt)
+- in `README.md`, the entry in the table of contents and the mentions of
+  GIT-Crypt in the description of the outputs
+- the mention of gitcrypt in the `slackdiff` section of [Hooks](Hooks.md)
+- in this file, the section
+  [ruby-git compatibility in `output/gitcrypt`](#ruby-git-compatibility-in-outputgitcrypt)
+  and the row `git` in
+  [Development dependencies held back](#development-dependencies-held-back)
+
+## Hook type `githubrepo`
+The hook type `githubrepo` has been renamed to `gitremote`, as it pushes to
+any git server, not only to GitHub
+([#3835](https://github.com/ytti/oxidized/issues/3835)). The old name still
+works and logs a warning when the hook is configured.
+
+Replace `type: githubrepo` with `type: gitremote` in the `hooks` section of
+your configuration; the configuration keys are unchanged. See
+[Hook type: gitremote](Hooks.md#hook-type-gitremote).
+
+When the old name is removed, also remove `lib/oxidized/hook/githubrepo.rb`,
+`spec/hook/githubrepo_spec.rb` and the test for `githubrepo` in
+`spec/manager_spec.rb`.
+
+## Extensions receiving `Nodes` (oxidized-web <= 0.19.0)
+Up to oxidized-web 0.19.0, Oxidized passed its internal node list (`Nodes`)
+to oxidized-web (`Oxidized::API::Web.new(nodes, configuration)`). oxidized-web
+called methods of `Nodes` and read internal objects such as `Node::Stats`,
+so any change to these internals could break it.
+
+Extensions now register themselves with `Oxidized::Extensions.register` and
+use [`Oxidized::Extensions::API`](Ruby-API.md#extensions),
+which returns plain data and raises exceptions instead of returning error
+strings. An oxidized-web version that does not register itself still works,
+but Oxidized logs a warning at startup. Update oxidized-web to a version using
+`Oxidized::Extensions::API`.
+
+On the legacy path, fetching the configuration of a node without a stored
+configuration returns `'node not found'` for every output, including the
+output file, which used to return `nil`. The configuration search of
+oxidized-web <= 0.19.0 may therefore match the text `node not found`.
+
+When the legacy path is removed, also remove:
+- the legacy path in `Extensions.load` (`legacy_web`) and
+  `Extensions::API.legacy_nodes`
+- the deprecated methods `Nodes#show`, `#fetch`, `#version`, `#get_version`
+  and `#get_diff` and their tests in `spec/nodes_spec.rb`
 
 ## Model `supermicro`
 The model `supermicro` is a backward compatibility shim for the model

@@ -52,6 +52,38 @@ describe Oxidized::Source::HTTP do
     end
   end
 
+  describe '#load' do
+    it 'maps nested keys and ip from hosts_location' do
+      Oxidized.hooks = Oxidized::HookManager.new
+      Oxidized.config.source.http.url = 'https://localhost/api/devices'
+      Oxidized.config.source.http.hosts_location = 'data.devices'
+      Oxidized.config.source.http.map.name = 'hostname'
+      Oxidized.config.source.http.map.ip = 'primary_ip.address'
+      Oxidized.config.source.http.map.model = 'os'
+      Oxidized.config.source.http.map.group = 'location.name'
+
+      response = {
+        data: {
+          devices: [
+            {
+              hostname:   'rtr01',
+              primary_ip: { address: '192.0.2.1/24' },
+              os:         'ios',
+              location:   { name: 'dc1' }
+            }
+          ]
+        }
+      }.to_json
+
+      source = Oxidized::Source::HTTP.new
+      source.stubs(:read_http).returns(response)
+
+      _(source.load).must_equal [
+        { name: 'rtr01', ip: '192.0.2.1/24', model: 'ios', group: 'dc1' }
+      ]
+    end
+  end
+
   describe "#string_navigate_object" do
     h1 = {}
     h1["inventory"] = [{ "ip" => "10.10.10.10" }]
