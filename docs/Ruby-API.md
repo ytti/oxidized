@@ -176,7 +176,10 @@ Raises `NodeNotFound`, `AmbiguousNode`.
 
 ### `node_stats`
 
-Returns an Array of `{ name:, group:, counter:, history:, mtimes: }`.
+Returns an Array of `{ name:, group:, counter:, history:, mtimes: }`. `mtimes`
+contains the times of the last configuration changes (oldest first), empty when
+no change has been recorded yet. `mtimes` and the `history` of each status keep
+at most the last `stats.history_size` entries (default: 10).
 
 ### `stored_config(name, group: :any)`
 
