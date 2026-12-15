@@ -14,7 +14,7 @@ module Oxidized
           time:  job.time
         }
         @stats[job.status] ||= []
-        @stats[job.status].shift if @stats[job.status].size > @history_size
+        @stats[job.status].shift if @stats[job.status].size >= @history_size
         @stats[job.status].push stat
         @stats[:counter][job.status] += 1
       end
@@ -38,10 +38,11 @@ module Oxidized
       end
 
       def mtime
-        mtimes.last
+        mtimes.last || "unknown"
       end
 
-      # @return [Hash] deep copy of the counters, the job history per status and the mtimes
+      # @return [Hash] deep copy of the counters, the job history per status and
+      #   the mtimes (only the recorded ones, oldest first)
       def to_h
         history = @stats.except(:counter)
         {
@@ -54,14 +55,14 @@ module Oxidized
 
       def update_mtime
         @mtimes.push Time.now.utc
-        @mtimes.shift
+        @mtimes.shift if @mtimes.size > @history_size
       end
 
       private
 
       def initialize
         @history_size = Oxidized.config.stats.history_size? || MAX_STAT
-        @mtimes = Array.new(@history_size, "unknown")
+        @mtimes = []
         @stats  = {}
         @stats[:counter] = Hash.new 0
       end
