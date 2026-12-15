@@ -170,11 +170,11 @@ describe Oxidized::Output::Git do
       @git.store(node, outputs, msg: "update #{node}")
     end
 
-    it 'keeps changes merged into HEAD without updating the index (githubrepo hook)' do
+    it 'keeps changes made to HEAD without updating the index' do
       store('node1', "node1 v1\n")
       store('node2', "node2 v1\n")
 
-      # Merge an upstream change like Hook::GithubRepo#fetch_and_merge_remote
+      # Change HEAD without updating the index, e.g. a merge done with git
       repo = Rugged::Repository.new(@repo_path)
       base = repo.head.target
       index = Rugged::Index.new

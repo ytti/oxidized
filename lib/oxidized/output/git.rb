@@ -301,7 +301,7 @@ module Oxidized
       # Uploads data into file in the repository repo
       #
       # The index is rebuilt from HEAD, as HEAD may have been changed without
-      # updating the index (e.g. by the githubrepo hook). It is still written
+      # updating the index (e.g. by git reset --soft). It is still written
       # to disk, so that older versions of Oxidized do not use a stale index.
       def update_repo(repo, file, data) # rubocop:disable Naming/PredicateMethod
         oid_old = repo.blob_at(repo.head.target_id, file) rescue nil

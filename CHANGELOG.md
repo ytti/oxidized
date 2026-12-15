@@ -21,6 +21,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 
 ### Changed
 - apcaos: "Next Battery Replacement Date" is no longer a significant change
+- githubrepo: no longer fetches and merges the remote before pushing. The local repository is the source of truth; if the remote has commits missing locally, the push is rejected and an error is logged. See [docs/Hooks.md](docs/Hooks.md#one-oxidized-instance-per-remote-repository) (@robertcheramy)
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
 - Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
