@@ -272,7 +272,7 @@ If not, a quick way to solve it is to delete `~/.local/share/containers/`.
 Beware - this will delete **all** your containers!
 
 ### Store the ssh keys a remote git repository
-When you use the githubrepo hook to upload your configs to a remote git
+When you use the gitremote hook to upload your configs to a remote git
 repository, you have to store your ssh-key and the public keys of the remote
 server. Create a directory `~/oxidized-ssh` and map it to `/home/oxidized/.ssh`.
 

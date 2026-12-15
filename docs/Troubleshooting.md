@@ -1,7 +1,7 @@
 # Troubleshooting
 ## Table of contents
 1. [Connects but no/partial configuration collected](#oxidized-connects-to-a-supported-device-but-no-or-partial-configuration-is-collected)
-2. [No push to remote git repository](#oxidized-does-not-push-to-a-remote-git-repository-hook-githubrepo)
+2. [No push to remote git repository](#oxidized-does-not-push-to-a-remote-git-repository-hook-gitremote)
 3. [Git performance issues with large device counts](#git-performance-issues-with-large-device-counts)
 4. [Oxidized ignores the changes I made to its git repository](#oxidized-ignores-the-changes-i-made-to-its-git-repository)
 
@@ -73,7 +73,7 @@ Adapt the prompt regexp to be more conservative if necessary in a local model ov
 
 *We encourage you to submit a PR for any prompt issues you encounter.*
 
-## Oxidized does not push to a remote Git repository (hook githubrepo)
+## Oxidized does not push to a remote Git repository (hook gitremote)
 See Issue #2753
 
 You need to store the public SSH keys of the remote Git server to the ~/.ssh/known_hosts

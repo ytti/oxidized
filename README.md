@@ -56,7 +56,7 @@ Check out the [Oxidized TREX 2014 presentation](http://youtu.be/kBQ_CTUuqeU?t=3h
     * [Advanced Group Configuration](docs/Configuration.md#advanced-group-configuration)
     * [Hooks](docs/Hooks.md)
       * [Hook: exec](docs/Hooks.md#hook-type-exec)
-      * [Hook: githubrepo](docs/Hooks.md#hook-type-githubrepo)
+      * [Hook: gitremote](docs/Hooks.md#hook-type-gitremote)
       * [Hook: awssns](docs/Hooks.md#hook-type-awssns)
       * [Hook: slackdiff](docs/Hooks.md#hook-type-slackdiff)
       * [Hook: xmppdiff](docs/Hooks.md#hook-type-xmppdiff)

@@ -13,6 +13,7 @@ Please migrate to the replacement before the planned removal.
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
 | [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
 | [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
+| [Hook type `githubrepo`](#hook-type-githubrepo) | unreleased | December 2027 | Hook type `gitremote`                                  |
 | [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | June 2027 | `Oxidized::Extensions::API` |
 | [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
@@ -151,6 +152,20 @@ When the output is removed, also remove:
   [ruby-git compatibility in `output/gitcrypt`](#ruby-git-compatibility-in-outputgitcrypt)
   and the row `git` in
   [Development dependencies held back](#development-dependencies-held-back)
+
+## Hook type `githubrepo`
+The hook type `githubrepo` has been renamed to `gitremote`, as it pushes to
+any git server, not only to GitHub
+([#3835](https://github.com/ytti/oxidized/issues/3835)). The old name still
+works and logs a warning when the hook is configured.
+
+Replace `type: githubrepo` with `type: gitremote` in the `hooks` section of
+your configuration; the configuration keys are unchanged. See
+[Hook type: gitremote](Hooks.md#hook-type-gitremote).
+
+When the old name is removed, also remove `lib/oxidized/hook/githubrepo.rb`,
+`spec/hook/githubrepo_spec.rb` and the test for `githubrepo` in
+`spec/manager_spec.rb`.
 
 ## Extensions receiving `Nodes` (oxidized-web <= 0.19.0)
 Up to oxidized-web 0.19.0, Oxidized passed its internal node list (`Nodes`)
