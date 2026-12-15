@@ -146,6 +146,29 @@ use [reject_lines](Ruby-API.md#reject_lines):
   end
 ```
 
+### Process Configuration Blocks
+To change lines only within specific configuration blocks, use
+[gsub_blocks](Ruby-API.md#gsub_blocks). It replaces each block whose header
+line matches the Regexp with the return value of the given block:
+```ruby
+  cmd 'show running-config' do |cfg|
+    cfg.gsub_blocks(/^interface /) do |block|
+      block.reject_lines [/^ +last-change /]
+    end
+  end
+```
+
+To keep only specific blocks of a command output, use
+[keep_blocks](Ruby-API.md#keep_blocks); to remove them, use
+[reject_blocks](Ruby-API.md#reject_blocks):
+```ruby
+  cmd 'show license status' do |cfg|
+    comment cfg.keep_blocks(/^Registration:/)
+  end
+```
+
+See [gsub_blocks](Ruby-API.md#gsub_blocks) for bracket-style blocks.
+
 ### Handling 'enable' mode
 Some devices need to send an 'enable' command and an enable password.
 

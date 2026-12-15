@@ -14,13 +14,14 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 ### Added
 - srlinux: add Nokia SR Linux support (@ohai89)
 - refinements: add `String#gsub_blocks` to process IOS-style (indented) and bracket-style (`{`, `[`, `(`) configuration blocks (@robertcheramy)
+- refinements: add `String#keep_blocks` and `String#reject_blocks` to keep or remove specific configuration blocks (@robertcheramy)
 - sofinet: new model for Sofinet SOFOS switches (@torshhh)
 - itmgos: new model for Lantronix IT Management Gateway OS (SLC 8000, SLC 9000, EMG, SLB console servers), with simulation data and unit tests (@ryanhoggpm)
 - enterprise_sonic: add opt-in CONFIG_DB JSON collection with `config_db_backup: true` for Linux-shell logins.
 - extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 
 ### Changed
-- apcaos: "Next Battery Replacement Date" is no longer a significant change
+- apcaos: "Next Battery Replacement Date" is no longer a significant change (@robertcheramy)
 - githubrepo: no longer fetches and merges the remote before pushing. The local repository is the source of truth; if the remote has commits missing locally, the push is rejected and an error is logged. See [docs/Hooks.md](docs/Hooks.md#one-oxidized-instance-per-remote-repository) (@robertcheramy)
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
 - Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)

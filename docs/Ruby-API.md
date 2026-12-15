@@ -48,6 +48,8 @@ The following objects exist in Oxidized.
   - [reject_lines](#reject_lines)
   - [rstrip_lines](#rstrip_lines)
   - [gsub_blocks](#gsub_blocks)
+  - [keep_blocks](#keep_blocks)
+  - [reject_blocks](#reject_blocks)
 
 ## Configuration
 
@@ -725,7 +727,9 @@ trailing spaces that `comment` adds to empty lines (`"! "`):
 #### `gsub_blocks`
 Like `gsub` with a block, but works on configuration blocks: each block whose
 header line matches a Regexp is replaced with the result of the given block.
-Returns a new string.
+Returns a new string. Use this return value: the given block must return the
+replacement (e.g. an empty string to remove the block), not collect the blocks
+through side effects.
 
 A block consists of the header line and the following lines indented deeper
 than the header (IOS style). If the header ends with `{`, `[` or `(`, the block
@@ -748,5 +752,29 @@ as a whole: the blocks nested inside it are not matched again.
     cfg.gsub_blocks(/^\s*(sys file|cm cert|cm key) /) do |block|
       block.reject_lines [/^\s*revision /]
     end
+  end
+```
+
+#### `keep_blocks`
+Returns a new string with only the configuration blocks whose header line
+matches a Regexp; all other lines are removed. Blocks are defined as for
+[gsub_blocks](#gsub_blocks). A bracket-style block without a closing bracket is
+not a block and is removed.
+
+```ruby
+  cmd 'show license status' do |cfg|
+    cfg = cfg.keep_blocks(/^Registration:/)
+    comment cfg.reject_lines [/^\s+Next Renewal Attempt:/]
+  end
+```
+
+#### `reject_blocks`
+Returns a new string without the configuration blocks whose header line matches
+a Regexp. Blocks are defined as for [gsub_blocks](#gsub_blocks). A
+bracket-style block without a closing bracket is not a block and is kept.
+
+```ruby
+  cmd 'show running-config' do |cfg|
+    cfg.reject_blocks(/^crypto pki certificate chain /)
   end
 ```
