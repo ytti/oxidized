@@ -9,9 +9,6 @@ describe GithubRepo do
   let(:repo_head) { mock 'repo_head' }
   let(:repo) { mock 'repo' }
   let(:gr) { GithubRepo.new }
-  let(:local_branch) { mock 'local_branch' }
-  let(:remote_branch) { mock 'remote_branch' }
-  let(:repo_branches) { mock 'repo_branches' }
 
   before do
     Oxidized.asetus = Asetus.new
@@ -30,87 +27,6 @@ describe GithubRepo do
     end
   end
 
-  describe "#fetch_and_merge_remote" do
-    before(:each) do
-      Oxidized.config.hooks.github_repo_hook.remote_repo = 'git@github.com:username/foo.git'
-      repo_head.expects(:name).returns('refs/heads/master').twice
-      gr.cfg = Oxidized.config.hooks.github_repo_hook
-
-      # Call in fetch
-      repo.expects(:head).returns(repo_head)
-
-      # Calls in remote_branch(repo)
-      repo.expects(:head).returns(repo_head)
-      repo.expects(:branches).returns(repo_branches).twice
-      repo_branches.expects(:[]).with('refs/heads/master').returns(local_branch)
-      local_branch.expects(:name).returns('master')
-      repo_branches.expects(:[]).with('origin/master').returns(remote_branch)
-
-      # For merge_analysis
-      remote_branch.expects(:target_id).returns('111111')
-    end
-
-    it "should not try to merge when there is no need to" do
-      # Fetch returns without having fetched objects
-      repo.expects(:fetch).with('origin', ['refs/heads/master'], credentials: credentials).returns(Hash.new(0))
-
-      # No need to merge
-      repo.expects(:merge_analysis).with('111111').returns([:up_to_date])
-
-      _(gr.fetch_and_merge_remote(repo, credentials)).must_be_nil
-    end
-
-    describe "when there is update considering conflicts" do
-      let(:merge_index) { mock }
-
-      before(:each) do
-        # Fetch returns with having fetched objects
-        repo.expects(:fetch).with('origin', ['refs/heads/master'], credentials: credentials).returns(total_deltas: 1)
-
-        # SHA1 for merge - head and remote_branch
-        repo.expects(:head).returns(repo_head)
-        repo_head.expects(:target_id).returns('000000')
-        remote_branch.expects(:target_id).returns('111111')
-
-        # Need to merge
-        repo.expects(:merge_analysis).with('111111').returns([:normal])
-
-        # log message that we need to merge
-        remote_branch.expects(:name).returns('origin/master')
-
-        # try to merge
-        repo.expects(:merge_commits).with('000000', '111111').returns(merge_index)
-      end
-
-      it "should not try merging when there's conflict" do
-        merge_index.expects(:conflicts?).returns(true)
-        Rugged::Commit.expects(:create).never
-        GithubRepo.logger.expects(:warn).with(
-          'Conflicts detected, skipping Rugged::Commit.create'
-        )
-
-        _(gr.fetch_and_merge_remote(repo, credentials)).must_be_nil
-      end
-
-      it "should merge when there is no conflict" do
-        merge_index.expects(:conflicts?).returns(false)
-
-        # Mocks for Rugged::Commit.create
-        repo.expects(:head).returns(repo_head)
-        remote_branch.expects(:target).returns("their_target")
-        remote_branch.expects(:name).returns("origin/master")
-        repo_head.expects(:target).returns("our_target")
-        merge_index.expects(:write_tree).with(repo).returns("tree")
-        Rugged::Commit.expects(:create).with(repo,
-                                             parents:    %w[our_target their_target],
-                                             tree:       "tree",
-                                             message:    "Merge remote-tracking branch 'origin/master'",
-                                             update_ref: "HEAD").returns(1)
-        _(gr.fetch_and_merge_remote(repo, credentials)).must_equal 1
-      end
-    end
-  end
-
   describe "#run_hook" do
     let(:group) { nil }
     let(:ctx) { Struct.new(:node).new(node) }
@@ -120,13 +36,9 @@ describe GithubRepo do
 
     before do
       gr.expects(:credentials).returns(credentials)
-      repo_head.expects(:name).twice.returns('refs/heads/master')
-      repo.expects(:head).twice.returns(repo_head)
+      repo_head.expects(:name).returns('refs/heads/master')
+      repo.expects(:head).returns(repo_head)
       repo.expects(:path).returns('/foo.git')
-      repo.expects(:fetch).with('origin', ['refs/heads/master'], credentials: credentials).returns(Hash.new(0))
-      remote_branch.expects(:target_id).returns('aaaabbbb')
-      gr.expects(:remote_branch).with(repo).returns(remote_branch)
-      repo.expects(:merge_analysis).with('aaaabbbb').returns([:up_to_date])
       repo.expects(:remotes).returns(remotes).times(3)
       remotes.expects(:[]).with('origin').returns(remote).times(3)
     end
@@ -134,7 +46,7 @@ describe GithubRepo do
     describe 'when there is only one repository and no groups' do
       before do
         Oxidized.config.output.git.repo = '/foo.git'
-        remote.expects(:push).with(['refs/heads/master'], credentials: credentials).returns(true)
+        remote.expects(:push).with(['refs/heads/master'], credentials: credentials).returns({})
         Rugged::Repository.expects(:new).with('/foo.git').returns(repo)
       end
 
@@ -148,7 +60,7 @@ describe GithubRepo do
         )
 
         gr.cfg = Oxidized.config.hooks.github_repo_hook
-        _(gr.run_hook(ctx)).must_equal true
+        gr.run_hook(ctx)
       end
 
       it "will push to the remote repository using ssh" do
@@ -159,7 +71,31 @@ describe GithubRepo do
         )
 
         gr.cfg = Oxidized.config.hooks.github_repo_hook
-        _(gr.run_hook(ctx)).must_equal true
+        gr.run_hook(ctx)
+      end
+    end
+
+    describe 'when the push is rejected' do
+      before do
+        Oxidized.config.output.git.repo = '/foo.git'
+        Oxidized.config.hooks.github_repo_hook.remote_repo = 'git@github.com:username/foo.git'
+        remote.expects(:url).returns('git@github.com:username/foo.git')
+        Rugged::Repository.expects(:new).with('/foo.git').returns(repo)
+        gr.cfg = Oxidized.config.hooks.github_repo_hook
+      end
+
+      it 'logs an error when the remote reports the rejection' do
+        remote.expects(:push).returns('refs/heads/master' => 'non-fast-forward')
+        GithubRepo.logger.expects(:error).with(regexp_matches(/^Push rejected.*non-fast-forward/))
+
+        gr.run_hook(ctx)
+      end
+
+      it 'logs an error and re-raises when Rugged raises the rejection' do
+        remote.expects(:push).raises(Rugged::ReferenceError, 'cannot push')
+        GithubRepo.logger.expects(:error).with(GithubRepo::PUSH_REJECTED)
+
+        _ { gr.run_hook(ctx) }.must_raise(Rugged::ReferenceError)
       end
     end
 
@@ -169,7 +105,7 @@ describe GithubRepo do
       before do
         Rugged::Repository.expects(:new).with(repository).returns(repo)
 
-        remote.expects(:push).with(['refs/heads/master'], credentials: credentials).returns(true)
+        remote.expects(:push).with(['refs/heads/master'], credentials: credentials).returns({})
       end
 
       describe 'and there are several repositories' do
@@ -186,7 +122,7 @@ describe GithubRepo do
 
         it 'will push to the node group repository' do
           gr.cfg = Oxidized.config.hooks.github_repo_hook
-          _(gr.run_hook(ctx)).must_equal true
+          gr.run_hook(ctx)
         end
       end
 
@@ -205,7 +141,7 @@ describe GithubRepo do
 
         it 'will push to the correct repository' do
           gr.cfg = Oxidized.config.hooks.github_repo_hook
-          _(gr.run_hook(ctx)).must_equal true
+          gr.run_hook(ctx)
         end
       end
     end

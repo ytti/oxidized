@@ -1,6 +1,9 @@
 require 'rugged'
 
 class GithubRepo < Oxidized::Hook
+  PUSH_REJECTED = 'Push rejected, the remote has commits missing locally. They are not merged, ' \
+                  'see "One Oxidized instance per remote repository" in docs/Hooks.md'.freeze
+
   def validate_cfg!
     raise KeyError, 'hook.remote_repo is required' unless cfg.has_key?('remote_repo')
   end
@@ -34,8 +37,11 @@ class GithubRepo < Oxidized::Hook
     remote = repo.remotes['origin']
 
     begin
-      fetch_and_merge_remote(repo, creds)
-      remote.push([repo.head.name], credentials: creds)
+      result = remote.push([repo.head.name], credentials: creds)
+      logger.error "#{PUSH_REJECTED} (#{result.compact})" unless result.compact.empty?
+    rescue Rugged::ReferenceError
+      logger.error PUSH_REJECTED
+      raise
     rescue Rugged::NetworkError => e
       if e.message == 'unsupported URL protocol'
         logger.warn "Rugged does not support the git URL '#{url}'."
@@ -47,40 +53,6 @@ class GithubRepo < Oxidized::Hook
       # re-raise exception for the calling method
       raise
     end
-  end
-
-  def fetch_and_merge_remote(repo, creds)
-    result = repo.fetch('origin', [repo.head.name], credentials: creds)
-    logger.debug result.inspect
-
-    their_branch = remote_branch(repo)
-
-    unless their_branch
-      logger.debug 'remote branch does not exist yet, nothing to merge'
-      return
-    end
-
-    result = repo.merge_analysis(their_branch.target_id)
-
-    if result.include? :up_to_date
-      logger.debug 'nothing to merge'
-      return
-    end
-
-    logger.debug "merging fetched branch #{their_branch.name}"
-
-    merge_index = repo.merge_commits(repo.head.target_id, their_branch.target_id)
-
-    if merge_index.conflicts?
-      logger.warn "Conflicts detected, skipping Rugged::Commit.create"
-      return
-    end
-
-    Rugged::Commit.create(repo,
-                          parents:    [repo.head.target, their_branch.target],
-                          tree:       merge_index.write_tree(repo),
-                          message:    "Merge remote-tracking branch '#{their_branch.name}'",
-                          update_ref: "HEAD")
   end
 
   private
@@ -127,11 +99,5 @@ class GithubRepo < Oxidized::Hook
     elsif cfg.remote_repo[node.group].url.is_a?(String)
       cfg.remote_repo[node.group].url
     end
-  end
-
-  # Returns a Rugged::Branch to the remote branch or nil if it doen't exist
-  def remote_branch(repo)
-    head_branch = repo.branches[repo.head.name]
-    repo.branches['origin/' + head_branch.name]
   end
 end

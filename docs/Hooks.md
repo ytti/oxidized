@@ -219,6 +219,40 @@ hooks:
 
 Both forms can be mixed within the same configuration.
 
+### One Oxidized instance per remote repository
+
+The local repository of Oxidized is the source of truth: only one Oxidized
+instance should write to a remote repository (or branch), and nobody else
+should commit to it. The remote then only receives new commits on top of its
+history, so every push succeeds.
+
+The hook does not fetch or merge the remote. If the remote has commits missing
+locally, the push is rejected and an error is logged. Decide manually what
+happens: either discard the local commits (see below) or fix the remote.
+
+### Starting with an empty local repository
+
+If Oxidized starts with an empty local repository while the remote already has
+a history (e.g. after a reinstall), the push is rejected. To continue with the
+history of the remote:
+
+1. Stop Oxidized.
+2. In the local repository (`output.git.repo`), fetch the remote and move the
+   branch to the remote branch:
+   ```shell
+   cd ~/.config/oxidized/oxidized.git
+   git fetch origin
+   git reset --soft origin/master
+   ```
+   Replace `master` with your branch name (see
+   [Custom branch name](#custom-branch-name)). As the repository is bare,
+   `--soft` is the only reset mode available.
+3. Start Oxidized again.
+
+The local commits are discarded, but no configuration is lost: Oxidized stores
+every configuration that differs from the remote again on the next run, and the
+hook pushes them.
+
 ### Custom branch name
 
 The `githubrepo` hook uses the branch name from the
