@@ -318,4 +318,113 @@ describe Refinements do
       _(cfg.gsub_blocks(/^x/) { '' }).must_equal "a\n b\n"
     end
   end
+
+  describe '#keep_blocks' do
+    it 'keeps only the matching IOS style blocks' do
+      cfg = <<~CFG
+        Smart Licensing is ENABLED
+
+        Registration:
+          Status: REGISTERED
+          Last Renewal Attempt: None
+
+        License Authorization:
+          Status: AUTHORIZED
+      CFG
+      _(cfg.keep_blocks(/^Registration:/)).must_equal <<~CFG
+        Registration:
+          Status: REGISTERED
+          Last Renewal Attempt: None
+      CFG
+    end
+
+    it 'keeps several blocks, nested blocks and bracket style blocks' do
+      cfg = <<~CFG.gsub("\n", "\r\n")
+        hostname abcd
+        router bgp 65000
+         address-family ipv4
+          network 192.0.2.0
+         exit-address-family
+        interface Gi0/1
+         shutdown
+        sys file x {
+            revision 4
+
+        }
+      CFG
+      result = cfg.keep_blocks(/^\s*(address-family|interface|sys file) /)
+      _(result).must_equal <<~CFG.gsub("\n", "\r\n")
+         address-family ipv4
+          network 192.0.2.0
+        interface Gi0/1
+         shutdown
+        sys file x {
+            revision 4
+
+        }
+      CFG
+    end
+
+    it 'keeps a matching line without indented lines' do
+      cfg = String.new("hostname abcd\n!\ninterface Gi0/1\n shutdown\n")
+      _(cfg.keep_blocks(/^hostname /)).must_equal "hostname abcd\n"
+    end
+
+    it 'drops a brace style block without a closing brace' do
+      cfg = String.new("b {\n  c\n")
+      _(cfg.keep_blocks(/^b /)).must_equal ""
+    end
+
+    it 'returns an empty string when nothing matches' do
+      cfg = String.new("a\n b\n")
+      _(cfg.keep_blocks(/^x/)).must_equal ""
+    end
+  end
+
+  describe '#reject_blocks' do
+    it 'removes the matching IOS style blocks' do
+      cfg = <<~CFG
+        Smart Licensing is ENABLED
+
+        Utility:
+          Status: DISABLED
+
+        Registration:
+          Status: REGISTERED
+      CFG
+      _(cfg.reject_blocks(/^Utility:/)).must_equal <<~CFG
+        Smart Licensing is ENABLED
+
+
+        Registration:
+          Status: REGISTERED
+      CFG
+    end
+
+    it 'removes nested and bracket style blocks' do
+      cfg = <<~CFG.gsub("\n", "\r\n")
+        router bgp 65000
+         address-family ipv4
+          network 192.0.2.0
+         exit-address-family
+        sys file x {
+            revision 4
+        }
+        ltm rule r {
+        }
+      CFG
+      result = cfg.reject_blocks(/^\s*(address-family|sys file) /)
+      _(result).must_equal <<~CFG.gsub("\n", "\r\n")
+        router bgp 65000
+         exit-address-family
+        ltm rule r {
+        }
+      CFG
+    end
+
+    it 'keeps a brace style block without a closing brace' do
+      cfg = String.new("b {\n  c\n")
+      _(cfg.reject_blocks(/^b /)).must_equal "b {\n  c\n"
+    end
+  end
 end

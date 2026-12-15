@@ -71,6 +71,25 @@ module Refinements
       result
     end
 
+    # Keeps only the blocks of lines whose header line matches pattern. Blocks
+    # are defined as in gsub_blocks.
+    def keep_blocks(pattern)
+      lines = each_line.to_a
+      result = +""
+      until lines.empty?
+        line = lines.shift
+        length = line.match?(pattern) ? Refinements.block_length(line, lines) : nil
+        result << line << lines.shift(length).join if length
+      end
+      result
+    end
+
+    # Removes the blocks of lines whose header line matches pattern. Blocks are
+    # defined as in gsub_blocks.
+    def reject_blocks(pattern)
+      gsub_blocks(pattern) { nil }
+    end
+
     # Initializes the String instance variables from another String instance
     # when the given str is an instance of String with Oxidized refinements applied
     def init_from_string(str = '')
