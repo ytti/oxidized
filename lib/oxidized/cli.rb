@@ -32,10 +32,16 @@ module Oxidized
     def initialize
       _args, @opts = parse_opts
 
-      Config.load(@opts)
+      asetus = Config.load(@opts)
+      show_exhaustive_config(asetus) if @opts[:show_exhaustive_config]
       Oxidized::Logger.setup
 
       @pidfile = File.expand_path(Oxidized.config.pid)
+    end
+
+    def show_exhaustive_config(asetus)
+      puts asetus.to_yaml asetus.cfg
+      Kernel.exit
     end
 
     def check_ruby_version(version = RUBY_VERSION)
@@ -70,11 +76,7 @@ module Oxidized
           puts opt
           exit
         end
-        opt.on '--show-exhaustive-config', 'output entire configuration, including defaults' do
-          asetus = Config.load
-          puts asetus.to_yaml asetus.cfg
-          Kernel.exit
-        end
+        opt.on '--show-exhaustive-config', 'output entire configuration, including defaults'
         opt.on '-v', '--version', 'show version' do
           puts Oxidized::VERSION_FULL
           Kernel.exit

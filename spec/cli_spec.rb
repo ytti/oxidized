@@ -26,6 +26,24 @@ describe Oxidized::CLI do
     end
   end
 
+  describe '--show-exhaustive-config' do
+    [
+      %w[--show-exhaustive-config --home-dir /srv/oxidized],
+      %w[--home-dir /srv/oxidized --show-exhaustive-config]
+    ].each do |args|
+      it "loads the configuration from --home-dir (#{args.join(' ')})" do
+        ARGV.replace(args)
+        asetus = Asetus.new(load: false)
+        asetus.cfg.timeout = 42
+        Oxidized::Config.expects(:load).with { |opts| opts[:home_dir] == '/srv/oxidized' }.returns(asetus)
+        Kernel.expects(:exit).raises(SystemExit)
+
+        out, = capture_io { _(-> { Oxidized::CLI.new }).must_raise SystemExit }
+        _(out).must_match(/^timeout: 42$/)
+      end
+    end
+  end
+
   describe '#check_ruby_version' do
     before do
       ARGV.replace([])
