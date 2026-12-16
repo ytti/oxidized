@@ -57,6 +57,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - cli: `--show-exhaustive-config` uses the configuration given with `--home-dir` and `--config-file` (@robertcheramy)
 
 ### Security
+- output/gitcrypt: `get_diff` rejects revisions that look like a command-line option, as ruby-git < 2.2 passes them to `git diff` (e.g. `--output=<file>` writes a file) (@robertcheramy)
 
 
 ## [0.38.1 - 2026-12-04]

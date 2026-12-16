@@ -66,6 +66,16 @@ describe Oxidized::Output::GitCrypt do
       _(-> { @git.get_diff(@node1, 'grp', oid, 'deadbeef' * 5) }).must_raise Oxidized::VersionNotFound
     end
 
+    it 'rejects an oid that looks like an option without calling git' do
+      oid = commit_files({ 'grp/node1' => "a\n" })
+      Git.expects(:open).never
+
+      [['--output=x', nil], [oid, '--output=x']].each do |oid1, oid2|
+        _(-> { @git.get_diff(@node1, 'grp', oid1, oid2) }).must_raise Oxidized::VersionNotFound
+      end
+      _(File.exist?(File.join(@tmpdir, 'x'))).must_equal false
+    end
+
     it 'returns the content of a node in a group directory at a given commit' do
       oid1 = commit_files({ 'grp/node1' => "a\n", 'node1' => "top\n" })
       commit_files({ 'grp/node1' => "b\n" })
