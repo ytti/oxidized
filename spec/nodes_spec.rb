@@ -125,6 +125,29 @@ describe Oxidized::Nodes do
       _(err.message).must_equal "'192.0.2.1' matches several nodes (site-a/r1, site-a/r2), specify the name and group"
     end
 
+    it '#find_node prefers the node name over the IP address of another node' do
+      opts = { input: 'ssh', output: 'git', model: 'junos', group: 'site-a' }
+      by_name = Oxidized::Node.new(opts.merge(name: '192.0.2.1', ip: '192.0.2.9'))
+      by_ip = Oxidized::Node.new(opts.merge(name: 'r1', ip: '192.0.2.1'))
+      @nodes.push by_ip, by_name
+      _(@nodes.find_node('192.0.2.1')).must_be_same_as by_name
+      _(@nodes.find_node('192.0.2.1', 'site-a')).must_be_same_as by_name
+      _(@nodes.find_index('192.0.2.1')).must_equal @nodes.index(by_name)
+
+      @nodes.push Oxidized::Node.new(opts.merge(name: 'r2', ip: '192.0.2.9'))
+      _(-> { @nodes.find_node('192.0.2.9') }).must_raise Oxidized::AmbiguousNode
+    end
+
+    it '#next moves only the node named like the IP address of another node' do
+      opts = { input: 'ssh', output: 'git', model: 'junos', group: 'site-a' }
+      by_name = Oxidized::Node.new(opts.merge(name: '192.0.2.1', ip: '192.0.2.9'))
+      by_ip = Oxidized::Node.new(opts.merge(name: 'r1', ip: '192.0.2.1'))
+      @nodes.push by_ip, by_name
+      @nodes.next '192.0.2.1'
+      _(@nodes.first).must_be_same_as by_name
+      _(@nodes.last).must_be_same_as by_ip
+    end
+
     it '#next moves only the node without group with group nil' do
       no_group = Oxidized::Node.new(name: 'sw1', input: 'ssh', output: 'git', model: 'junos')
       @nodes.push no_group
