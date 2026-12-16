@@ -54,6 +54,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
 - config: `Oxidized.config` loads the configuration on first use instead of failing with `uninitialized class variable @@asetus in Oxidized` when `Oxidized::Config.load` has not been called, e.g. when Oxidized is used as a library by oxidized-script. `Oxidized.config_loaded?` tells whether it has been loaded (@nickhilliard)
 - stats: keep at most `stats.history_size` jobs per status instead of one more (@robertcheramy)
+- cli: `--show-exhaustive-config` uses the configuration given with `--home-dir` and `--config-file` (@robertcheramy)
 
 ### Security
 
