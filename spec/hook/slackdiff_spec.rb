@@ -94,4 +94,22 @@ describe 'slackdiff hook and binary patches' do
 
     hook.run_hook(ctx)
   end
+
+  it 'slackdiff announces the upload length in bytes' do
+    hook = SlackDiff.new
+    hook.logger.stubs(:info)
+    content = "+café\n" # 6 characters, 7 bytes
+
+    client = mock('Slack client')
+    client.expects(:files_getUploadURLExternal)
+          .with(filename: 'change', length: 7, snippet_type: 'diff')
+          .returns({ upload_url: 'https://files.slack.com/upload/x', file_id: 'F1' })
+    client.expects(:files_completeUploadExternal)
+    http = mock('Net::HTTP')
+    http.stubs(:use_ssl=)
+    http.expects(:request).with { |request| request.body == content }.returns(Net::HTTPOK.new('1.1', '200', 'OK'))
+    Net::HTTP.stubs(:new).returns(http)
+
+    hook.slack_upload(client, 'title', content, '#c', nil)
+  end
 end
