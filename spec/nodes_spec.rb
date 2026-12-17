@@ -126,7 +126,7 @@ describe Oxidized::Nodes do
       @nodes.send(:update_nodes, [fresh])
 
       _(fresh.auth_index).must_be_nil
-      _(fresh.auth[:username]).must_equal 'c'
+      _(fresh.username).must_equal 'c'
     end
   end
 

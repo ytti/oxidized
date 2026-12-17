@@ -36,7 +36,7 @@ module Oxidized
 
     # Tries the next credentials only when the previous ones are rejected
     def ssh_start
-      credentials = @node.auth[:credentials]
+      credentials = @node.credentials
       credentials.each_with_index do |(username, password), i|
         ssh = Net::SSH.start(@node.ip, username, make_ssh_opts(password))
         @node.auth_index = i
@@ -54,7 +54,7 @@ module Oxidized
       @ssh && (not @ssh.closed?)
     end
 
-    def make_ssh_opts(password = @node.auth[:password])
+    def make_ssh_opts(password = @node.password)
       ssh_opts = {
         number_of_password_prompts:      0,
         keepalive:                       vars(:ssh_no_keepalive) ? false : true,

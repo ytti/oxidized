@@ -253,7 +253,7 @@ The `ssh` and `scp` inputs can try several credentials in order. `username` and
 of the devices still uses an older account:
 
 ```yaml
-username: oxidized
+username: [oxidized, oxidized]
 password: [S3cr3tx, L3gacy]
 groups:
   branches:
@@ -262,9 +262,9 @@ groups:
 ```
 
 Lists are paired by position: `username: [a, b]` with `password: [p1, p2]`
-tries `a`/`p1`, then `b`/`p2`. A string, or a list with one element, is reused
-for every attempt. Two lists of different lengths are rejected and the node is
-not loaded. Duplicate pairs are tried once.
+tries `a`/`p1`, then `b`/`p2`. Both lists must have the same length, otherwise
+the node is not loaded; to try several passwords for the same user, repeat the
+user. A string is a list of one.
 
 The next pair is only tried after an authentication failure
 (`Net::SSH::AuthenticationFailed`). Other errors, such as a timeout, are raised
@@ -280,9 +280,9 @@ Each rejected attempt counts as a failed login on the device (and on its
 TACACS+/RADIUS server), which may lock the account. With `retries`, every retry
 goes through the list again.
 
-After an SSH or SCP login, `auth[:username]` and `auth[:password]` of the node
-are those of the pair that logged in, so models that send the password
-themselves (for example to `sudo`) use it. Other inputs (`telnet`, `ftp`,
+Models get the credentials with `@node.username` and `@node.password`: after an
+SSH or SCP login, those of the pair that logged in, so models that send the
+password themselves (for example to `sudo`) use it. Other inputs (`telnet`, `ftp`,
 `http`, ...) use the first pair.
 
 ## Options (credentials, vars, etc.) precedence:

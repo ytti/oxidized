@@ -7,7 +7,7 @@ module Oxidized
       @node.model.cfg['ftp'].each { |cb| instance_exec(&cb) }
       @ftp = Net::FTP.new(@node.ip)
       @ftp.passive = Oxidized.config.input.ftp.passive
-      @ftp.login @node.auth[:username], @node.auth[:password]
+      @ftp.login @node.username, @node.password
       connected?
     end
 

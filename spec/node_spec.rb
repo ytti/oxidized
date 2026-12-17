@@ -25,10 +25,10 @@ describe Oxidized::Node do
       _(@node.model.class).must_equal JunOS
     end
     it 'should resolve username' do
-      _(@node.auth[:username]).must_equal 'alma'
+      _(@node.username).must_equal 'alma'
     end
     it 'should resolve password' do
-      _(@node.auth[:password]).must_equal 'armud'
+      _(@node.password).must_equal 'armud'
     end
     it 'should require prompt' do
       _(@node.prompt).must_equal 'test_prompt'
@@ -180,25 +180,25 @@ describe Oxidized::Node do
     describe 'create node with different usernames defined on each level' do
       it 'should use global username if set' do
         Oxidized.config.username = "global_username"
-        _(node.auth[:username]).must_equal "global_username"
+        _(node.username).must_equal "global_username"
       end
       it 'should prefer model username over global one' do
         Oxidized.config.username = "global_username"
         Oxidized.config.models[model].username = "model_username"
-        _(node.auth[:username]).must_equal "model_username"
+        _(node.username).must_equal "model_username"
       end
       it 'should prefer group username over model one' do
         Oxidized.config.username = "global_username"
         Oxidized.config.models[model].username = "model_username"
         Oxidized.config.groups[group].username = "group_username"
-        _(node.auth[:username]).must_equal "group_username"
+        _(node.username).must_equal "group_username"
       end
       it 'should prefer model username group setting over normal group one' do
         Oxidized.config.username = "global_username"
         Oxidized.config.models[model].username = "model_username"
         Oxidized.config.groups[group].username = "group_username"
         Oxidized.config.groups[group].models[model].username = "group_model_username"
-        _(node.auth[:username]).must_equal "group_model_username"
+        _(node.username).must_equal "group_model_username"
       end
       it 'should prefer node username over everything else' do
         Oxidized.config.username = "global_username"
@@ -206,7 +206,7 @@ describe Oxidized::Node do
         Oxidized.config.groups[group].username = "group_username"
         Oxidized.config.groups[group].models[model].username = "group_model_username"
         node = Oxidized::Node.new(ip: '127.0.0.1', group: group, model: model, username: "node_username")
-        _(node.auth[:username]).must_equal "node_username"
+        _(node.username).must_equal "node_username"
       end
     end
 
@@ -217,57 +217,49 @@ describe Oxidized::Node do
 
       it 'pairs a string username and password' do
         node = node_with(username: 'alma', password: 'armud')
-        _(node.auth[:credentials]).must_equal [%w[alma armud]]
+        _(node.credentials).must_equal [%w[alma armud]]
+        _(node.username).must_equal 'alma'
+        _(node.password).must_equal 'armud'
       end
 
       it 'pairs lists by position' do
         node = node_with(username: %w[alma backup], password: %w[armud pass2])
-        _(node.auth[:credentials]).must_equal [%w[alma armud], %w[backup pass2]]
-        _(node.auth[:username]).must_equal 'alma'
-        _(node.auth[:password]).must_equal 'armud'
-      end
-
-      it 'reuses a string for every attempt' do
-        node = node_with(username: 'admin', password: %w[p1 p2])
-        _(node.auth[:credentials]).must_equal [%w[admin p1], %w[admin p2]]
+        _(node.credentials).must_equal [%w[alma armud], %w[backup pass2]]
+        _(node.username).must_equal 'alma'
+        _(node.password).must_equal 'armud'
       end
 
       it 'resolves lists from the configuration' do
         Oxidized.config.groups[group].username = %w[alma Alma]
-        Oxidized.config.groups[group].password = 'armud'
-        _(node_with({}).auth[:credentials]).must_equal [%w[alma armud], %w[Alma armud]]
-      end
-
-      it 'drops duplicate pairs' do
-        node = node_with(username: %w[alma alma backup], password: %w[armud armud pass2])
-        _(node.auth[:credentials]).must_equal [%w[alma armud], %w[backup pass2]]
+        Oxidized.config.groups[group].password = %w[armud armud]
+        _(node_with({}).credentials).must_equal [%w[alma armud], %w[Alma armud]]
       end
 
       it 'rejects lists of different lengths' do
         err = _ { node_with(username: %w[a b c], password: %w[p1 p2]) }.must_raise Oxidized::InvalidCredentials
         _(err.message).wont_match(/p1|p2/)
+        _ { node_with(username: 'admin', password: %w[p1 p2]) }.must_raise Oxidized::InvalidCredentials
       end
 
       it 'uses the credentials of auth_index as username and password' do
-        node = Oxidized::Node.new(name: 'example.com', input: 'ssh', output: 'git', model: 'junos',
-                                  username: %w[alma backup], password: %w[armud pass2])
+        node = node_with(username: %w[alma backup], password: %w[armud pass2])
         node.auth_index = 1
-        _(node.auth.values_at(:username, :password)).must_equal %w[backup pass2]
+        _([node.username, node.password]).must_equal %w[backup pass2]
         node.auth_index = nil
-        _(node.auth.values_at(:username, :password)).must_equal %w[alma armud]
+        _([node.username, node.password]).must_equal %w[alma armud]
         _(node.serialize[:auth_index]).must_be_nil
       end
 
       it 'keeps unset credentials as nil' do
-        node = node_with(username: [], password: nil)
-        _(node.auth[:username]).must_be_nil
-        _(node.auth[:credentials]).must_equal [[nil, nil]]
+        node = node_with(username: nil, password: nil)
+        _(node.username).must_be_nil
+        _(node.credentials).must_equal [[nil, nil]]
       end
 
       it 'does not log a list of passwords' do
         Oxidized::Node.logger.stubs(:debug)
         Oxidized::Node.logger.expects(:debug).with(regexp_matches(/secret[12]/)).never
-        node_with(password: %w[secret1 secret2])
+        node_with(username: %w[alma backup], password: %w[secret1 secret2])
       end
     end
 
@@ -278,7 +270,7 @@ describe Oxidized::Node do
       )
       Oxidized::Node.logger.expects(:debug).with(regexp_matches(/node_password/)).never
       node = Oxidized::Node.new(ip: '127.0.0.1', group: group, model: model, password: "node_password")
-      _(node.auth[:password]).must_equal "node_password"
+      _(node.password).must_equal "node_password"
     end
   end
 

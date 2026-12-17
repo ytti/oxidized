@@ -8,8 +8,8 @@ module Oxidized
   class Node
     include SemanticLogger::Loggable
 
-    attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo, :auth_index
-    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted
+    attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo
+    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted, :auth_index
     alias running? running
     alias nexted? nexted
 
@@ -46,7 +46,7 @@ module Oxidized
 
     def run
       # state of the previous run
-      self.auth_index = nil
+      @auth_index = nil
       @err_type = nil
       @err_reason = nil
       status = :fail
@@ -145,17 +145,20 @@ module Oxidized
       h
     end
 
-    # Records the position of the credentials that logged in, and makes
-    # auth[:username] and auth[:password] the credentials of that position,
-    # e.g. for models that send the password themselves (enable, sudo).
-    # nil restores the first credentials.
-    def auth_index=(index)
-      @auth_index = index
-      credentials = @auth && @auth[:credentials]
-      return unless credentials
+    # Username and password of the credentials that logged in (auth_index),
+    # the first ones before a login, e.g. for models that send the password
+    # themselves (enable, sudo)
+    def username
+      @auth[:usernames][@auth_index || 0]
+    end
 
-      pair = credentials[index || 0]
-      @auth[:username], @auth[:password] = pair if pair
+    def password
+      @auth[:passwords][@auth_index || 0]
+    end
+
+    # @return [Array] the [username, password] pairs, in the order they are tried
+    def credentials
+      @auth[:usernames].zip(@auth[:passwords])
     end
 
     JobStruct = Struct.new(:start, :end, :status, :time)
@@ -190,17 +193,11 @@ module Oxidized
       # username and password are a string or a list, paired by position
       usernames = [resolve_key(:username, opt)].flatten
       passwords = [resolve_key(:password, opt)].flatten
-      usernames = [nil] if usernames.empty?
-      passwords = [nil] if passwords.empty?
-      if usernames.size > 1 && passwords.size > 1 && usernames.size != passwords.size
+      unless usernames.size == passwords.size
         raise InvalidCredentials, "#{usernames.size} usernames and #{passwords.size} passwords cannot be paired"
       end
 
-      count = [usernames.size, passwords.size].max
-      credentials = Array.new(count) do |i|
-        [usernames[usernames.size == 1 ? 0 : i], passwords[passwords.size == 1 ? 0 : i]]
-      end.uniq
-      { username: credentials[0][0], password: credentials[0][1], credentials: credentials }
+      { usernames: usernames, passwords: passwords }
     end
 
     def resolve_input(opt)

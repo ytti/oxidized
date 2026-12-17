@@ -15,8 +15,8 @@ class Ivanti < Oxidized::Model
     @secure = true
     @port   = 443
 
-    @username = @node.auth[:username]
-    @password = @node.auth[:password]
+    @username = @node.username
+    @password = @node.password
 
     realm   = vars(:realm) || DEFAULT_REALM
     payload = { realm: realm }.to_json

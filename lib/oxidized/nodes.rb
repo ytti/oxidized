@@ -227,7 +227,7 @@ module Oxidized
         node.err_type   = old_node.err_type
         node.err_reason = old_node.err_reason
         # the position only means something with the same credentials list
-        node.auth_index = old_node.auth_index if old_node.auth[:credentials] == node.auth[:credentials]
+        node.auth_index = old_node.auth_index if old_node.auth == node.auth
       end
       sort_by! { |x| x.last.nil? ? Time.new(0) : x.last.end }
     end

@@ -12,7 +12,7 @@ class GcomBNPS < Oxidized::Model
 
   # alternative to handle the SSH login, but this breaks telnet
   #  expect /^Password\(1-\d+ chars\):/ do |data|
-  #      send @node.auth[:password] + "\n"
+  #      send @node.password + "\n"
   #      ''
   #  end
 
@@ -76,7 +76,7 @@ class GcomBNPS < Oxidized::Model
     # the switch blindy accepts the SSH connection without password validation and then spawns a telnet login prompt
     # first thing we've to send is the password
     post_login do
-      send @node.auth[:password] + "\n"
+      send @node.password + "\n"
     end
   end
 

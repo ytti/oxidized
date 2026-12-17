@@ -12,9 +12,9 @@ class LinksysSRW < Oxidized::Model
     # This is to ensure the whole thing have rendered before we send stuff
     sleep 0.2
     send 0x18.chr # CAN Cancel
-    send @node.auth[:username]
+    send @node.username
     send "\t"
-    send @node.auth[:password]
+    send @node.password
     send "\r"
     ''
   end

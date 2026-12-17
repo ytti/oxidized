@@ -136,8 +136,8 @@ describe Oxidized::SSH do
       _(@ssh.connect(node)).must_equal true
       _(node.auth_index).must_equal 1
       # models that send the password themselves get the pair that logged in
-      _(node.auth[:username]).must_equal 'backup'
-      _(node.auth[:password]).must_equal 'pass2'
+      _(node.username).must_equal 'backup'
+      _(node.password).must_equal 'pass2'
     end
 
     it "raises the last authentication error when every pair is rejected" do
@@ -149,8 +149,8 @@ describe Oxidized::SSH do
       _(err.message).must_equal 'c'
     end
 
-    it "tries every password for a single username" do
-      node = node_with(username: 'admin', password: %w[p1 p2])
+    it "tries several passwords for the same username" do
+      node = node_with(username: %w[admin admin], password: %w[p1 p2])
       seq = sequence('auth')
       Net::SSH.expects(:start).with('example.com', 'admin', has_entry(password: 'p1'))
               .raises(Net::SSH::AuthenticationFailed, 'admin').in_sequence(seq)
@@ -335,7 +335,7 @@ describe Oxidized::SSH do
 
     it "sends a configured credential" do
       node = mock("Oxidized::Node")
-      node.stubs(name: 'switch.example.com', prompt: @prompt, auth: { password: 'secret' })
+      node.stubs(name: 'switch.example.com', prompt: @prompt, password: 'secret')
       @ssh.instance_variable_set(:@node, node)
       @ssh.expects(:expect).with([@prompt, @password_prompt]).returns(@password_prompt)
       @ssh.expects(:cmd).with('secret', nil)
@@ -346,7 +346,7 @@ describe Oxidized::SSH do
 
     it "logs an error and raises ArgumentError when a credential is missing" do
       node = mock("Oxidized::Node")
-      node.stubs(name: 'switch.example.com', prompt: @prompt, auth: { password: nil })
+      node.stubs(name: 'switch.example.com', prompt: @prompt, password: nil)
       @ssh.instance_variable_set(:@node, node)
       @ssh.expects(:expect).with([@prompt, @password_prompt]).returns(@password_prompt)
       @ssh.logger.expects(:error).with('Missing password for CLI login at switch.example.com')
