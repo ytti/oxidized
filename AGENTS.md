@@ -144,6 +144,11 @@ Custom Ruby tests live in `spec/**/*_spec.rb` (minitest + mocha). Use the
 `#custom_simulation.yaml` suffix for custom simulation data so it does not
 collide with the automatic tests.
 
+Tests must not print log output: when the code under test logs a message,
+catch it with a mocha expectation, e.g.
+`Oxidized::Worker.logger.expects(:error).with(regexp_matches(/.../))`, so
+`rake test` stays free of warnings and log noise.
+
 ## IMPORTANT: never generate YAML simulation files
 
 An agent must **never** create or hand-write a device simulation YAML file

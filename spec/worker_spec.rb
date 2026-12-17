@@ -93,4 +93,36 @@ describe Oxidized::Worker do
       _(result).must_equal true
     end
   end
+
+  describe 'when a reload returns no nodes' do
+    before do
+      Oxidized.asetus = Asetus.new
+      Oxidized.config.threads = 2
+      Oxidized.config.use_max_threads = false
+      Oxidized.config.interval = 3600
+      Oxidized.config.retries = 0
+      Oxidized.config.run_once = false
+      Oxidized.hooks = stub(node_fail: nil, nodes_done: nil)
+
+      @node = stub(name: 'node1', group: nil, stats: stub(add: nil), retry: 0)
+      @node.stubs(:last=)
+      @node.stubs(:running=)
+      @node.stubs(:retry=)
+      @nodes = Oxidized::Nodes.new(nodes: [@node])
+      @worker = Oxidized::Worker.new(@nodes)
+      @nodes.replace([])
+    end
+
+    it 'keeps working' do
+      @worker.work
+    end
+
+    it 'processes a job of a removed node that ends' do
+      job = stub(node: @node, time: 2, status: :no_connection)
+
+      Oxidized::Worker.logger.expects(:warn).with(regexp_matches(/retries exhausted/))
+      @worker.send(:process, job)
+      @worker.work
+    end
+  end
 end
