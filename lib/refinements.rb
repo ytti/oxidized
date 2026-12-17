@@ -62,7 +62,8 @@ module Refinements
     # Matched blocks are not searched for nested headers.
     def gsub_blocks(pattern)
       lines = each_line.to_a
-      result = +""
+      # keep the encoding, e.g. binary device output
+      result = String.new(encoding: encoding)
       until lines.empty?
         line = lines.shift
         length = line.match?(pattern) ? Refinements.block_length(line, lines) : nil
@@ -75,7 +76,8 @@ module Refinements
     # are defined as in gsub_blocks.
     def keep_blocks(pattern)
       lines = each_line.to_a
-      result = +""
+      # keep the encoding, e.g. binary device output
+      result = String.new(encoding: encoding)
       until lines.empty?
         line = lines.shift
         length = line.match?(pattern) ? Refinements.block_length(line, lines) : nil
