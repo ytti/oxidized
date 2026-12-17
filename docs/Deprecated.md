@@ -15,7 +15,6 @@ Please migrate to the replacement before the planned removal.
 | [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
 | [Hook type `githubrepo`](#hook-type-githubrepo) | unreleased | December 2027 | Hook type `gitremote`                                  |
 | [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | June 2027 | `Oxidized::Extensions::API` |
-| [Model `supermicro`](#model-supermicro)       | 0.22.0     | December 2026   | Model `edgecos`                                        |
 
 ## Ruby 3.0 and Ruby 3.1
 Ruby 3.0 and 3.1 have reached their end of life (3.0 in April 2024, 3.1 in
@@ -190,7 +189,3 @@ When the legacy path is removed, also remove:
   `Extensions::API.legacy_nodes`
 - the deprecated methods `Nodes#show`, `#fetch`, `#version`, `#get_version`
   and `#get_diff` and their tests in `spec/nodes_spec.rb`
-
-## Model `supermicro`
-The model `supermicro` is a backward compatibility shim for the model
-`edgecos`. Change the model of your nodes from `supermicro` to `edgecos`.

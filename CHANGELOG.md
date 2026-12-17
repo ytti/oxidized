@@ -39,6 +39,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 
 ### Removed
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
+- model supermicro, deprecated since 0.22.0. Use the model `edgecos` instead
 
 ### Fixed
 - nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
