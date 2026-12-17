@@ -228,8 +228,17 @@ Reloads all nodes from the source.
 
 ### API version
 
-`Oxidized::Extensions::API::VERSION` is increased when methods are added, so
-that extensions can check for them.
+`Oxidized::Extensions::API::VERSION` is increased when methods, keyword
+arguments or keys of returned hashes are added, so that extensions can require
+them.
+
+Compatibility rules:
+
+* Returned hashes may get new keys in any release. Extensions must ignore keys
+  they do not know.
+* Incompatible changes (renaming or removing a method, argument or key, or
+  changing its meaning) are made by adding a new method or argument. The old
+  one is deprecated and removed only after `API::MIN_VERSION` has been raised.
 
 The parameter `api_version` of `register` is mandatory. It is the API version
 the extension was written for, an Integer. On registration, Oxidized:

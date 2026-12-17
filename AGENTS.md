@@ -27,9 +27,10 @@ Core concepts:
 - **Extensions** ([lib/oxidized/extensions.rb](lib/oxidized/extensions.rb),
   [lib/oxidized/extensions/](lib/oxidized/extensions/)) – registry and loader
   for extensions such as oxidized-web. Extensions access Oxidized only through
-  `Oxidized::Extensions::API`; when adding methods to it,
-  increase `API::VERSION` and document them in
-  [docs/Ruby-API.md](docs/Ruby-API.md#extensions).
+  `Oxidized::Extensions::API`; when adding methods, keyword arguments or
+  keys of returned hashes, increase `API::VERSION` and document them in
+  [docs/Ruby-API.md](docs/Ruby-API.md#extensions). Follow its
+  [compatibility rules](docs/Ruby-API.md#api-version).
 
 ## Downstream projects
 
