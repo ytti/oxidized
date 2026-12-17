@@ -268,16 +268,22 @@ not loaded. Duplicate pairs are tried once.
 
 The next pair is only tried after an authentication failure
 (`Net::SSH::AuthenticationFailed`). Other errors, such as a timeout, are raised
-immediately. Oxidized logs a warning for each extra attempt, so that you can find
-the devices whose first credentials should be fixed. `Node#auth_index` holds the
-position (starting at 0) of the pair used by the last successful login.
+immediately. Some devices close the connection after a rejected login instead of
+answering with an authentication failure: Net::SSH then raises
+`Net::SSH::Disconnect` and the next pair is not tried. Oxidized logs a warning
+for each extra attempt, so that you can find the devices whose first credentials
+should be fixed. The position (starting at 0) of the pair used by the last
+successful login is `Node#auth_index`, `auth_index` in the node hashes of
+`Extensions::API` and `OX_AUTH_INDEX` in the exec hook.
 
 Each rejected attempt counts as a failed login on the device (and on its
 TACACS+/RADIUS server), which may lock the account. With `retries`, every retry
 goes through the list again.
 
-Other inputs (`telnet`, `ftp`, `http`, ...) and models that send the password
-themselves (for example to `sudo`) use the first pair.
+After an SSH or SCP login, `auth[:username]` and `auth[:password]` of the node
+are those of the pair that logged in, so models that send the password
+themselves (for example to `sudo`) use it. Other inputs (`telnet`, `ftp`,
+`http`, ...) use the first pair.
 
 ## Options (credentials, vars, etc.) precedence:
 From least to most important:

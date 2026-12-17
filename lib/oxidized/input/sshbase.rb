@@ -40,7 +40,7 @@ module Oxidized
       credentials.each_with_index do |(username, password), i|
         ssh = Net::SSH.start(@node.ip, username, make_ssh_opts(password))
         @node.auth_index = i
-        logger.info "#{@node.name}: logged in with user '#{username}' (#{i + 1}/#{credentials.size})" if i.positive?
+        logger.debug "#{@node.name}: logged in with user '#{username}' (#{i + 1}/#{credentials.size})" if i.positive?
         return ssh
       rescue Net::SSH::AuthenticationFailed
         raise if i == credentials.size - 1

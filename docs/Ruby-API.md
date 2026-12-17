@@ -169,7 +169,7 @@ with `:any`.
 
 ### `nodes`
 
-Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`).
+Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`, `auth_index`). `auth_index` is the position (from 0) of the credentials that logged in during the last run when `username` and `password` are lists, `nil` before a login.
 
 ### `node(name, group: :any)`
 

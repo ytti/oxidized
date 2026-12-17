@@ -54,6 +54,15 @@ describe Oxidized::Node do
       status, = @node.run
       _(status).must_equal :success
     end
+    it 'clears the error of the previous run' do
+      stub_oxidized_ssh
+      @node.err_type = 'Timeout::Error'
+      @node.err_reason = 'timeout'
+
+      @node.run
+      _(@node.err_type).must_be_nil
+      _(@node.err_reason).must_be_nil
+    end
     it 'should record the success' do
       stub_oxidized_ssh
 
@@ -237,6 +246,16 @@ describe Oxidized::Node do
       it 'rejects lists of different lengths' do
         err = _ { node_with(username: %w[a b c], password: %w[p1 p2]) }.must_raise Oxidized::InvalidCredentials
         _(err.message).wont_match(/p1|p2/)
+      end
+
+      it 'uses the credentials of auth_index as username and password' do
+        node = Oxidized::Node.new(name: 'example.com', input: 'ssh', output: 'git', model: 'junos',
+                                  username: %w[alma backup], password: %w[armud pass2])
+        node.auth_index = 1
+        _(node.auth.values_at(:username, :password)).must_equal %w[backup pass2]
+        node.auth_index = nil
+        _(node.auth.values_at(:username, :password)).must_equal %w[alma armud]
+        _(node.serialize[:auth_index]).must_be_nil
       end
 
       it 'keeps unset credentials as nil' do

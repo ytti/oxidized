@@ -135,6 +135,9 @@ describe Oxidized::SSH do
 
       _(@ssh.connect(node)).must_equal true
       _(node.auth_index).must_equal 1
+      # models that send the password themselves get the pair that logged in
+      _(node.auth[:username]).must_equal 'backup'
+      _(node.auth[:password]).must_equal 'pass2'
     end
 
     it "raises the last authentication error when every pair is rejected" do

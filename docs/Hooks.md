@@ -47,7 +47,11 @@ OX_REPO_COMMITREF
 OX_REPO_NAME
 OX_ERR_TYPE
 OX_ERR_REASON
+OX_AUTH_INDEX
 ```
+
+`OX_AUTH_INDEX` is the position (from 0) of the credentials that logged in
+when `username` and `password` are lists, empty before a login.
 
 Exec hook recognizes the following configuration keys:
 

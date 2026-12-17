@@ -115,6 +115,19 @@ describe Oxidized::Nodes do
       _(node.err_reason).must_equal 'timeout'
       _(node.auth_index).must_equal 1
     end
+
+    it 'does not keep the credentials position when the credentials changed' do
+      opts = { input: 'ssh', output: 'git', model: 'junos', prompt: 'test_prompt' }
+      old = Oxidized::Node.new(opts.merge(name: 'sw1', username: %w[a b], password: %w[p1 p2]))
+      old.auth_index = 1
+      @nodes.replace([old])
+
+      fresh = Oxidized::Node.new(opts.merge(name: 'sw1', username: %w[c d], password: %w[p3 p4]))
+      @nodes.send(:update_nodes, [fresh])
+
+      _(fresh.auth_index).must_be_nil
+      _(fresh.auth[:username]).must_equal 'c'
+    end
   end
 
   describe 'a node name in several groups' do

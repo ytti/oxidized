@@ -9,7 +9,8 @@ module Oxidized
     include SemanticLogger::Loggable
 
     attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo
-    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted, :auth_index
+    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted
+    attr_reader :auth_index
     alias running? running
     alias nexted? nexted
 
@@ -45,7 +46,10 @@ module Oxidized
     end
 
     def run
-      @auth_index = nil
+      # state of the previous run
+      self.auth_index = nil
+      @err_type = nil
+      @err_reason = nil
       status = :fail
       config = Oxidized::Model::Outputs.new
       input_sequence = @model.class.input_sequence(@input)
@@ -118,14 +122,17 @@ module Oxidized
 
     def serialize
       h = {
-        name:      @name,
-        full_name: @name,
-        ip:        @ip,
-        group:     @group,
-        model:     @model.class.to_s,
-        last:      nil,
-        vars:      @vars,
-        mtime:     @stats.mtime
+        name:       @name,
+        full_name:  @name,
+        ip:         @ip,
+        group:      @group,
+        model:      @model.class.to_s,
+        last:       nil,
+        vars:       @vars,
+        mtime:      @stats.mtime,
+        # position of the credentials that logged in during the last run, nil
+        # before a login or when the input does not use credentials lists
+        auth_index: @auth_index
       }
       h[:full_name] = [@group, @name].join('/') if @group
       if @last
@@ -137,6 +144,19 @@ module Oxidized
         }
       end
       h
+    end
+
+    # Records the position of the credentials that logged in, and makes
+    # auth[:username] and auth[:password] the credentials of that position,
+    # e.g. for models that send the password themselves (enable, sudo).
+    # nil restores the first credentials.
+    def auth_index=(index)
+      @auth_index = index
+      credentials = @auth && @auth[:credentials]
+      return unless credentials
+
+      pair = credentials[index || 0]
+      @auth[:username], @auth[:password] = pair if pair
     end
 
     JobStruct = Struct.new(:start, :end, :status, :time)
