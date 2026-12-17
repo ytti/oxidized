@@ -5,7 +5,9 @@ begin
   Oxidized::CLI.new.run
 rescue StandardError => e
   warn e
-  debug = Oxidized.config.debug rescue true
+  # Oxidized.config would load the configuration again, ignoring --home-dir
+  # and --config-file
+  debug = Oxidized.config_loaded? && Oxidized.config.debug rescue true
   raise if debug
 
   exit 1
