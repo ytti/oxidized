@@ -40,6 +40,7 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 
 ### Removed
 - Configuration option `input.utf8_encoded`, removed without a deprecation period as it has no function any more. It is silently ignored if still present in the configuration (@robertcheramy)
+- model supermicro, deprecated since 0.22.0. Use the model `edgecos` instead
 
 ### Fixed
 - nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
@@ -55,9 +56,11 @@ Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters
 - enterprise_sonic: exit both sonic-cli and the Linux shell when `admin: true`.
 - config: `Oxidized.config` loads the configuration on first use instead of failing with `uninitialized class variable @@asetus in Oxidized` when `Oxidized::Config.load` has not been called, e.g. when Oxidized is used as a library by oxidized-script. `Oxidized.config_loaded?` tells whether it has been loaded (@nickhilliard)
 - stats: keep at most `stats.history_size` jobs per status instead of one more (@robertcheramy)
+- cli: `--show-exhaustive-config` uses the configuration given with `--home-dir` and `--config-file` (@robertcheramy)
 - nodes: a reload of the source keeps the error and the credentials position of the last run, not only its stats (@kamahat)
 
 ### Security
+- output/gitcrypt: `get_diff` rejects revisions that look like a command-line option, as ruby-git < 2.2 passes them to `git diff` (e.g. `--output=<file>` writes a file) (@robertcheramy)
 
 
 ## [0.38.1 - 2026-12-04]

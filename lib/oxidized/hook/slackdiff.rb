@@ -15,7 +15,7 @@ class SlackDiff < Oxidized::DiffHook
   def slack_upload(client, title, patch, channel, proxy)
     logger.info "Posting diff as snippet to #{channel}"
     upload_dest = client.files_getUploadURLExternal(filename:     "change",
-                                                    length:       patch.length,
+                                                    length:       patch.bytesize,
                                                     snippet_type: "diff")
     file_uri = URI.parse(upload_dest[:upload_url])
 

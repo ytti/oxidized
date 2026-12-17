@@ -139,6 +139,8 @@ module Oxidized
       # give a hash with the patch of a diff between 2 revision and the stats (added and deleted lines)
       # The diff is limited to the node, as a commit may contain several nodes
       def get_diff(node, group, oid1, oid2)
+        # ruby-git < 2.2 passes an oid like "--output=file" to git diff as an option
+        [oid1, oid2].compact.each { |oid| validate_object(oid) }
         repo_path, path = yield_repo_and_path(node, group)
         repo = ::Git.open repo_path
         unlocked(repo) do
@@ -182,13 +184,17 @@ module Oxidized
       # The blobs are encrypted: only --filters runs the git-crypt smudge
       # filter, which ruby-git does not support.
       def cat_file_filtered(repo_path, object)
-        raise GitCryptError, "invalid object: #{object}" if object.start_with?('-')
+        validate_object(object)
 
         content = IO.popen(['git', '-C', repo_path, 'cat-file', '--filters', object],
                            'rb', err: ::File::NULL, &:read)
         raise GitCryptError, "git cat-file failed for #{object}" unless Process.last_status.success?
 
         content
+      end
+
+      def validate_object(object)
+        raise GitCryptError, "invalid object: #{object}" if object.start_with?('-')
       end
 
       def commits(log)
