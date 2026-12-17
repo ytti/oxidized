@@ -46,6 +46,7 @@ The hook type `githubrepo` is renamed to `gitremote`; the old name still works b
 
 ### Fixed
 - nodes: consistently identify a node by its group and name, as the same name may exist in several groups (@robertcheramy)
+- output/file: do not fetch the configuration of a node with the same name in another group (@robertcheramy)
 - nodes: an empty group (e.g. an empty group column in the csv source) is treated as no group, instead of producing the full name `/node` (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff): do not post git header lines such as `+++ b/node` when the header is longer than four lines (e.g. for the first backup of a node), which also made xmppdiff report the change as interesting (@robertcheramy)
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
