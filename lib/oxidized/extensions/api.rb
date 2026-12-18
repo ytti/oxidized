@@ -5,8 +5,9 @@ module Oxidized
     # It returns plain data (deep copies), never internal objects. Node lookups
     # run under the lock of Nodes, output I/O (git reads, diffs) outside of it.
     module API
-      # Current version, increased when methods are added
-      VERSION = 1
+      # Current version, increased when methods, keyword arguments or keys of
+      # returned hashes are added (2: auth_index in the node hashes)
+      VERSION = 2
       # Extensions registering an older api_version are rejected
       MIN_VERSION = 1
       # Extensions registering an older api_version log a deprecation warning

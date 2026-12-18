@@ -169,7 +169,7 @@ with `:any`.
 
 ### `nodes`
 
-Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`, `auth_index`). `auth_index` is the position (from 0) of the credentials that logged in during the last run when `username` and `password` are lists, `nil` before a login.
+Returns an Array of node hashes (`name`, `full_name`, `ip`, `group`, `model`, `last`, `vars`, `mtime`, `auth_index`). `auth_index` (API version 2) is the position (from 0) of the credentials of the last SSH or SCP login of the last run, `0` with a single username and password, and `nil` before a login or when no SSH or SCP login took place, e.g. with telnet.
 
 ### `node(name, group: :any)`
 
@@ -228,8 +228,12 @@ Reloads all nodes from the source.
 
 ### API version
 
-`Oxidized::Extensions::API::VERSION` is increased when methods are added, so
-that extensions can check for them.
+`Oxidized::Extensions::API::VERSION` is increased when methods, keyword
+arguments or keys of returned hashes are added, so that extensions can check
+for them:
+
+* 1: first version
+* 2: `auth_index` in the node hashes
 
 The parameter `api_version` of `register` is mandatory. It is the API version
 the extension was written for, an Integer. On registration, Oxidized:
@@ -242,6 +246,24 @@ the extension was written for, an Integer. On registration, Oxidized:
   `API::MIN_RECOMMENDED_VERSION`. The extension is registered and runs.
 
 An API version is deprecated before support for it is removed.
+
+## Node credentials
+
+`username` and `password` may be lists, see
+[Multiple credentials](Configuration.md#multiple-credentials).
+
+* `Node#username`, `Node#password`: the pair of the last successful SSH or SCP
+  login of the run, otherwise the first pair. Models use them, for example to
+  send an enable password.
+* `Node#credentials`: the `[username, password]` pairs, in the order they are
+  tried.
+* `Node#credentials=`: replaces the configured credentials, for example with
+  those given on a command line (oxidized-script):
+  `node.credentials = [[username, password]]`. Raises
+  `Oxidized::InvalidCredentials` unless it gets a non-empty list of pairs.
+
+`Node#auth[:username]` and `Node#auth[:password]` are deprecated, see
+[Deprecated](Deprecated.md#nodeauthusername-and-nodeauthpassword).
 
 ## Model
 
