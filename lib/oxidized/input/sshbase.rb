@@ -37,24 +37,36 @@ module Oxidized
     # Tries the next credentials only when the previous ones are rejected
     def ssh_start
       credentials = @node.credentials
-      credentials.each_with_index do |(username, password), i|
+      order = credentials_order(credentials.size)
+      order.each_with_index do |i, attempt|
+        username, password = credentials[i]
         ssh = Net::SSH.start(@node.ip, username, make_ssh_opts(password))
         @node.auth_index = i
         logger.debug "#{@node.name}: logged in with user '#{username}' (#{i + 1}/#{credentials.size})" if i.positive?
         return ssh
       rescue Net::SSH::AuthenticationFailed
-        raise if i == credentials.size - 1
+        raise if attempt == order.size - 1
 
+        following = order[attempt + 1]
         logger.warn "#{@node.name}: authentication failed for user '#{username}', " \
-                    "trying user '#{credentials[i + 1][0]}' (#{i + 2}/#{credentials.size})"
+                    "trying user '#{credentials[following][0]}' (#{following + 1}/#{credentials.size})"
       end
+    end
+
+    # A later login in the same run (e.g. SSH then SCP) starts with the
+    # credentials that already logged in
+    def credentials_order(size)
+      order = (0...size).to_a
+      index = @node.auth_index
+      order.unshift(order.delete(index)) if index && order.include?(index)
+      order
     end
 
     def connected?
       @ssh && (not @ssh.closed?)
     end
 
-    def make_ssh_opts(password = @node.password)
+    def make_ssh_opts(password)
       ssh_opts = {
         number_of_password_prompts:      0,
         keepalive:                       vars(:ssh_no_keepalive) ? false : true,

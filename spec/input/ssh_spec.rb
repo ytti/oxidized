@@ -140,6 +140,29 @@ describe Oxidized::SSH do
       _(node.password).must_equal 'pass2'
     end
 
+    it "starts with the pair that already logged in during the run" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      node.auth_index = 1
+      Net::SSH.expects(:start).with('example.com', 'backup', has_entry(password: 'pass2')).returns(@session).once
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 1
+    end
+
+    it "tries the other pairs when the pair that logged in is rejected" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      node.auth_index = 1
+      seq = sequence('auth')
+      rejects('backup').in_sequence(seq)
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud'))
+              .returns(@session).in_sequence(seq)
+      Oxidized::SSH.logger.expects(:warn)
+                   .with("example.com: authentication failed for user 'backup', trying user 'alma' (1/2)")
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 0
+    end
+
     it "raises the last authentication error when every pair is rejected" do
       node = node_with(username: %w[a b c], password: %w[p1 p2 p3])
       seq = sequence('auth')
@@ -191,26 +214,26 @@ describe Oxidized::SSH do
 
     it "uses ssh_minimum_dh_bits for minimum_dh_bits" do
       @node.vars["ssh_minimum_dh_bits"] = '1024'
-      _(@ssh.make_ssh_opts[:minimum_dh_bits]).must_equal 1024
+      _(@ssh.make_ssh_opts(nil)[:minimum_dh_bits]).must_equal 1024
     end
 
     it "does not set minimum_dh_bits without ssh_minimum_dh_bits" do
-      _(@ssh.make_ssh_opts).wont_include :minimum_dh_bits
+      _(@ssh.make_ssh_opts(nil)).wont_include :minimum_dh_bits
     end
 
     it "rejects a ssh_minimum_dh_bits that is not an integer" do
       @node.vars["ssh_minimum_dh_bits"] = '1024bits'
-      err = _ { @ssh.make_ssh_opts }.must_raise Oxidized::SSHBase::InvalidVariable
+      err = _ { @ssh.make_ssh_opts(nil) }.must_raise Oxidized::SSHBase::InvalidVariable
       _(err.message).must_equal 'invalid ssh_minimum_dh_bits: "1024bits"'
     end
 
     it "does not set proxy with an empty ssh_proxy" do
       @node.vars["ssh_proxy"] = ''
-      _(@ssh.make_ssh_opts).wont_include :proxy
+      _(@ssh.make_ssh_opts(nil)).wont_include :proxy
     end
 
     it "does not set proxy without ssh_proxy" do
-      _(@ssh.make_ssh_opts).wont_include :proxy
+      _(@ssh.make_ssh_opts(nil)).wont_include :proxy
     end
   end
 

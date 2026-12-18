@@ -1,6 +1,7 @@
 module Oxidized
   require 'resolv'
   require_relative 'node/stats'
+  require_relative 'node/auth'
   class MethodNotFound < OxidizedError; end
   class ModelNotFound  < OxidizedError; end
   class InvalidCredentials < OxidizedError; end
@@ -129,8 +130,7 @@ module Oxidized
         last:       nil,
         vars:       @vars,
         mtime:      @stats.mtime,
-        # position of the credentials that logged in during the last run, nil
-        # before a login or when the input does not use credentials lists
+        # position of the credentials of the last SSH/SCP login of the last run
         auth_index: @auth_index
       }
       h[:full_name] = [@group, @name].join('/') if @group
@@ -159,6 +159,17 @@ module Oxidized
     # @return [Array] the [username, password] pairs, in the order they are tried
     def credentials
       @auth[:usernames].zip(@auth[:passwords])
+    end
+
+    # Replaces the configured credentials, e.g. with those of a command line
+    # @param pairs [Array] [username, password] pairs, in the order to try them
+    def credentials=(pairs)
+      unless pairs.is_a?(Array) && pairs.all? { |pair| pair.is_a?(Array) && pair.size == 2 }
+        raise InvalidCredentials, 'credentials must be a list of [username, password] pairs'
+      end
+
+      @auth = build_auth(*pairs.transpose)
+      @auth_index = nil
     end
 
     JobStruct = Struct.new(:start, :end, :status, :time)
@@ -191,13 +202,16 @@ module Oxidized
 
     def resolve_auth(opt)
       # username and password are a string or a list, paired by position
-      usernames = [resolve_key(:username, opt)].flatten
-      passwords = [resolve_key(:password, opt)].flatten
+      build_auth([resolve_key(:username, opt)].flatten, [resolve_key(:password, opt)].flatten)
+    end
+
+    def build_auth(usernames = [], passwords = [])
       unless usernames.size == passwords.size
         raise InvalidCredentials, "#{usernames.size} usernames and #{passwords.size} passwords cannot be paired"
       end
+      raise InvalidCredentials, 'username and password are empty lists' if usernames.empty?
 
-      { usernames: usernames, passwords: passwords }
+      Auth.new(self, usernames, passwords)
     end
 
     def resolve_input(opt)

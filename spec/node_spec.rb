@@ -250,6 +250,50 @@ describe Oxidized::Node do
         _(node.serialize[:auth_index]).must_be_nil
       end
 
+      it 'rejects empty lists' do
+        err = _ { node_with(username: [], password: []) }.must_raise Oxidized::InvalidCredentials
+        _(err.message).must_equal 'username and password are empty lists'
+      end
+
+      it 'replaces the credentials with credentials=' do
+        node = node_with(username: %w[alma backup], password: %w[armud pass2])
+        node.auth_index = 1
+        node.credentials = [%w[cli clipass]]
+        _(node.credentials).must_equal [%w[cli clipass]]
+        _(node.auth_index).must_be_nil
+        _([node.username, node.password]).must_equal %w[cli clipass]
+      end
+
+      it 'rejects credentials= without a list of pairs' do
+        node = node_with(username: 'alma', password: 'armud')
+        [[], %w[cli clipass], [%w[cli]], nil].each do |pairs|
+          _ { node.credentials = pairs }.must_raise Oxidized::InvalidCredentials
+        end
+        _(node.credentials).must_equal [%w[alma armud]]
+      end
+
+      it 'reads the deprecated auth[:username] and auth[:password] with a warning once' do
+        node = node_with(username: %w[alma backup], password: %w[armud pass2])
+        node.auth_index = 1
+        logger = Oxidized::Node::Auth.logger
+        logger.expects(:warn).with(regexp_matches(/auth\[:username\] is deprecated.*node_spec/)).once
+        logger.expects(:warn).with(regexp_matches(/auth\[:password\] is deprecated/)).once
+        2.times do
+          _(node.auth[:username]).must_equal 'backup'
+          _(node.auth[:password]).must_equal 'pass2'
+        end
+        _(node.auth[:usernames]).must_equal %w[alma backup]
+      end
+
+      it 'sets the deprecated auth[:username] and auth[:password] as a single pair' do
+        node = node_with(username: %w[alma backup], password: %w[armud pass2])
+        Oxidized::Node::Auth.logger.stubs(:warn)
+        node.auth[:username] = 'cli'
+        _(node.credentials).must_equal [%w[cli armud]]
+        node.auth[:password] = 'clipass'
+        _(node.credentials).must_equal [%w[cli clipass]]
+      end
+
       it 'keeps unset credentials as nil' do
         node = node_with(username: nil, password: nil)
         _(node.username).must_be_nil
