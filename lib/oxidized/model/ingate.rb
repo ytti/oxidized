@@ -48,8 +48,8 @@ class Ingate < Oxidized::Model
       @m.post(
         @main_url,
         {
-          'security_user'     => @node.auth[:username],
-          'security_password' => @node.auth[:password],
+          'security_user'     => @node.username,
+          'security_password' => @node.password,
           'page'              => 'login',
           'goal'              => 'save',
           'got_complete_form' => 'yes',

@@ -47,7 +47,12 @@ OX_REPO_COMMITREF
 OX_REPO_NAME
 OX_ERR_TYPE
 OX_ERR_REASON
+OX_AUTH_INDEX
 ```
+
+`OX_AUTH_INDEX` is the position (from 0) of the credentials of the last SSH or
+SCP login, `0` with a single username and password, empty when no SSH or SCP
+login took place.
 
 Exec hook recognizes the following configuration keys:
 

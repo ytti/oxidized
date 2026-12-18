@@ -88,6 +88,121 @@ describe Oxidized::SSH do
     end
   end
 
+  describe "credentials list" do
+    before(:each) do
+      Oxidized.config.resolve_dns = false
+      @ssh = Oxidized::SSH.new
+      @ssh.instance_variable_set("@exec", true)
+      @session = mock
+      @session.stubs(:closed?).returns(false)
+    end
+
+    def node_with(opts)
+      node = Oxidized::Node.new({ name: 'example.com', input: 'ssh', model: 'junos' }.merge(opts))
+      model = mock
+      model.stubs(:cfg).returns('ssh' => [])
+      node.stubs(:model).returns(model)
+      node
+    end
+
+    def rejects(user)
+      Net::SSH.expects(:start).with('example.com', user, anything).raises(Net::SSH::AuthenticationFailed, user)
+    end
+
+    it "connects with a single string as before" do
+      node = node_with(username: 'alma', password: 'armud')
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud')).returns(@session).once
+
+      _(@ssh.connect(node)).must_equal true
+    end
+
+    it "stops at the first accepted pair" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud')).returns(@session).once
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 0
+    end
+
+    it "tries the next pair when the previous one is rejected" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      seq = sequence('auth')
+      rejects('alma').in_sequence(seq)
+      Net::SSH.expects(:start).with('example.com', 'backup', has_entry(password: 'pass2'))
+              .returns(@session).in_sequence(seq)
+      Oxidized::SSH.logger.expects(:warn)
+                   .with("example.com: authentication failed for user 'alma', trying user 'backup' (2/2)")
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 1
+      # models that send the password themselves get the pair that logged in
+      _(node.username).must_equal 'backup'
+      _(node.password).must_equal 'pass2'
+    end
+
+    it "starts with the pair that already logged in during the run" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      node.auth_index = 1
+      Net::SSH.expects(:start).with('example.com', 'backup', has_entry(password: 'pass2')).returns(@session).once
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 1
+    end
+
+    it "tries the other pairs when the pair that logged in is rejected" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      node.auth_index = 1
+      seq = sequence('auth')
+      rejects('backup').in_sequence(seq)
+      Net::SSH.expects(:start).with('example.com', 'alma', has_entry(password: 'armud'))
+              .returns(@session).in_sequence(seq)
+      Oxidized::SSH.logger.expects(:warn)
+                   .with("example.com: authentication failed for user 'backup', trying user 'alma' (1/2)")
+
+      _(@ssh.connect(node)).must_equal true
+      _(node.auth_index).must_equal 0
+    end
+
+    it "raises the last authentication error when every pair is rejected" do
+      node = node_with(username: %w[a b c], password: %w[p1 p2 p3])
+      seq = sequence('auth')
+      %w[a b c].each { |user| rejects(user).in_sequence(seq) }
+
+      err = _ { @ssh.connect(node) }.must_raise Net::SSH::AuthenticationFailed
+      _(err.message).must_equal 'c'
+    end
+
+    it "tries several passwords for the same username" do
+      node = node_with(username: %w[admin admin], password: %w[p1 p2])
+      seq = sequence('auth')
+      Net::SSH.expects(:start).with('example.com', 'admin', has_entry(password: 'p1'))
+              .raises(Net::SSH::AuthenticationFailed, 'admin').in_sequence(seq)
+      Net::SSH.expects(:start).with('example.com', 'admin', has_entry(password: 'p2'))
+              .returns(@session).in_sequence(seq)
+
+      _(@ssh.connect(node)).must_equal true
+    end
+
+    it "does not try the next pair on errors other than an authentication failure" do
+      node = node_with(username: %w[alma backup], password: %w[armud pass2])
+      Net::SSH.expects(:start).raises(Net::SSH::ConnectionTimeout).once
+
+      _ { @ssh.connect(node) }.must_raise Net::SSH::ConnectionTimeout
+    end
+
+    it "does not log passwords" do
+      node = node_with(username: %w[alma backup], password: %w[secret1 secret2])
+      rejects('alma')
+      Net::SSH.expects(:start).with('example.com', 'backup', anything).returns(@session)
+      Oxidized::SSH.logger.stubs(:warn)
+      Oxidized::SSH.logger.stubs(:info)
+      Oxidized::SSH.logger.expects(:warn).with(regexp_matches(/secret/)).never
+      Oxidized::SSH.logger.expects(:info).with(regexp_matches(/secret/)).never
+
+      _(@ssh.connect(node)).must_equal true
+    end
+  end
+
   describe "#make_ssh_opts" do
     before(:each) do
       @node = Oxidized::Node.new(name:  'example.com',
@@ -99,26 +214,26 @@ describe Oxidized::SSH do
 
     it "uses ssh_minimum_dh_bits for minimum_dh_bits" do
       @node.vars["ssh_minimum_dh_bits"] = '1024'
-      _(@ssh.make_ssh_opts[:minimum_dh_bits]).must_equal 1024
+      _(@ssh.make_ssh_opts(nil)[:minimum_dh_bits]).must_equal 1024
     end
 
     it "does not set minimum_dh_bits without ssh_minimum_dh_bits" do
-      _(@ssh.make_ssh_opts).wont_include :minimum_dh_bits
+      _(@ssh.make_ssh_opts(nil)).wont_include :minimum_dh_bits
     end
 
     it "rejects a ssh_minimum_dh_bits that is not an integer" do
       @node.vars["ssh_minimum_dh_bits"] = '1024bits'
-      err = _ { @ssh.make_ssh_opts }.must_raise Oxidized::SSHBase::InvalidVariable
+      err = _ { @ssh.make_ssh_opts(nil) }.must_raise Oxidized::SSHBase::InvalidVariable
       _(err.message).must_equal 'invalid ssh_minimum_dh_bits: "1024bits"'
     end
 
     it "does not set proxy with an empty ssh_proxy" do
       @node.vars["ssh_proxy"] = ''
-      _(@ssh.make_ssh_opts).wont_include :proxy
+      _(@ssh.make_ssh_opts(nil)).wont_include :proxy
     end
 
     it "does not set proxy without ssh_proxy" do
-      _(@ssh.make_ssh_opts).wont_include :proxy
+      _(@ssh.make_ssh_opts(nil)).wont_include :proxy
     end
   end
 
@@ -243,7 +358,7 @@ describe Oxidized::SSH do
 
     it "sends a configured credential" do
       node = mock("Oxidized::Node")
-      node.stubs(name: 'switch.example.com', prompt: @prompt, auth: { password: 'secret' })
+      node.stubs(name: 'switch.example.com', prompt: @prompt, password: 'secret')
       @ssh.instance_variable_set(:@node, node)
       @ssh.expects(:expect).with([@prompt, @password_prompt]).returns(@password_prompt)
       @ssh.expects(:cmd).with('secret', nil)
@@ -254,7 +369,7 @@ describe Oxidized::SSH do
 
     it "logs an error and raises ArgumentError when a credential is missing" do
       node = mock("Oxidized::Node")
-      node.stubs(name: 'switch.example.com', prompt: @prompt, auth: { password: nil })
+      node.stubs(name: 'switch.example.com', prompt: @prompt, password: nil)
       @ssh.instance_variable_set(:@node, node)
       @ssh.expects(:expect).with([@prompt, @password_prompt]).returns(@password_prompt)
       @ssh.logger.expects(:error).with('Missing password for CLI login at switch.example.com')

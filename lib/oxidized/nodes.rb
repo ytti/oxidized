@@ -36,6 +36,8 @@ module Oxidized
           begin
             node_obj = Node.new node
             new.push node_obj
+          rescue InvalidCredentials => e
+            logger.error "node #{node[:name]}: #{e.message}"
           rescue ModelNotFound => e
             logger.error "node %s raised %s with message '%s'" % [node, e.class, e.message]
           rescue Resolv::ResolvError => e
@@ -209,8 +211,8 @@ module Oxidized
       Nodes.new nodes: select { |node| not node.running? }
     end
 
-    # Replaces the nodes and copies last and stats from the old node with the
-    # same full name (group and name)
+    # Replaces the nodes and copies last, stats, error and credentials position
+    # from the old node with the same full name (group and name)
     #
     # @param [Array] nodes Array of nodes used to replace+update old
     def update_nodes(nodes)
@@ -220,8 +222,12 @@ module Oxidized
       each do |node|
         next unless (old_node = old[[node.group, node.name]])
 
-        node.stats = old_node.stats
-        node.last  = old_node.last
+        node.stats      = old_node.stats
+        node.last       = old_node.last
+        node.err_type   = old_node.err_type
+        node.err_reason = old_node.err_reason
+        # the position only means something with the same credentials list
+        node.auth_index = old_node.auth_index if old_node.auth == node.auth
       end
       sort_by! { |x| x.last.nil? ? Time.new(0) : x.last.end }
     end

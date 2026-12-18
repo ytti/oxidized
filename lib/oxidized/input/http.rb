@@ -38,7 +38,7 @@ module Oxidized
     end
 
     def cmd_str(string)
-      path = string % { password: @node.auth[:password] }
+      path = string % { password: @node.password }
       get_http path
     end
 

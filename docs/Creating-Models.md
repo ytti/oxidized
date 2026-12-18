@@ -281,7 +281,7 @@ In [pre/post blocks](Ruby-API.md#pre--post), you can also use dynamic generated
 commands, for example in [eatonnetwok.rb](/lib/oxidized/model/eatonnetwork.rb):
 ```ruby
   post do
-    cmd "save_configuration -p #{@node.auth[:password]}"
+    cmd "save_configuration -p #{@node.password}"
   end
 ```
 

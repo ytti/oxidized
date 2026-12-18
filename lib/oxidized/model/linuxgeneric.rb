@@ -62,7 +62,7 @@ class LinuxGeneric < Oxidized::Model
     post_login do
       if vars(:enable) == true
         cmd "sudo su -", /^\[sudo\] password/
-        cmd @node.auth[:password]
+        cmd @node.password
       elsif vars(:enable)
         # This will only work without localisation (de: "Passwort:", fr: "Mot de passe :"...)
         cmd "su -", /^Password:/

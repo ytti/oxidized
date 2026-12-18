@@ -9,7 +9,7 @@ class EatonNetwork < Oxidized::Model
   # See docs/Model-Notes/EatonNetwork.md for more info
   post do
     # Get config in post to allow passing auth password to cmd.
-    cmd "save_configuration -p #{@node.auth[:password]}"
+    cmd "save_configuration -p #{@node.password}"
   end
 
   cmd :all do |cfg|

@@ -4,7 +4,7 @@ class ML66 < Oxidized::Model
 
   expect /User:.*$/ do |data, re|
     send "admin_user\n"
-    send "#{@node.auth[:password]}\n"
+    send "#{@node.password}\n"
     data.sub re, ''
   end
 
