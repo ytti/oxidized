@@ -51,6 +51,24 @@ describe 'Oxidized::Output::File' do
         _(File.read(File.join(temp_dir, 'gr1/node1'))).must_equal 'configuration'
       end
     end
+
+    it 'does not store outside of the configured directories' do
+      Dir.mktmpdir do |temp_dir|
+        config_dir = File.join(temp_dir, 'configs')
+        Oxidized.config.output.file.directory = config_dir
+        outside = File.join(temp_dir, 'outside')
+        Oxidized::Output::File.logger.expects(:error).with(regexp_matches(/is outside of/)).times(4)
+
+        _(@file.store(File.join('..', 'outside'), @outputs)).must_equal false
+        _(@file.store('node1', @outputs, { group: File.join('..', 'outside') })).must_equal false
+        _(@file.store('node1', @outputs, { group: File.join(File.dirname(temp_dir), 'outside') })).must_equal false
+        _(@file.store('node1', @outputs, { group: '.' })).must_equal false
+
+        _(File.exist?(outside)).must_equal false
+        _(File.exist?(File.join(temp_dir, 'node1'))).must_equal false
+        _(File.exist?(File.join(File.dirname(temp_dir), 'outside'))).must_equal false
+      end
+    end
   end
 
   describe '#fetch' do
@@ -100,6 +118,19 @@ describe 'Oxidized::Output::File' do
         _(file.fetch(node, 'gr1')).must_equal 'gr1 configuration'
         _(-> { file.fetch(node, nil) }).must_raise Oxidized::ConfigNotFound
         _(-> { file.fetch(node, 'gr2') }).must_raise Oxidized::ConfigNotFound
+      end
+    end
+
+    it 'does not fetch outside of the configured directories' do
+      Oxidized.asetus = Asetus.new
+      file = Oxidized::Output::File.new
+
+      Dir.mktmpdir do |temp_dir|
+        Oxidized.config.output.file.directory = File.join(temp_dir, 'configs')
+        File.write(File.join(temp_dir, 'outside'), 'outside')
+
+        _(-> { file.fetch(stub(name: File.join('..', 'outside')), nil) }).must_raise Oxidized::ConfigNotFound
+        _(-> { file.fetch(stub(name: 'outside'), '.') }).must_raise Oxidized::ConfigNotFound
       end
     end
   end
@@ -195,6 +226,27 @@ describe 'Oxidized::Output::File' do
         # Works with groups containing / (subgroups)
         _(File.exist?(File.join(temp_dir, 'gr1/gr3/node131'))).must_equal true
         _(File.exist?(File.join(temp_dir, 'gr1/gr3/node132'))).must_equal false
+      end
+    end
+
+    it "does not remove files outside of the configured directories" do
+      Dir.mktmpdir do |temp_dir|
+        config_dir = File.join(temp_dir, 'backup', 'configs')
+        Oxidized.config.output.file.directory = config_dir
+        FileUtils.mkdir_p(config_dir)
+        File.write(File.join(temp_dir, 'outside'), 'no config')
+        File.write(File.join(temp_dir, 'backup', 'config'), 'no config')
+
+        nodes = [
+          Oxidized::Node.new(@opts.merge(name: 'node1', group: File.join('..', '..'))),
+          Oxidized::Node.new(@opts.merge(name: 'node2', group: '.')),
+          Oxidized::Node.new(@opts.merge(name: 'node3', group: temp_dir))
+        ]
+
+        Oxidized::Output::File.clean_obsolete_nodes(nodes)
+
+        _(File.exist?(File.join(temp_dir, 'outside'))).must_equal true
+        _(File.exist?(File.join(temp_dir, 'backup', 'config'))).must_equal true
       end
     end
   end
