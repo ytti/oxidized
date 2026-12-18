@@ -47,7 +47,10 @@ module Oxidized
       #   Node#credentials=. Replaces the credentials with the single pair of
       #   auth_index, its username or password changed
       def []=(key, value)
-        return super unless LEGACY_KEYS.include?(key)
+        unless LEGACY_KEYS.include?(key)
+          super
+          return
+        end
 
         self.class.deprecated(key, caller_locations(1, 1).first.to_s)
         pair = [@node.username, @node.password]
