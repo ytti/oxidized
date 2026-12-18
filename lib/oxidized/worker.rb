@@ -23,6 +23,8 @@ module Oxidized
                      "#{@jobs_done} of #{@nodes.size}"
         # ask for next node in queue non destructive way
         nextnode = @nodes.first
+        # @jobs.want may still count the nodes of before a reload
+        break if nextnode.nil?
         break if Oxidized.config.interval.zero? && !nextnode.nexted?
 
         nextnode.nexted = false

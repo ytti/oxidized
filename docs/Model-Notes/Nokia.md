@@ -28,6 +28,9 @@ The model collects only the flat configuration by default. Set the
 | `json` | `info \| as json` |
 | `both` | Both commands |
 
+With any other value, the model logs a warning and collects the flat
+configuration.
+
 For example, to collect only JSON:
 
 ```yaml

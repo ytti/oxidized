@@ -85,6 +85,23 @@ describe 'Oxidized::Output::File' do
         _(-> { file.fetch(node, 'gr1') }).must_raise Oxidized::ConfigNotFound
       end
     end
+
+    it 'fetches the configuration of the given group only' do
+      Oxidized.asetus = Asetus.new
+      file = Oxidized::Output::File.new
+      outputs = Oxidized::Model::Outputs.new
+      outputs << 'gr1 configuration'
+      node = stub(name: 'node1')
+
+      Dir.mktmpdir do |temp_dir|
+        Oxidized.config.output.file.directory = File.join(temp_dir, 'configs')
+        file.store('node1', outputs, { group: 'gr1' })
+
+        _(file.fetch(node, 'gr1')).must_equal 'gr1 configuration'
+        _(-> { file.fetch(node, nil) }).must_raise Oxidized::ConfigNotFound
+        _(-> { file.fetch(node, 'gr2') }).must_raise Oxidized::ConfigNotFound
+      end
+    end
   end
 
   describe '#version and #get_version' do

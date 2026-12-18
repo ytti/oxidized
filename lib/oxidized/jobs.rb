@@ -29,7 +29,8 @@ module Oxidized
         @durations.fill AVERAGE_DURATION, @durations.size...@nodes.size
       end
       @durations.push(last).shift
-      @duration = @durations.inject(:+).to_f / @nodes.size # rolling average
+      # rolling average, none without nodes (e.g. a source without nodes on reload)
+      @duration = @nodes.empty? ? AVERAGE_DURATION : @durations.inject(:+).to_f / @nodes.size
       new_count
     end
 

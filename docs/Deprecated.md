@@ -11,10 +11,10 @@ Please migrate to the replacement before the planned removal.
 | [Configuration `rest`](#configuration-rest)   | 0.33.0     | April 2027      | `extensions.oxidized-web`                              |
 | [Configuration `log` and `use_syslog`](#configuration-log-and-use_syslog)    | 0.34.0 | April 2027 | `logger`                         |
 | [Model `apc_aos`](#model-apc_aos)             | 0.36.0     | April 2027      | Model `ApcAos`                                         |
-| [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | not scheduled | Variable `fortigate_autoupdate` |
-| [Output `gitcrypt`](#output-gitcrypt)         | unreleased | December 2027   | Output `git`                                           |
-| [Hook type `githubrepo`](#hook-type-githubrepo) | unreleased | December 2027 | Hook type `gitremote`                                  |
-| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | unreleased | June 2027 | `Oxidized::Extensions::API` |
+| [Fortigate variable `fortios_autoupdate`](#fortigate-variable-fortios_autoupdate) | 0.36.0 | December 2027 | Variable `fortigate_autoupdate` |
+| [Output `gitcrypt`](#output-gitcrypt)         | 1.0.0 | December 2027   | Output `git`                                           |
+| [Hook type `githubrepo`](#hook-type-githubrepo) | 1.0.0 | December 2027 | Hook type `gitremote`                                  |
+| [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | 1.0.0 | June 2027 | `Oxidized::Extensions::API` |
 
 ## Ruby 3.0 and Ruby 3.1
 Ruby 3.0 and 3.1 have reached their end of life (3.0 in April 2024, 3.1 in

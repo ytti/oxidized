@@ -49,4 +49,20 @@ describe "Model SRLinux" do
       end
     end
   end
+
+  it "collects the flat configuration and warns on an unknown format" do
+    simulation = YAML.load_file("spec/model/data/srlinux#ixr-d2l_26.3.1#simulation.yaml")
+    Net::SSH.stubs(:start).returns MockSsh.new(simulation)
+    node = Oxidized::Node.new(name: "example.com", input: "ssh", model: "srlinux",
+                              vars: { "srlinux_config_format" => "yaml" })
+    SRLinux.logger.expects(:warn)
+           .with('srlinux_config_format: unknown value "yaml", using flat')
+           .at_least_once
+
+    status, result = node.run
+
+    _(status).must_equal :success
+    _(result.to_cfg).must_include "set / system"
+    _(result.to_cfg).wont_include '"acl": {'
+  end
 end

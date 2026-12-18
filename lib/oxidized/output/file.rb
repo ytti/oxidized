@@ -38,20 +38,10 @@ module Oxidized
       end
 
       def fetch(node, group)
-        cfg_dir   = ::File.expand_path @cfg.directory
-        node_name = node.name
-
-        if group # group is explicitly defined by user
-          cfg_dir = ::File.join ::File.dirname(cfg_dir), group
-          ::File.binread ::File.join(cfg_dir, node_name)
-        elsif ::File.exist? ::File.join(cfg_dir, node_name) # node configuration file is stored on base directory
-          ::File.binread ::File.join(cfg_dir, node_name)
-        else
-          path = Dir.glob(::File.join(::File.dirname(cfg_dir), '**', node_name)).first # fetch node in all groups
-          raise ConfigNotFound, "no configuration found for #{node_name}" unless path
-
-          ::File.binread path
-        end
+        cfg_dir = ::File.expand_path @cfg.directory
+        # as in #store, group directories are next to the directory
+        cfg_dir = ::File.join ::File.dirname(cfg_dir), group if group
+        ::File.binread ::File.join(cfg_dir, node.name)
       rescue Errno::ENOENT => e
         raise ConfigNotFound, "#{e.message} [#{e.class}]"
       end
