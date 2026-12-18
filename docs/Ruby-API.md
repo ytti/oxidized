@@ -10,14 +10,16 @@ The following objects exist in Oxidized.
 - [Source](#source)
 - [Extensions](#extensions)
   - [nodes](#nodes)
-  - [node](#nodename-group-nil)
+  - [node](#nodename-group-any)
   - [node_stats](#node_stats)
-  - [stored_config](#stored_configname-group-nil)
-  - [stored_versions](#stored_versionsname-group-nil)
-  - [stored_config_version](#stored_config_versionname-oid-group-nil)
-  - [stored_diff](#stored_diffname-oid1-oid2--nil-group-nil)
-  - [trigger_backup](#trigger_backupname-group-nil-user-nil-email-nil-msg-nil-from-nil)
+  - [stored_config](#stored_configname-group-any)
+  - [stored_versions](#stored_versionsname-group-any)
+  - [stored_config_version](#stored_config_versionname-oid-group-any)
+  - [stored_diff](#stored_diffname-oid1-oid2--nil-group-any)
+  - [trigger_backup](#trigger_backupname-group-any-user-nil-email-nil-msg-nil-from-nil)
   - [reload_source](#reload_source)
+  - [Exceptions](#exceptions)
+  - [API version](#api-version)
 - [Model](#model)
   - [At the top level](#at-the-top-level)
     - [cfg](#cfg)
@@ -229,8 +231,18 @@ Reloads all nodes from the source.
 ### API version
 
 `Oxidized::Extensions::API::VERSION` is increased when methods, keyword
-arguments or keys of returned hashes are added, so that extensions can check
-for them:
+arguments or keys of returned hashes are added, so that extensions can require
+them.
+
+Compatibility rules:
+
+* Returned hashes may get new keys in any release. Extensions must ignore keys
+  they do not know.
+* Incompatible changes (renaming or removing a method, argument or key, or
+  changing its meaning) are made by adding a new method or argument. The old
+  one is deprecated and removed only after `API::MIN_VERSION` has been raised.
+
+Versions:
 
 * 1: first version
 * 2: `auth_index` in the node hashes

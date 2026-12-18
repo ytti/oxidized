@@ -317,6 +317,14 @@ describe Refinements do
       cfg = String.new("a\n b\n")
       _(cfg.gsub_blocks(/^x/) { '' }).must_equal "a\n b\n"
     end
+
+    it 'keeps the binary encoding of device output' do
+      cfg = "key a\n  secret\nhost caf\xC3\xA9\n".b
+      result = cfg.gsub_blocks(/^key /) { "key <hidden>\n" }
+      _(result.encoding).must_equal Encoding::BINARY
+      _(result).must_equal "key <hidden>\nhost caf\xC3\xA9\n".b
+      _("a\n".b.gsub_blocks(/^x/) { '' }.encoding).must_equal Encoding::BINARY
+    end
   end
 
   describe '#keep_blocks' do
@@ -379,6 +387,11 @@ describe Refinements do
       cfg = String.new("a\n b\n")
       _(cfg.keep_blocks(/^x/)).must_equal ""
     end
+
+    it 'keeps the binary encoding of device output' do
+      _("a\n  b\nc\n".b.keep_blocks(/^a/).encoding).must_equal Encoding::BINARY
+      _("a\n".b.keep_blocks(/^x/).encoding).must_equal Encoding::BINARY
+    end
   end
 
   describe '#reject_blocks' do
@@ -425,6 +438,10 @@ describe Refinements do
     it 'keeps a brace style block without a closing brace' do
       cfg = String.new("b {\n  c\n")
       _(cfg.reject_blocks(/^b /)).must_equal "b {\n  c\n"
+    end
+
+    it 'keeps the binary encoding of device output' do
+      _("a\n  b\nc\n".b.reject_blocks(/^a/).encoding).must_equal Encoding::BINARY
     end
   end
 end

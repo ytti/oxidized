@@ -3,10 +3,12 @@ class SRLinux < Oxidized::Model
 
   comment "# "
 
-  cmd "info flat", if: -> { vars(:srlinux_config_format).nil? || %w[flat both].include?(vars(:srlinux_config_format)) }
+  CONFIG_FORMATS = %w[flat json both].freeze
 
-  cmd "info | as json", if: -> { %w[json both].include?(vars(:srlinux_config_format)) } do |cfg|
-    if vars(:srlinux_config_format) == "both"
+  cmd "info flat", if: -> { %w[flat both].include?(config_format) }
+
+  cmd "info | as json", if: -> { %w[json both].include?(config_format) } do |cfg|
+    if config_format == "both"
       cfg.type = "srlinux-json"
       cfg.name = "json"
     end
@@ -24,5 +26,13 @@ class SRLinux < Oxidized::Model
 
   cfg :ssh do
     exec true
+  end
+
+  def config_format
+    format = vars(:srlinux_config_format) || "flat"
+    return format if CONFIG_FORMATS.include?(format)
+
+    logger.warn "srlinux_config_format: unknown value #{format.inspect}, using flat"
+    "flat"
   end
 end
