@@ -3,7 +3,7 @@ This document is targeted at oxidized maintainers. It describes the release proc
 
 ## Version numbering
 Oxidized versions are numbered like major.minor.patch
-- currently, the major version is 0.
+- major is incremented when releasing breaking changes or removing relevant deprecated features.
 - minor is incremented when releasing new features.
 - patch is incremented when releasing fixes only.
 
@@ -17,13 +17,13 @@ The release is done in two steps, each with its own branch:
 
 ## Step 1: Review branch
 ### Create a review branch
-Name the review branch `review-for-0.xx.yy`
+Name the review branch `review-for-x.y.z`
 
 ### Review changes
-Run `git diff 0.30.0` (where `0.30.0` is to be changed to the last release) and review
+Run `git diff 1.0.0` (where `1.0.0` is to be changed to the last release) and review
 all the changes that have been done. Have a specific look at changes you don't understand.
 
-For a graphical compare, use `git difftool -d 0.30.0`.
+For a graphical compare, use `git difftool -d 1.0.0`.
 
 Commit fixes to the review branch
 
@@ -33,8 +33,6 @@ Review [Deprecated.md](Deprecated.md):
   remove them from Deprecated.md. Document the removal in CHANGELOG.md.
 - Check that deprecations introduced since the last release are listed, and
   replace `unreleased` in the column "Since" with the version to be released.
-  To find them, search the changes for "deprecat":
-  `git diff 0.30.0 | grep -i deprecat`.
 - Check that the planned removal dates are still accurate.
 
 ### Update the gem dependencies to the latest versions
@@ -67,13 +65,13 @@ Step 1).
 
 ## Step 3: Release branch
 ### Create a release branch
-Name the release branch `release/0.xx.yy`
+Name the release branch `release/x.y.z`
 
 ### Bump the version
 Update CHANGELOG.md:
 - review it
 - add release notes
-- set the new version (replace `[Unreleased]` with `[0.xx.yy – 202Y-MM-DD]`)
+- set the new version (replace `[Unreleased]` with `[x.y.z – 202Y-MM-DD]`)
 
 Change the version in [lib/oxidized/version.rb](../lib/oxidized/version.rb)
 
@@ -84,14 +82,14 @@ They test different ruby versions an run security checks on the code (codeql).
 
 ### Prepare the release in your working repository
 1. Merge the Pull Request into master with the commit message
-   `chore(release): release version 0.3x.y`
+   `chore(release): release version x.y.z`
 2. `git pull` on master
-3. Tag the commit with `rake tag` (same as `git tag -a 0.xx.yy -m "Release 0.xx.yy"`)
+3. Tag the commit with `rake tag` (same as `git tag -a x.y.z -m "Release x.y.z"`)
 4. Build the gem with `rake build`
 5. Run `git diff` to check if there have been more changes (there shouldn't)
 6. Install an test the gem locally
 ```shell
-gem install --user-install pkg/oxidized-0.xx.yy.gem
+gem install --user-install pkg/oxidized-x.y.z.gem
 ~/.local/share/gem/ruby/3.3.0/bin/oxidized
 ```
 
@@ -99,11 +97,11 @@ gem install --user-install pkg/oxidized-0.xx.yy.gem
 ### Release in github
 Push the tag to github:
 ```
-git push origin 0.xx.yy
+git push origin x.y.z
 ```
 
 Make a release from the tag in github.
-- Name the release `0.xx.yy`
+- Name the release `x.y.z`
 - Generate release notes
 - Remove `## What's changed`
 - Take the release notes from CHANGELOG.md
@@ -117,8 +115,8 @@ Close the corresponding milestone in github.
 ## Release in rubygems
 Push the gem built in the previous steps with `rake push`.
 
-Do not use `rake release` (from bundler): it would tag `v0.xx.yy` instead of
-`0.xx.yy`, so it is disabled in the Rakefile.
+Do not use `rake release` (from bundler): it would tag `vx.y.z` instead of
+`x.y.z`, so it is disabled in the Rakefile.
 
 ### Release in docker.io
 The OCI-Containter is automatically build and pushed to docker.io by github

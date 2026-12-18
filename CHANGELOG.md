@@ -4,9 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0 - 2026-12-18]
 
 ### Release Notes
+Version 1.0.0 does not mean breaking changes. The step from 0.38 to 1.0.0 reflects the maturity Oxidized has reached after many years in production use with more than 150 supported device types. Upgrading from 0.38.1 is like upgrading to any other minor release: existing configurations keep working without changes. As usual, read the notes below if you run oxidized-web or custom models, outputs or hooks.
+
+This release also prepares Oxidized for upcoming changes:
+- Deprecated features will be removed after their planned removal date. Until then they keep working and log a warning; [docs/Deprecated.md](docs/Deprecated.md) lists their replacements and removal dates. Breaking changes and the removal of relevant deprecated features increment the major version.
+- Oxidized will store its internal state in a database instead of keeping it in memory. To allow this without breaking extensions, oxidized-web and other extensions should access Oxidized only through the new `Oxidized::Extensions::API`, see [docs/Ruby-API.md](docs/Ruby-API.md#extensions).
+
 Oxidized now handles all device output as ASCII-8BIT (binary) internally, independent of the locale. Re-tagging and scrubbing for display is done by consumers such as oxidized-web, which is now required in version 0.19.0 or later.
 
 Custom models (e.g. in `~/.config/oxidized/model`) that use non-ASCII characters in regular expressions or string operations (`gsub`, `include?`, `+`, interpolation) may now fail with `Encoding::CompatibilityError`, as device output is always binary. Make such literals binary as well, e.g. `"é".b` instead of `"é"`. The models shipped with Oxidized are not affected.
@@ -24,11 +30,11 @@ The hook type `githubrepo` is renamed to `gitremote`; the old name still works b
 - extensions: extensions register with `Oxidized::Extensions.register` and use `Oxidized::Extensions::API` instead of the internal node list. See [docs/Ruby-API.md](docs/Ruby-API.md#extensions) (@robertcheramy)
 
 ### Changed
-- hooks: rename the hook type `githubrepo` to `gitremote`, as it works with any git server. `githubrepo` is deprecated and logs a warning, see [docs/Deprecated.md](docs/Deprecated.md#hook-type-githubrepo). Fixes #3835 (@robertcheramy)
+- hooks: rename the hook type `githubrepo` to `gitremote`, as it works with any git server. Fixes #3835 (@robertcheramy)
 - apcaos: "Next Battery Replacement Date" is no longer a significant change (@robertcheramy)
 - gitremote (formerly githubrepo): no longer fetches and merges the remote before pushing. The local repository is the source of truth; if the remote has commits missing locally, the push is rejected and an error is logged. See [docs/Hooks.md](docs/Hooks.md#one-oxidized-instance-per-remote-repository) (@robertcheramy)
 - core: the startup warning for outdated oxidized-web now applies to versions older than 0.19.0 (@robertcheramy)
-- Core handles all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
+- core: handle all device output as ASCII-8BIT regardless of the locale. Fixes #3982 (@robertcheramy)
 - hooks (slackdiff, xmppdiff, ciscosparkdiff) and output/http: convert the config or diff to UTF-8 (invalid bytes are replaced) before sending it, as the underlying libraries cannot transport binary strings (@robertcheramy)
 - ios, eltex, asa, tmos: use `String#gsub_blocks` to process configuration blocks instead of multiline regular expressions (@robertcheramy)
 - output/gitcrypt: support ruby-git 6.0 while keeping compatibility with older versions (@robertcheramy)
@@ -37,6 +43,7 @@ The hook type `githubrepo` is renamed to `gitremote`; the old name still works b
 - docs/Sources.md: document mapping of nested JSON keys, `ip` and `hosts_location` in the http source, with a LibreNMS example (@robertcheramy)
 
 ### Deprecated
+- hooks: the hook type `githubrepo` is deprecated, logs a warning and is planned to be removed in December 2027. Use `gitremote` instead. See [docs/Deprecated.md](docs/Deprecated.md#hook-type-githubrepo) (@robertcheramy)
 - extensions: passing the internal node list (`Nodes`) to extensions, used by oxidized-web <= 0.19.0, is deprecated and planned to be removed in June 2027. See [docs/Deprecated.md](docs/Deprecated.md#extensions-receiving-nodes-oxidized-web--0190) (@robertcheramy)
 - output/gitcrypt: the output is deprecated and planned to be removed in December 2027. Use the output `git` instead. See [docs/Deprecated.md](docs/Deprecated.md#output-gitcrypt) (@robertcheramy)
 
@@ -53,6 +60,7 @@ The hook type `githubrepo` is renamed to `gitremote`; the old name still works b
 - nodes: keep the current node list when the source fails while reloading (e.g. connection refused by source http), instead of crashing Oxidized. When the source fails at startup, Oxidized exits with an error message and without a crashfile (@robertcheramy)
 - device2yaml, input/debugyaml: keep the trailing newline of command outputs (e.g. in SSH exec mode) in YAML simulation files, and do not insert empty lines when the output is received in chunks ending with a newline (@robertcheramy)
 - tmos: keep real settings such as `size` of `sys disk logical-disk`; checksum, revision, size and time metadata are now only removed from the objects that carry them (@robertcheramy)
+- output/gitcrypt: `fetch` returns the configuration instead of the lock status (@robertcheramy)
 - output/gitcrypt: lock the repository again after listing the versions of a node, and do not try to lock it when it cannot be opened (@robertcheramy)
 - output/gitcrypt: serialize unlocking and locking across threads, so that a lock from one thread (e.g. oxidized-web listing versions) cannot cause a configuration to be committed unencrypted (@robertcheramy)
 - output/gitcrypt: `get_version` finds nodes stored in a group directory (`single_repo` with groups) and returns the content unchanged, including the trailing newline (@robertcheramy)
