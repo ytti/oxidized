@@ -83,7 +83,7 @@ class VSOLOLT < Oxidized::Model
     post_login do
       send "enable\n"
       expect /[pP]assword:\s*$/
-      send (vars(:enable) || @node.auth[:password]).to_s + "\n"
+      send (vars(:enable) || @node.password).to_s + "\n"
       expect /[#>]\s*$/
     end
     post_login 'configure terminal'

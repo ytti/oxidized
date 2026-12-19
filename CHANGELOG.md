@@ -7,14 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- ssh, scp: `username` and `password` accept lists of the same length; the next pair is tried only when the device rejects the previous one. A later SSH or SCP login in the same run starts with the pair that logged in. The position of the pair is `auth_index` in the node hashes of `Extensions::API` (API version 2) and `OX_AUTH_INDEX` in the exec hook. `Node#credentials=` replaces the configured credentials (@kamahat)
 
 ### Changed
+- node: `Node#auth` holds the lists `usernames` and `passwords`. Models and inputs use `Node#username` and `Node#password`, the credentials that logged in (the first ones before a login), instead of `auth[:username]` and `auth[:password]` (@kamahat)
 
 ### Deprecated
+- node: `@node.auth[:username]` and `@node.auth[:password]` are deprecated and planned to be removed in December 2027. They still work on the credentials that logged in and log a warning. Use `@node.username`, `@node.password` and `Node#credentials=`. See [docs/Deprecated.md](docs/Deprecated.md#nodeauthusername-and-nodeauthpassword) (@kamahat)
 
 ### Removed
 
 ### Fixed
+- nodes: a reload of the source keeps the error and, when the credentials are unchanged, the credentials position of the last run, not only its stats; a new run clears the error of the previous one (@kamahat)
 
 ### Security
 - output/file: node names and groups can no longer escape the configured directories (e.g. with `..`) (@robertcheramy)

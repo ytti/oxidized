@@ -71,7 +71,7 @@ module Oxidized
       private
 
       def send_credential(type)
-        credential = @node.auth[type]
+        credential = @node.public_send(type)
         unless credential.is_a?(String)
           logger.error "Missing #{type} for CLI login at #{@node.name}"
           raise ArgumentError, "missing #{type} for CLI login"

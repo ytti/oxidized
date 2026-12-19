@@ -1,14 +1,16 @@
 module Oxidized
   require 'resolv'
   require_relative 'node/stats'
+  require_relative 'node/auth'
   class MethodNotFound < OxidizedError; end
   class ModelNotFound  < OxidizedError; end
+  class InvalidCredentials < OxidizedError; end
 
   class Node
     include SemanticLogger::Loggable
 
     attr_reader :name, :ip, :model, :input, :output, :group, :auth, :prompt, :timeout, :vars, :last, :repo
-    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted
+    attr_accessor :running, :user, :email, :msg, :from, :stats, :retry, :err_type, :err_reason, :nexted, :auth_index
     alias running? running
     alias nexted? nexted
 
@@ -37,12 +39,17 @@ module Oxidized
       @err_type = nil
       @err_reason = nil
       @nexted = false
+      @auth_index = nil
 
       # model instance needs to access node instance
       @model.node = self
     end
 
     def run
+      # state of the previous run
+      @auth_index = nil
+      @err_type = nil
+      @err_reason = nil
       status = :fail
       config = Oxidized::Model::Outputs.new
       input_sequence = @model.class.input_sequence(@input)
@@ -115,14 +122,16 @@ module Oxidized
 
     def serialize
       h = {
-        name:      @name,
-        full_name: @name,
-        ip:        @ip,
-        group:     @group,
-        model:     @model.class.to_s,
-        last:      nil,
-        vars:      @vars,
-        mtime:     @stats.mtime
+        name:       @name,
+        full_name:  @name,
+        ip:         @ip,
+        group:      @group,
+        model:      @model.class.to_s,
+        last:       nil,
+        vars:       @vars,
+        mtime:      @stats.mtime,
+        # position of the credentials of the last SSH/SCP login of the last run
+        auth_index: @auth_index
       }
       h[:full_name] = [@group, @name].join('/') if @group
       if @last
@@ -134,6 +143,33 @@ module Oxidized
         }
       end
       h
+    end
+
+    # Username and password of the credentials that logged in (auth_index),
+    # the first ones before a login, e.g. for models that send the password
+    # themselves (enable, sudo)
+    def username
+      @auth[:usernames][@auth_index || 0]
+    end
+
+    def password
+      @auth[:passwords][@auth_index || 0]
+    end
+
+    # @return [Array] the [username, password] pairs, in the order they are tried
+    def credentials
+      @auth[:usernames].zip(@auth[:passwords])
+    end
+
+    # Replaces the configured credentials, e.g. with those of a command line
+    # @param pairs [Array] [username, password] pairs, in the order to try them
+    def credentials=(pairs)
+      unless pairs.is_a?(Array) && pairs.all? { |pair| pair.is_a?(Array) && pair.size == 2 }
+        raise InvalidCredentials, 'credentials must be a list of [username, password] pairs'
+      end
+
+      @auth = build_auth(*pairs.transpose)
+      @auth_index = nil
     end
 
     JobStruct = Struct.new(:start, :end, :status, :time)
@@ -165,11 +201,17 @@ module Oxidized
     end
 
     def resolve_auth(opt)
-      # Resolve configured username/password
-      {
-        username: resolve_key(:username, opt),
-        password: resolve_key(:password, opt)
-      }
+      # username and password are a string or a list, paired by position
+      build_auth([resolve_key(:username, opt)].flatten, [resolve_key(:password, opt)].flatten)
+    end
+
+    def build_auth(usernames = [], passwords = [])
+      unless usernames.size == passwords.size
+        raise InvalidCredentials, "#{usernames.size} usernames and #{passwords.size} passwords cannot be paired"
+      end
+      raise InvalidCredentials, 'username and password are empty lists' if usernames.empty?
+
+      Auth.new(self, usernames, passwords)
     end
 
     def resolve_input(opt)

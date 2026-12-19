@@ -118,7 +118,7 @@ class Cumulus < Oxidized::Model
     post_login do
       if vars(:enable) == true
         cmd "sudo su -", /^\[sudo\] password/
-        cmd @node.auth[:password]
+        cmd @node.password
       elsif vars(:enable)
         cmd "su -", /^Password:/
         cmd vars(:enable)

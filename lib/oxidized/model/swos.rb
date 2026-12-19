@@ -4,8 +4,8 @@ class SwOS < Oxidized::Model
 
   cmd '/backup.swb'
   cfg :http do
-    @username = @node.auth[:username]
-    @password = @node.auth[:password]
+    @username = @node.username
+    @password = @node.password
     @secure = false
   end
 end

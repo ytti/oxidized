@@ -17,8 +17,8 @@ class Cambium < Oxidized::Model
     @main_page = "/main.cgi"
     define_singleton_method :login do
       @m_page = @m_page.form_with(action: "login.cgi") do |form|
-        form.CanopyUsername = @node.auth[:username]
-        form.CanopyPassword = @node.auth[:password]
+        form.CanopyUsername = @node.username
+        form.CanopyPassword = @node.password
       end.submit
     end
   end

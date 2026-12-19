@@ -22,8 +22,8 @@ class NSXDfw < Oxidized::Model
   end
 
   cfg :http do
-    @username = @node.auth[:username]
-    @password = @node.auth[:password]
+    @username = @node.username
+    @password = @node.password
     @headers['Content-Type'] = 'application/json'
     @headers['Accept'] = 'application/json'
     @secure = true

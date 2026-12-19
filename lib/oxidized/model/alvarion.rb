@@ -5,7 +5,7 @@ class Alvarion < Oxidized::Model
 
   # Run this command as an instance of Model so we can access node
   pre do
-    cmd "#{node.auth[:password]}.cfg"
+    cmd "#{node.password}.cfg"
   end
 
   cfg :tftp do

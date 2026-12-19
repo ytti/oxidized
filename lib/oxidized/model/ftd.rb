@@ -131,7 +131,7 @@ class FTD < Oxidized::Model
       # This callback is run via instance_exec on the http input, so `self` is
       # the HTTP input instance providing get_http/post_http/delete_http.
       http:     self,
-      auth:     @node.auth,
+      auth:     { username: @node.username, password: @node.password },
       headers:  @headers,
       settings: {
         api_endpoint:    @api_endpoint,

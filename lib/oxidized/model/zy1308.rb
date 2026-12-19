@@ -6,8 +6,8 @@ class Zy1308 < Oxidized::Model
 
   cmd '/config_OLT-1308S-22.log'
   cfg :http do
-    @username = @node.auth[:username]
-    @password = @node.auth[:password]
+    @username = @node.username
+    @password = @node.password
     @secure = false
   end
 end

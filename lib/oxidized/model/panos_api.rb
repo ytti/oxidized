@@ -25,8 +25,8 @@ class PanOS_API < Oxidized::Model # rubocop:disable Naming/ClassAndModuleCamelCa
   # Callback function for getting the configuration file.
   cfg_cb = lambda do
     url_param = URI.encode_www_form(
-      user:     @node.auth[:username],
-      password: @node.auth[:password],
+      user:     @node.username,
+      password: @node.password,
       type:     'keygen'
     )
 

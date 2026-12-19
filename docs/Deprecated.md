@@ -15,6 +15,7 @@ Please migrate to the replacement before the planned removal.
 | [Output `gitcrypt`](#output-gitcrypt)         | 1.0.0 | December 2027   | Output `git`                                           |
 | [Hook type `githubrepo`](#hook-type-githubrepo) | 1.0.0 | December 2027 | Hook type `gitremote`                                  |
 | [Extensions receiving `Nodes`](#extensions-receiving-nodes-oxidized-web--0190) | 1.0.0 | June 2027 | `Oxidized::Extensions::API` |
+| [`@node.auth[:username]` and `@node.auth[:password]`](#nodeauthusername-and-nodeauthpassword) | unreleased | December 2027 | `@node.username`, `@node.password`, `Node#credentials=` |
 
 ## Ruby 3.0 and Ruby 3.1
 Ruby 3.0 and 3.1 have reached their end of life (3.0 in April 2024, 3.1 in
@@ -189,3 +190,24 @@ When the legacy path is removed, also remove:
   `Extensions::API.legacy_nodes`
 - the deprecated methods `Nodes#show`, `#fetch`, `#version`, `#get_version`
   and `#get_diff` and their tests in `spec/nodes_spec.rb`
+
+## `@node.auth[:username]` and `@node.auth[:password]`
+`username` and `password` may be lists of credentials (see
+[Multiple credentials](Configuration.md#multiple-credentials)), so the
+credentials of a node are now stored as two lists in `@node.auth`
+(`usernames:` and `passwords:`).
+
+`@node.auth[:username]` and `@node.auth[:password]` still work and log a
+warning once per caller:
+- reading them returns the pair that logged in, like `@node.username` and
+  `@node.password`;
+- setting them, as oxidized-script did, replaces the credentials with a single
+  pair, like `Node#credentials=`.
+
+Custom models should use `@node.username` and `@node.password`. Code using
+Oxidized as a library should set the credentials with
+`node.credentials = [[username, password]]`. See
+[Node credentials](Ruby-API.md#node-credentials).
+
+When the old keys are removed, remove the methods `[]` and `[]=` of
+`Oxidized::Node::Auth` and their tests in `spec/node_spec.rb`.

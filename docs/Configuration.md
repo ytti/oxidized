@@ -244,6 +244,67 @@ models:
     password: pass
 ```
 
+## Multiple credentials
+
+The `ssh` and `scp` inputs can try several credentials in order. `username` and
+`password` accept a list as well as a string, wherever they can be set
+(globally, per model, per group or per node, with the same
+[precedence](#options-credentials-vars-etc-precedence)), for example while part
+of the devices still uses an older account:
+
+```yaml
+username: [oxidized, oxidized]
+password: [S3cr3tx, L3gacy]
+groups:
+  branches:
+    username: [oxidized, legacy]
+    password: [S3cr3tx, L3gacy]
+```
+
+Lists are paired by position: `username: [a, b]` with `password: [p1, p2]`
+tries `a`/`p1`, then `b`/`p2`. To try several passwords for the same user,
+repeat the user. A string is a list of one.
+
+The pairing is strict: after the precedence is applied, `username` and
+`password` must be lists of the same length, and not empty. Otherwise the node
+is not loaded and an error is logged. This applies when the keys are set at
+different levels too: a username per node (e.g. from the CSV source) with a
+global `password: [p1, p2]`, or a group that only sets `password: [p1, p2]`,
+gives one username for two passwords. Set both keys as lists at the same level.
+With key-only authentication, set the password list to `~` (null) values:
+
+```yaml
+username: [oxidized, legacy]
+password: [~, ~]
+```
+
+The next pair is only tried after an authentication failure
+(`Net::SSH::AuthenticationFailed`). Other errors, such as a timeout, are raised
+immediately. Some devices close the connection after a rejected login instead of
+answering with an authentication failure: Net::SSH then raises
+`Net::SSH::Disconnect` and the next pair is not tried. Oxidized logs a warning
+for each extra attempt, so that you can find the devices whose first credentials
+should be fixed. The position (starting at 0) of the pair used by the last
+successful login is `Node#auth_index`, `auth_index` in the node hashes of
+`Extensions::API` and `OX_AUTH_INDEX` in the exec hook.
+
+Each rejected attempt counts as a failed login on the device (and on its
+TACACS+/RADIUS server), which may lock the account. With `retries`, every retry
+goes through the list again.
+
+Within a run, a later SSH or SCP login, e.g. for models that fetch a file with
+SCP after the SSH session, starts with the pair that already logged in, so the
+rejected pairs are not tried again.
+
+Models get the credentials with `@node.username` and `@node.password`: the pair
+of the last successful SSH or SCP login of the run, otherwise the first pair.
+Models that send the password themselves (for example to `sudo`) use it. The
+other inputs (`telnet`, `ftp`, `http`, ...) do not try the list: they use this
+pair too, so an input that follows an SSH or SCP login in the same run (e.g. FTP
+after SSH, or telnet when SSH fails after the login) uses the pair that logged
+in, otherwise the first pair. `@node.auth[:username]` and
+`@node.auth[:password]` are deprecated, see [Deprecated](Deprecated.md#nodeauthusername-and-nodeauthpassword).
+
 ## Options (credentials, vars, etc.) precedence:
 From least to most important:
 - global options
