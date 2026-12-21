@@ -6,6 +6,9 @@ on:
 env:
   REGISTRY_IMAGE: oxidized/oxidized
 
+permissions:
+  contents: read
+
 jobs:
   build:
     if: github.repository_owner == 'ytti'

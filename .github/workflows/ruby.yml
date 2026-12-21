@@ -13,6 +13,9 @@ on: [ push, pull_request ]
 #  pull_request:
 #    branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   test:
 
