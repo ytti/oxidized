@@ -1,5 +1,6 @@
 class Cumulus < Oxidized::Model
   using Refinements
+  require 'shellwords'
 
   # Regular expression explanation:
   # ^                 : match begin of line, to have the most specific prompt
@@ -36,7 +37,7 @@ class Cumulus < Oxidized::Model
       cfg = cmd 'nv config show --color off'
     else
       # Set FRR or Quagga in config
-      routing_daemon = vars(:cumulus_routing_daemon) ? vars(:cumulus_routing_daemon).downcase : 'quagga'
+      routing_daemon = Shellwords.escape((vars(:cumulus_routing_daemon) || 'quagga').downcase)
       routing_conf_file = routing_daemon == 'frr' ? 'frr.conf' : 'Quagga.conf'
       routing_daemon_shout = routing_daemon.upcase
 
