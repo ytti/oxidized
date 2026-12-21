@@ -11,7 +11,7 @@ class EatonNetwork < Oxidized::Model
   post do
     # Get config in post to allow passing auth password to cmd.
     password = @node.auth[:password].to_s
-    escaped  = password.empty? ? "''" : Shellwords.escape(password)
+    escaped = password.match?(/[;&|`$()<>]/) ? Shellwords.escape(password) : password
     cmd "save_configuration -p #{escaped}"
   end
 
