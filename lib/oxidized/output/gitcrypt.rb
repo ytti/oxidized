@@ -241,6 +241,12 @@ module Oxidized
       end
 
       def update_repo(repo, file, data, msg, user, email)
+        file = ::File.basename(file.to_s)
+        if file.empty? || file == "." || file == ".."
+          logger.error "Skipping configuration store: '#{file}' is not a valid filename"
+          return
+        end
+
         grepo = ::Git.open repo
         git_config grepo, 'user.name', user
         git_config grepo, 'user.email', email

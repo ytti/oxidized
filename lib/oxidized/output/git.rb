@@ -273,13 +273,19 @@ module Oxidized
         return if data.empty?
 
         if @opt[:group]
+          group = ::File.basename(@opt[:group].to_s)
+          if group.empty? || group == "." || group == ".."
+            logger.error "Skipping configuration store: '#{group}' is not a valid group name"
+            return
+          end
+
           if @cfg.single_repo?
-            file = ::File.join @opt[:group], file
+            file = ::File.join group, file
           else
             repo = if repo.is_a?(::String)
-                     ::File.join ::File.dirname(repo), @opt[:group] + '.git'
+                     ::File.join ::File.dirname(repo), group + '.git'
                    else
-                     repo[@opt[:group]]
+                     repo[group]
                    end
           end
         end

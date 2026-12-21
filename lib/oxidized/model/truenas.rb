@@ -1,5 +1,6 @@
 class TrueNAS < Oxidized::Model
   using Refinements
+  require 'shellwords'
 
   comment '# '
 
@@ -49,7 +50,7 @@ class TrueNAS < Oxidized::Model
       select_stmt = cmd("#{sqlite_cmd} \"#{generate_select_cmd}\"")
     end
 
-    insert_cmds = "-header '.mode insert #{table_name}' '#{select_stmt}'"
+    insert_cmds = "-header '.mode insert #{table_name}' #{Shellwords.escape(select_stmt.to_s)}"
     cmd("#{sqlite_cmd} #{insert_cmds}") do |cfg|
       if cfg.include? "INSERT"
         # Don't add a COMMIT; if the query came up with no rows

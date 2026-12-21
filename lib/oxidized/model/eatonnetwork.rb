@@ -1,5 +1,6 @@
 class EatonNetwork < Oxidized::Model
   using Refinements
+  require 'shellwords'
   # Eaton Gigabit Network Card M3
 
   # -p option is a passphrase used to encrypted parts of the config data, the
@@ -9,7 +10,9 @@ class EatonNetwork < Oxidized::Model
   # See docs/Model-Notes/EatonNetwork.md for more info
   post do
     # Get config in post to allow passing auth password to cmd.
-    cmd "save_configuration -p #{@node.auth[:password]}"
+    password = @node.auth[:password].to_s
+    escaped = password.match?(/[;&|`$()<>]/) ? Shellwords.escape(password) : password
+    cmd "save_configuration -p #{escaped}"
   end
 
   cmd :all do |cfg|

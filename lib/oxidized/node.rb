@@ -98,6 +98,13 @@ module Oxidized
 
         crashdir  = File.expand_path(Oxidized.config.crash.directory)
         crashfile = Oxidized.config.crash.hostnames? ? name : ip.to_s
+        crashfile = File.basename(crashfile.to_s)
+
+        if crashfile.empty? || crashfile == "." || crashfile == ".."
+          logger.error "Skipping crashfile creation: '#{crashfile}' is not a valid filename"
+          return false
+        end
+
         FileUtils.mkdir_p(crashdir) unless File.directory?(crashdir)
 
         File.open File.join(crashdir, crashfile), 'w' do |fh|
