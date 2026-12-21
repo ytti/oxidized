@@ -1,4 +1,3 @@
-# old
 class EatonNetwork < Oxidized::Model
   using Refinements
   require 'shellwords'
@@ -11,7 +10,9 @@ class EatonNetwork < Oxidized::Model
   # See docs/Model-Notes/EatonNetwork.md for more info
   post do
     # Get config in post to allow passing auth password to cmd.
-    cmd "save_configuration -p #{Shellwords.escape(@node.auth[:password].to_s)}"
+    password = @node.auth[:password].to_s
+    escaped  = password.empty? ? "''" : Shellwords.escape(password)
+    cmd "save_configuration -p #{escaped}"
   end
 
   cmd :all do |cfg|
