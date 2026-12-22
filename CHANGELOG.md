@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- shelly: new model for Shelly Gen1 and Gen2+ devices. Fixes #4034 (@jechtom)
+- input/http: support Digest authentication with SHA-256 (@jechtom)
 
 ### Changed
 
@@ -15,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 ### Fixed
+- input/http: the documented option `timeout` was ignored (@jechtom)
+- input/http: Digest authentication starts the nonce count at 1, as required by RFC 7616 (@jechtom)
 
 ### Security
 - output/file: node names and groups can no longer escape the configured directories (e.g. with `..`) (@robertcheramy)

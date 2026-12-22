@@ -74,7 +74,7 @@ module Oxidized
         uri.password = URI.encode_www_form_component(@password)
         logger.debug "Server requires Digest authentication"
 
-        auth = Net::HTTP::DigestAuth.new.auth_header(uri, res['www-authenticate'], http_method)
+        auth = digest_auth_header(uri, res['www-authenticate'], http_method)
         res = make_request(uri, ssl_verify, extra_headers.merge('Authorization' => auth),
                            method: method, body: body)
 
@@ -89,7 +89,12 @@ module Oxidized
     end
 
     def make_request(uri, ssl_verify, extra_headers = {}, method: :get, body: nil)
-      Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https", verify_mode: ssl_verify) do |http|
+      options = { use_ssl: uri.scheme == "https", verify_mode: ssl_verify }
+      if Oxidized.config.input.http.timeout?
+        options[:open_timeout] = options[:read_timeout] = Oxidized.config.input.http.timeout
+      end
+
+      Net::HTTP.start(uri.hostname, uri.port, options) do |http|
         req_class = case method
                     when :get
                       Net::HTTP::Get
@@ -117,6 +122,21 @@ module Oxidized
 
     def headers_for_log(headers)
       headers.map { |key, value| "#{key}: #{Redact.value(key, value)}" }.join(", ")
+    end
+
+    def digest_auth_header(uri, challenge, http_method)
+      digest = Net::HTTP::DigestAuth.new
+      # The gem starts counting at 0, but the first nonce count is 1 (RFC 7616)
+      digest.next_nonce
+
+      params = challenge.scan(/(\w+)=("[^"]*"|[^\s,]+)/)
+      algorithm = params.find { |name, _| name.casecmp?('algorithm') }&.last&.delete('"') || 'MD5'
+
+      # The gem uses the first "algorithm=" it finds, even inside a quoted value,
+      # and only knows SHA-256 as SHA256
+      challenge = challenge.sub(' ', " algorithm=#{algorithm.sub(/\ASHA-256/i, 'SHA256')}, ")
+      digest.auth_header(uri, challenge, http_method)
+            .sub(/(realm="[^"]*", algorithm=)[^,]+/, "\\1#{algorithm}")
     end
 
     def basic_auth_header
