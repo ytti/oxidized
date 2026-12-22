@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 ### Changed
+- CI: read-only token for the Docker publish and test workflows, no stored checkout token in the CodeQL and test jobs, actions recorded in `.github/workflows/actions.lock` (@Totara-thib)
 
 ### Deprecated
 
