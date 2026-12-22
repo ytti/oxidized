@@ -93,7 +93,7 @@ If loading fails, the configuration stays unloaded and the next use of
 
 * Communicates with a device over http/https
 * Configurable variables from within model @username, @password, @headers.
-* @username,@password are used in a Basic Authentication method.
+* @username,@password are used for Digest (MD5, SHA-256) or Basic Authentication.
 * @headers is a Hash of key value pairs of headers to pass along with the request.
 * Within the sources config under input you define a YAML stanza like the below, this will tell Oxidized to validate certificates on the request
 

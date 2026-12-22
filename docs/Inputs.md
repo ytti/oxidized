@@ -283,6 +283,9 @@ input:
     timeout: 30
 ```
 
+`timeout` is the time in seconds to wait for the connection and for a response
+(default: 60).
+
 ## Debugging
 In case a model plugin doesn't work correctly (ios, procurve, etc.), you can
 enable live debugging of SSH and Telnet sessions with the `debug` option of

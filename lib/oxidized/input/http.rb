@@ -74,7 +74,7 @@ module Oxidized
         uri.password = URI.encode_www_form_component(@password)
         logger.debug "Server requires Digest authentication"
 
-        auth = Net::HTTP::DigestAuth.new.auth_header(uri, res['www-authenticate'], http_method)
+        auth = digest_auth_header(uri, res['www-authenticate'], http_method)
         res = make_request(uri, ssl_verify, extra_headers.merge('Authorization' => auth),
                            method: method, body: body)
 
@@ -89,7 +89,12 @@ module Oxidized
     end
 
     def make_request(uri, ssl_verify, extra_headers = {}, method: :get, body: nil)
-      Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https", verify_mode: ssl_verify) do |http|
+      options = { use_ssl: uri.scheme == "https", verify_mode: ssl_verify }
+      if Oxidized.config.input.http.timeout?
+        options[:open_timeout] = options[:read_timeout] = Oxidized.config.input.http.timeout
+      end
+
+      Net::HTTP.start(uri.hostname, uri.port, options) do |http|
         req_class = case method
                     when :get
                       Net::HTTP::Get
@@ -117,6 +122,17 @@ module Oxidized
 
     def headers_for_log(headers)
       headers.map { |key, value| "#{key}: #{Redact.value(key, value)}" }.join(", ")
+    end
+
+    def digest_auth_header(uri, challenge, http_method)
+      digest = Net::HTTP::DigestAuth.new
+      # The gem starts counting at 0, but the first nonce count is 1 (RFC 7616)
+      digest.next_nonce
+      return digest.auth_header(uri, challenge, http_method) unless challenge.match?(/algorithm="?SHA-256/i)
+
+      # The gem supports SHA-256, but only knows it as SHA256
+      digest.auth_header(uri, challenge.sub(/SHA-256/i, 'SHA256'), http_method)
+            .sub('algorithm=SHA256', 'algorithm=SHA-256')
     end
 
     def basic_auth_header

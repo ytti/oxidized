@@ -208,4 +208,74 @@ describe Oxidized::HTTP do
       _(body).must_equal "OK"
     end
   end
+
+  describe "Digest authentication" do
+    # Performs a request answered with the given challenge and returns the
+    # parameters of the resulting Authorization header
+    def digest_params(challenge, path = "/rpc/Script.GetCode?id=1&offset=0")
+      http = build_http
+      http.instance_variable_set("@username", "admin")
+      http.instance_variable_set("@password", "p@ss word+%")
+
+      unauthorized = stub(code: "401", body: "")
+      unauthorized.stubs(:[]).with("www-authenticate").returns(challenge)
+      authorization = nil
+      http.stubs(:make_request).with do |_uri, _ssl_verify, headers, **|
+        authorization = headers["Authorization"]
+        true
+      end.returns(unauthorized, stub(code: "200", body: "OK"))
+
+      _(http.get_http(path)).must_equal "OK"
+      _(authorization).must_match(/\ADigest /)
+      authorization.scan(/(\w+)="?([^",]+)"?/).to_h
+    end
+
+    def expected_response(digest, params)
+      ha1 = digest.hexdigest("admin:#{params['realm']}:p@ss word+%")
+      ha2 = digest.hexdigest("GET:/rpc/Script.GetCode?id=1&offset=0")
+      digest.hexdigest([ha1, params["nonce"], params["nc"], params["cnonce"], "auth", ha2].join(":"))
+    end
+
+    it "supports SHA-256 and keeps its RFC 7616 name" do
+      ['SHA-256', '"SHA-256"'].each do |algorithm|
+        params = digest_params(%(Digest qop="auth", realm="device", nonce="60dc59c6", algorithm=#{algorithm}))
+        _(params["algorithm"]).must_equal "SHA-256"
+        _(params["username"]).must_equal "admin"
+        _(params["uri"]).must_equal "/rpc/Script.GetCode?id=1&offset=0"
+        _(params["response"]).must_equal expected_response(Digest::SHA256, params)
+      end
+    end
+
+    it "still supports MD5, with and without explicit algorithm" do
+      ["", ", algorithm=MD5"].each do |algorithm|
+        params = digest_params(%(Digest qop="auth", realm="device", nonce="60dc59c6"#{algorithm}))
+        _(params["algorithm"]).must_equal "MD5"
+        _(params["response"]).must_equal expected_response(Digest::MD5, params)
+      end
+    end
+
+    it "starts the nonce count at 1" do
+      params = digest_params('Digest qop="auth", realm="device", nonce="60dc59c6", algorithm=SHA-256')
+      _(params["nc"]).must_equal "00000001"
+    end
+  end
+
+  describe "timeout" do
+    def start_options
+      options = nil
+      Net::HTTP.expects(:start).with { |_host, _port, opts| options = opts }
+               .returns(stub(code: "200", body: "OK", :[] => nil))
+      build_http.get_http("/path")
+      options
+    end
+
+    it "keeps the defaults of Net::HTTP when not configured" do
+      _(start_options.keys).must_equal %i[use_ssl verify_mode]
+    end
+
+    it "uses input.http.timeout" do
+      Oxidized.config.input.http.timeout = 7
+      _(start_options.slice(:open_timeout, :read_timeout)).must_equal({ open_timeout: 7, read_timeout: 7 })
+    end
+  end
 end
