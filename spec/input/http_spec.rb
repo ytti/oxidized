@@ -254,6 +254,17 @@ describe Oxidized::HTTP do
       end
     end
 
+    it "takes the algorithm only from its own parameter and preserves the realm" do
+      ['SHA-256 camera', 'algorithm=SHA256 camera', 'algorithm=SHA-256 camera', 'algorithm=MD5 camera'].each do |realm|
+        { "SHA-256" => Digest::SHA256, "MD5" => Digest::MD5 }.each do |algorithm, digest|
+          params = digest_params(%(Digest qop="auth", realm="#{realm}", nonce="60dc59c6", algorithm=#{algorithm}))
+          _(params["realm"]).must_equal realm
+          _(params["algorithm"]).must_equal algorithm
+          _(params["response"]).must_equal expected_response(digest, params)
+        end
+      end
+    end
+
     it "starts the nonce count at 1" do
       params = digest_params('Digest qop="auth", realm="device", nonce="60dc59c6", algorithm=SHA-256')
       _(params["nc"]).must_equal "00000001"

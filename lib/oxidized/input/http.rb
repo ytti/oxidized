@@ -128,11 +128,15 @@ module Oxidized
       digest = Net::HTTP::DigestAuth.new
       # The gem starts counting at 0, but the first nonce count is 1 (RFC 7616)
       digest.next_nonce
-      return digest.auth_header(uri, challenge, http_method) unless challenge.match?(/algorithm="?SHA-256/i)
 
-      # The gem supports SHA-256, but only knows it as SHA256
-      digest.auth_header(uri, challenge.sub(/SHA-256/i, 'SHA256'), http_method)
-            .sub('algorithm=SHA256', 'algorithm=SHA-256')
+      params = challenge.scan(/(\w+)=("[^"]*"|[^\s,]+)/)
+      algorithm = params.find { |name, _| name.casecmp?('algorithm') }&.last&.delete('"') || 'MD5'
+
+      # The gem uses the first "algorithm=" it finds, even inside a quoted value,
+      # and only knows SHA-256 as SHA256
+      challenge = challenge.sub(' ', " algorithm=#{algorithm.sub(/\ASHA-256/i, 'SHA256')}, ")
+      digest.auth_header(uri, challenge, http_method)
+            .sub(/(realm="[^"]*", algorithm=)[^,]+/, "\\1#{algorithm}")
     end
 
     def basic_auth_header
