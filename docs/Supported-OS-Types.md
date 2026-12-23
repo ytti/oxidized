@@ -119,6 +119,7 @@
 |                    |BladeSystem (Onboard Administrator)|[hpebladesystem](/lib/oxidized/model/hpebladesystem.rb)
 |                    |MSA                           |[hpemsa](/lib/oxidized/model/hpemsa.rb)
 |                    |MSM (Wireless Controller)     |[hpmsm](/lib/oxidized/model/hpmsm.rb)
+|                    |Instant On 1930 (web interface)|[instanton1930](/lib/oxidized/model/instanton1930.rb)|               |[Instant On 1930](Model-Notes/InstantOn1930.md)
 |H3C                 |S6520X                        |[h3c](/lib/oxidized/model/h3c.rb)
 |Huawei              |VRP                           |[vrp](/lib/oxidized/model/vrp.rb)                |                 |[VRP-Huawei](Model-Notes/VRP-Huawei.md)
 |                    |YunShan OS                    |[vrp](/lib/oxidized/model/vrp.rb)                |                 |[VRP-Huawei](Model-Notes/VRP-Huawei.md)

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- model for HPE Networking Instant On 1930 switches via the web interface (@dreamworks)
 
 ### Changed
 
