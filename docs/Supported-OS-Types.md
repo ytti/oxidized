@@ -163,6 +163,7 @@
 |Pure Storage        |PurityOS                      |[purityos](/lib/oxidized/model/purityos.rb)
 |Radware             |AlteonOS                      |[alteonos](/lib/oxidized/model/alteonos.rb)
 |Raisecom            |Raisecom                      |[raisecom](/lib/oxidized/model/raisecom.rb)
+|Raritan             |Xerus (PX3, PX4 PDUs)         |[raritan](/lib/oxidized/model/raritan.rb)        |                 |[Raritan](Model-Notes/Raritan.md)
 |Riverbed            |SteelHead                     |[riverbed](/lib/oxidized/model/riverbed.rb)
 |Ruijie Networks     |RGOS                          |[rgos](/lib/oxidized/model/rgos.rb)
 |QTECH               |QSW-2800, QSW-3400, QSW-3450, QSW-3500|[qtech](/lib/oxidized/model/qtech.rb)
