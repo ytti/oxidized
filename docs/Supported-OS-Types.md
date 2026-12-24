@@ -119,6 +119,7 @@
 |                    |BladeSystem (Onboard Administrator)|[hpebladesystem](/lib/oxidized/model/hpebladesystem.rb)
 |                    |MSA                           |[hpemsa](/lib/oxidized/model/hpemsa.rb)
 |                    |MSM (Wireless Controller)     |[hpmsm](/lib/oxidized/model/hpmsm.rb)
+|                    |Instant On 1930 (web interface)|[instanton1930](/lib/oxidized/model/instanton1930.rb)|               |[Instant On 1930](Model-Notes/InstantOn1930.md)
 |H3C                 |S6520X                        |[h3c](/lib/oxidized/model/h3c.rb)
 |Huawei              |VRP                           |[vrp](/lib/oxidized/model/vrp.rb)                |                 |[VRP-Huawei](Model-Notes/VRP-Huawei.md)
 |                    |YunShan OS                    |[vrp](/lib/oxidized/model/vrp.rb)                |                 |[VRP-Huawei](Model-Notes/VRP-Huawei.md)
@@ -145,6 +146,7 @@
 |NEC                 |NEC IX                        |[necix](/lib/oxidized/model/necix.rb)
 |Netgate             |TNSR                          |[tnsr](/lib/oxidized/model/tnsr.rb)              |@Vantomas
 |Netgear             |Netgear switches              |[netgear](/lib/oxidized/model/netgear.rb)        |                 |[Netgear](Model-Notes/Netgear.md)
+|                    |Smart Managed Pro (web interface)|[netgearhttp](/lib/oxidized/model/netgearhttp.rb)|              |[Netgear](Model-Notes/Netgear.md#smart-managed-pro-web-interface)
 |Netonix             |WISP Switch (As Netonix)      |[netonix](/lib/oxidized/model/netonix.rb)
 |Nokia (formerly TiMetra, Alcatel, Alcatel-Lucent)|SR OS (TiMOS)|[sros](/lib/oxidized/model/sros.rb)  |                 |[Nokia SR OS](Model-Notes/Nokia.md#sr-os)
 |                    |SR OS Model-Driven CLI (7705 SAR, 7210 SAS, 7450 ESS, 7750 SR, 7950 XRS, NSP)   |[srosmd](/lib/oxidized/model/srosmd.rb) | |[Nokia SR OS](Model-Notes/Nokia.md#sr-os)

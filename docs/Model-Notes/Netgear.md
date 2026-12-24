@@ -84,4 +84,27 @@ Another approach to set parameters:
 
 [Reference](https://github.com/ytti/oxidized/pull/1268)
 
+## Smart Managed Pro, web interface
+
+Some Smart Managed Pro switches (e.g. XS712Tv2) can only be managed through
+their web interface. The `netgearhttp` model logs in with the password,
+exports the text configuration ("Maintenance > Export > HTTP File Export",
+file type "Text Configuration") and logs out. The export does not change
+the configuration of the switch.
+
+Make sure the `mechanize` gem is installed with your oxidized host (it is
+included in the Docker image), and that the HTTP input is enabled:
+
+```yaml
+input:
+  default: ssh, http
+```
+
+Only the password is used, the username is ignored.
+
+Note that the model backs up the startup-config: changes that have not been
+saved on the switch are not part of the backup.
+
+Tested on an XS712Tv2 with firmware 7.0.0.20.
+
 Back to [Model-Notes](README.md)
