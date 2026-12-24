@@ -10,6 +10,7 @@ class InstantOn1930 < Oxidized::Model
   comment '! '
 
   class LoginError < Oxidized::OxidizedError; end
+  class DownloadError < Oxidized::OxidizedError; end
 
   ENCRYPTION_PATH = '/device/wcd?%7BEncryptionSetting%7D'.freeze
   LOGIN_PATH      = '/hpe/config/system.xml?action=login&'.freeze
@@ -22,6 +23,10 @@ class InstantOn1930 < Oxidized::Model
       key:     xml[/<rsaPublicKey>(.*?)<\/rsaPublicKey>/m, 1].to_s.delete("\r"),
       token:   xml[/<loginToken>(.*?)<\/loginToken>/, 1].to_s
     }
+  end
+
+  def self.config?(body)
+    body.to_s.start_with?('config-file-header')
   end
 
   # Same as the login form of the web interface: with password encryption
@@ -45,11 +50,15 @@ class InstantOn1930 < Oxidized::Model
       status = agent.get(get_uri(LOGIN_PATH + query)).body[/<statusString>(.*?)<\/statusString>/, 1]
       raise LoginError, "login failed: #{status.inspect}" unless status == 'OK'
 
-      agent.get(get_uri(DOWNLOAD_PATH)).body
+      config = agent.get(get_uri(DOWNLOAD_PATH)).body
+      # On error the switch answers 200 with an HTML error page
+      raise DownloadError, 'download failed: no startup-config received' unless InstantOn1930.config?(config)
+
+      config
     ensure
       agent.get(get_uri(LOGOUT_PATH)) if status == 'OK'
     end
-  rescue LoginError, Mechanize::ResponseCodeError => e
+  rescue LoginError, DownloadError, Mechanize::ResponseCodeError => e
     logger.warn "#{@node.name}: #{e.message}"
     false
   end

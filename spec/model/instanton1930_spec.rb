@@ -62,6 +62,12 @@ describe 'Model InstantOn1930' do
     _(result).must_include 'ip default-gateway 192.0.2.1'
   end
 
+  it 'recognizes a startup-config and rejects an error page' do
+    _(InstantOn1930.config?("config-file-header\nswitch\n")).must_equal true
+    _(InstantOn1930.config?('<html><head><title>Document Error: Data follows</title></head></html>')).must_equal false
+    _(InstantOn1930.config?(nil)).must_equal false
+  end
+
   describe 'login' do
     before(:each) do
       @key = OpenSSL::PKey::RSA.new(2048)
