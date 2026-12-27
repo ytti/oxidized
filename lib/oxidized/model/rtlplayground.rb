@@ -16,9 +16,11 @@ class RTLPlayground < Oxidized::Model
 
   cmd '/config'
 
-  comment "# Unsaved configuration changes"
+  cmd '/cmd_log' do |cfg|
+    next '' if cfg.strip.empty?
 
-  cmd '/cmd_log'
+    comment("Unsaved configuration changes\n") + cfg
+  end
 
   cmd :secret do |cfg|
     cfg.gsub(/^([ \t]*passwd[ \t]+).*/, '\1<secret hidden>')

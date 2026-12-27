@@ -42,6 +42,12 @@ describe 'Model RTLPlayground' do
     TEXT
   end
 
+  let(:unsaved_header) do
+    <<~TEXT
+      # Unsaved configuration changes
+    TEXT
+  end
+
   def connect(set_cookie:, password: 'p&ss word+', vars: {})
     node = Oxidized::Node.new(name:     'example.com',
                               ip:       '192.0.2.1',
@@ -80,12 +86,13 @@ describe 'Model RTLPlayground' do
   end
 
   it 'backs up the device information and the configuration' do
-    _(get_config).must_equal header + config + cmd_log
+    _(get_config).must_equal header + config + unsaved_header + cmd_log
   end
 
   it 'hides the password when remove_secret is set' do
     cfg = get_config(vars: { 'remove_secret' => true })
 
-    _(cfg).must_equal header + config.sub('CorrectHorseBatteryStaple', '<secret hidden>') + cmd_log.sub('CorrectHorseBatteryStaple', '<secret hidden>')
+    _(cfg).must_equal header + config.sub('CorrectHorseBatteryStaple', '<secret hidden>') + \
+      unsaved_header + cmd_log.sub('CorrectHorseBatteryStaple', '<secret hidden>')
   end
 end
