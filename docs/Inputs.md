@@ -261,7 +261,9 @@ The HTTP input supports the following HTTP methods:
 
 These methods are used internally by models that require HTTP-based 
 configuration retrieval. Models can use `get_http()`, `post_http()` and
-`delete_http()` methods provided by the HTTP input.
+`delete_http()` methods provided by the HTTP input. These return the response
+body. `post_http_response()` returns the whole `Net::HTTPResponse` of a POST
+request, for example to read a session cookie.
 
 Example usage in a model:
 

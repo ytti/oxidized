@@ -52,6 +52,10 @@ module Oxidized
       res.body
     end
 
+    def post_http_response(path, body = nil, extra_headers = {})
+      perform_http_request(path, method: :post, body: body, extra_headers: extra_headers)
+    end
+
     def delete_http(path)
       res = perform_http_request(path, method: :delete)
       res.body
