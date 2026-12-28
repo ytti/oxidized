@@ -92,7 +92,7 @@ describe 'Model RTLPlayground' do
   it 'hides the password when remove_secret is set' do
     cfg = get_config(vars: { 'remove_secret' => true })
 
-    _(cfg).must_equal header + config.sub('CorrectHorseBatteryStaple', '<secret hidden>') + \
-      unsaved_header + cmd_log.sub('CorrectHorseBatteryStaple', '<secret hidden>')
+    _(cfg).must_equal header + config.sub('CorrectHorseBatteryStaple', '<secret hidden>') +
+                      unsaved_header + cmd_log.sub('CorrectHorseBatteryStaple', '<secret hidden>')
   end
 end
