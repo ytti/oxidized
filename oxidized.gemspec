@@ -52,7 +52,7 @@ Gem::Specification.new do |s|
   s.add_dependency 'syslog_protocol',      '~> 0.9'
 
   s.add_development_dependency 'minitest',         '>= 5.18', '<7'
-  s.add_development_dependency 'mocha',            '>= 2.1', '<4'
+  s.add_development_dependency 'mocha',            '>= 2.1', '< 5'
   s.add_development_dependency 'pry',              '~> 0.15'
   s.add_development_dependency 'rake',             '~> 13.0'
   # Rubocop introduces new rules in minor versions, so we limit automatic updates to patches
