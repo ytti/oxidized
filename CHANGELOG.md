@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- rtlplayground: new model for switches running the RTLPlayground firmware
+- rtlplayground: new model for switches running RTLPlayground firmware (@zoeimogen)
 
 ### Changed
 
