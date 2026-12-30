@@ -273,6 +273,17 @@ cfg :http do
 end
 ```
 
+The requests go to the address of the node. A model whose API is not on the
+node itself (for example a cloud service that manages many nodes) can set
+another host:
+
+```ruby
+cfg :http do
+  @secure = true
+  @host = 'api.example.com'
+end
+```
+
 HTTP input can be enabled by adding this block to the configuration file:
 
 ```yaml
