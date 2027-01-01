@@ -20,7 +20,10 @@ class ASA < Oxidized::Model
       block.gsub(/^( +key) \S+$/i, '\\1 <secret hidden>')
     end
     cfg.gsub! /ldap-login-password (\S+)/, 'ldap-login-password <secret hidden>'
-    cfg.gsub! /^snmp-server host (.*) community (\S+)/, 'snmp-server host \1 community <secret hidden>'
+    cfg.gsub! /^(snmp-server host(?:-group)? .* community) (?:[08] )?\S+/, '\1 <secret hidden>'
+    cfg.gsub! /^(snmp-server community) .+/, '\1 <secret hidden>'
+    cfg.gsub! /^(snmp-server user .+ auth \S+) \S+/, '\1 <secret hidden>'
+    cfg.gsub! /^(snmp-server user .+ priv (?:3?des|aes \d+)) \S+/, '\1 <secret hidden>'
     cfg.gsub! /^(failover key) .+/, '\1 <secret hidden>'
     cfg.gsub! /^(\s+ospf message-digest-key \d+ md5) .+/, '\1 <secret hidden>'
     cfg.gsub! /^(\s+ospf authentication-key) .+/, '\1 <secret hidden>'

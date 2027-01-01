@@ -226,8 +226,13 @@ commands:
     aaa authentication ssh console TACACS LOCAL
     aaa authentication telnet console TACACS LOCAL
     aaa authentication login-history
+    snmp-server host-group inside NET poll community AAAAAAAAAABBBBBBBBBBCCCCCCCCCC version 2c
+    snmp-server host inside 10.10.10.4 community 8 AAAAAAAAAABBBBBBBBBBCCCCCCCCCC version 2c
+    snmp-server user oxiuser1 oxigroup v3 encrypted auth sha AAAAAAAAAABBBBBBBBBBCCCCCCCCCC
+    snmp-server user oxiuser2 oxigroup v3 engineID 80000009fe encrypted auth sha AAAAAAAAAABBBBBBBBBBCCCCCCCCCC priv aes 256 AAAAAAAAAABBBBBBBBBBCCCCCCCCCC
     no snmp-server location
     no snmp-server contact
+    snmp-server community AAAAAAAAAABBBBBBBBBBCCCCCCCCCC
     ssh scopy enable
     ssh stricthostkeycheck
     ssh timeout 60
