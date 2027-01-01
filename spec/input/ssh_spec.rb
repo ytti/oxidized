@@ -88,6 +88,84 @@ describe Oxidized::SSH do
     end
   end
 
+  describe "reading the output of a shell" do
+    before(:each) do
+      @model_class = Class.new(Oxidized::Model) do
+        prompt(/^router# $/)
+        expect(/^--More--$/) { |data, re| data.sub(re, '') }
+        expect(/^first\nsecond$/) { |data, re| data.sub(re, 'joined') }
+      end
+      @model = @model_class.new
+      @ssh = Oxidized::SSH.new
+      @ssh.instance_variable_set("@node", stub(model: @model, timeout: 5, name: 'router'))
+      @ssh.instance_variable_set("@output", String.new(encoding: Encoding::BINARY))
+
+      channel = stub(request_pty: nil)
+      channel.define_singleton_method(:on_data) { |&block| @on_data = block }
+      channel.define_singleton_method(:receive) { |data| @on_data.call(self, data) }
+      session = stub
+      session.stubs(:open_channel).yields(channel).returns(channel)
+      @ssh.__send__(:shell_open, session)
+      @channel = channel
+      @lines = "interface configuration\n" * 1000
+    end
+
+    # Runs #expect, which receives one element of reads before each check
+    def expect_with(reads, regexp, available: 0)
+      session = stub(transport: stub(socket: stub(available: available)))
+      channel = @channel
+      session.define_singleton_method(:loop) do |_wait, &block|
+        reads.each do |data|
+          channel.receive(data)
+          block.call
+        end
+      end
+      @ssh.instance_variable_set("@ssh", session)
+      @ssh.__send__(:expect, regexp)
+    end
+
+    it "only searches the end of the output again" do
+      @ssh.stubs(:sleep)
+      starts = []
+      @model.define_singleton_method(:expects) do |data, start = 0|
+        starts << (data.bytesize - start)
+        super(data, start)
+      end
+      expect_with([@lines] * 10, @model_class.prompt)
+      _(starts.max).must_be :<, @lines.bytesize + 5000
+      _(@ssh.output).must_equal @lines * 10
+    end
+
+    it "finds a prompt split over two reads" do
+      @ssh.stubs(:sleep)
+      prompt = @model_class.prompt
+      _(expect_with([@lines, "rou", "ter# "], prompt)).must_equal prompt
+    end
+
+    it "runs an expect matching several lines split over two reads" do
+      @ssh.stubs(:sleep)
+      expect_with([@lines, "first\nsec", "ond"], @model_class.prompt)
+      _(@ssh.output).must_equal "#{@lines}joined"
+    end
+
+    it "searches the whole output again after an expect has changed it" do
+      @ssh.stubs(:sleep)
+      # Only the first match of each expect is replaced per read
+      expect_with(["--More--\n--More--\n#{@lines}", "end\n"], @model_class.prompt)
+      _(@ssh.output).must_equal "\n\n#{@lines}end\n"
+    end
+
+    it "pauses between reads" do
+      @ssh.expects(:sleep).with(0.1).twice
+      expect_with([@lines, @lines], @model_class.prompt)
+    end
+
+    it "does not pause while a packet is incomplete" do
+      @ssh.expects(:sleep).never
+      expect_with([@lines, @lines], @model_class.prompt, available: 100)
+    end
+  end
+
   describe "#make_ssh_opts" do
     before(:each) do
       @node = Oxidized::Node.new(name:  'example.com',
