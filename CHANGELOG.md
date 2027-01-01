@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 ### Fixed
+- vyos: hide OSPF MD5, RADIUS/TACACS+ and HTTPS API keys when `remove_secret` is enabled (@GeunYeongii)
 
 ### Security
 - output/file: node names and groups can no longer escape the configured directories (e.g. with `..`) (@robertcheramy)

@@ -20,6 +20,9 @@ class Vyos < Oxidized::Model
     cfg.gsub! /preshared-key (\S+).*/, 'preshared-key <secret removed>'
     cfg.gsub! /private key (\S+).*/, 'private key <secret removed>'
     cfg.gsub! /private-key (\S+).*/, 'private-key <secret removed>'
+    cfg.gsub! /md5-key (\S+).*/, 'md5-key <secret removed>'
+    cfg.gsub! /((?:radius|tacacs) (?:server \S+|dynamic-author) key) (\S+).*/, '\1 <secret removed>'
+    cfg.gsub! /(api keys id \S+ key) (\S+).*/, '\1 <secret removed>'
     # password in URLs like protocol://user:password@domain.tld/
     cfg.gsub! /([a-z]+:\/\/[^:\s]+:)\S+@/, '\1<secret removed>@'
     cfg
