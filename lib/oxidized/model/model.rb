@@ -129,14 +129,16 @@ module Oxidized
       self.class.prompt
     end
 
-    def expects(data)
+    # Returns data itself if no expect matches from the position start on
+    def expects(data, start = 0)
       self.class.expects.each do |re, cb|
-        next unless data.match re
+        next unless data.match?(re, start)
 
         data = cb.arity == 2 ? instance_exec([data, re], &cb) : instance_exec(data, &cb)
         # Callbacks often return a literal like "", which is frozen or
         # warns on modification. Inputs append new data to the result.
         data = String.new(data, encoding: Encoding::BINARY)
+        start = 0
       end
       data
     end

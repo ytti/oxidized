@@ -11,6 +11,10 @@ module Oxidized
       RuntimeError => :warn
     }.freeze
 
+    # How far to go back in the output already searched, for matches that span
+    # several lines or reads
+    SEARCH_OVERLAP = 4096
+
     def self.rescue_fail
       super.merge(RESCUE_FAIL)
     end
@@ -94,8 +98,10 @@ module Oxidized
         ch.on_data do |_ch, data|
           @yaml_debug&.receive_data(data)
           @text_debug&.receive_data(data)
-          @output << data
-          @output = @node.model.expects @output
+          # A new object means that an expect has changed the output
+          start = @output.equal?(@searched_output) ? search_start(@output.bytesize) : 0
+          @searched_output = @output
+          @output = @node.model.expects(@output << data, start)
         end
         ch.request_pty(@pty_options) do |_ch, success_pty|
           raise NoShell, "Can't get PTY" unless success_pty
@@ -127,15 +133,32 @@ module Oxidized
     def expect(*regexps)
       regexps = [regexps].flatten
       logger.debug "Expecting #{regexps.inspect} at #{node.name}"
+      searched = nil
+      searched_size = 0
       Timeout.timeout(@node.timeout) do
         @ssh.loop(0.1) do
-          sleep 0.1
-          match = regexps.find { |regexp| @output.match regexp }
+          sleep 0.1 unless receiving?
+          start = @output.equal?(searched) ? search_start(searched_size) : 0
+          searched = @output
+          searched_size = @output.bytesize
+          match = regexps.find { |regexp| @output.match?(regexp, start) }
           return match if match
 
           true
         end
       end
+    end
+
+    # An incomplete SSH packet in the buffer means that more data is on its way
+    def receiving?
+      @ssh.transport.socket.available.positive?
+    end
+
+    # Start of the line to search from when the first size bytes were searched
+    def search_start(size)
+      return 0 if size <= SEARCH_OVERLAP
+
+      (@output.rindex("\n", size - SEARCH_OVERLAP) || -1) + 1
     end
   end
 end

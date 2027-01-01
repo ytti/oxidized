@@ -132,6 +132,11 @@ class MockSsh
   def closed?
     false
   end
+
+  # No incomplete packet is waiting, data is always delivered as a whole
+  def transport
+    @transport ||= Struct.new(:socket).new(StringIO.new.extend(Net::SSH::BufferedIo))
+  end
 end
 
 # Simulation of Net::SSH::Connection::Channel
