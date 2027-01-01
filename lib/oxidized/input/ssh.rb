@@ -137,7 +137,7 @@ module Oxidized
       searched_size = 0
       Timeout.timeout(@node.timeout) do
         @ssh.loop(0.1) do
-          sleep 0.1
+          sleep 0.1 unless receiving?
           start = @output.equal?(searched) ? search_start(searched_size) : 0
           searched = @output
           searched_size = @output.bytesize
@@ -147,6 +147,11 @@ module Oxidized
           true
         end
       end
+    end
+
+    # An incomplete SSH packet in the buffer means that more data is on its way
+    def receiving?
+      @ssh.transport.socket.available.positive?
     end
 
     # Start of the line to search from when the first size bytes were searched
