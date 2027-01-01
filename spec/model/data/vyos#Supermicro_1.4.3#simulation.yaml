@@ -64,15 +64,18 @@ commands:
       set interfaces wireguard wg0 private-key 'AAAAAAAAAABBBBBBBBBB='
       set pki certificate openvpn_vtun3 private key 'AAAAAAAAAABBBBBBBBBB'
       set protocols bgp neighbor 10.10.10.1 password 'AAAAAAAAAABBBBBBBBBB'
+      set protocols ospf interface eth0 authentication md5 key-id 10 md5-key 'AAAAAAAAAABBBBBBBBBB'
       set service console-server device usb0b3p1.0 description 'devswitch'
       set service console-server device usb0b3p1.0 speed '9600'
       set service console-server device usb0b3p1.0 ssh port '3001'
+      set service https api keys id KEYID key 'AAAAAAAAAABBBBBBBBBB'
       set service lldp interface eth0
       set service lldp interface eth1
       set service lldp snmp
       set service ntp allow-client address '0.0.0.0/0'
       set service ntp allow-client address '::/0'
       set service ntp server 10.10.10.1
+      set service pppoe-server authentication radius dynamic-author key 'AAAAAAAAAABBBBBBBBBB'
       set service snmp community snmppublic authorization 'ro'
       set service snmp contact 'user@example.com'
       set service snmp oid-enable 'ip-route-table'
@@ -108,6 +111,9 @@ commands:
       set system domain-name 'example.com'
       set system frr snmp bgpd
       set system host-name 'fw1'
+      set system login radius server 10.10.10.2 key 'AAAAAAAAAABBBBBBBBBB'
+      set system login tacacs server 10.10.10.3 key 'AAAAAAAAAABBBBBBBBBB'
+      set system login user oxidized authentication public-keys oxidized key 'PUBLICSSHKEY'
       set system name-server '8.8.8.8'
       set system option ctrl-alt-delete 'reboot'
       set system option disable-usb-autosuspend
